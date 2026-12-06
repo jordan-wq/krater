@@ -19,6 +19,17 @@
 - Q7/Q9 context: 19 of 27 composites already have a hookless native-HYPE, 0.30%, tick-spacing-60 v4 pool; 10 hold liquidity. Who created and funds them? Is Krater expected to add pools or only trade them?
 - Q11: Kinetiq's public RPC accepted an `eth_call` balance override; Montra's RPC not retested.
 
+### Montra API check (2026-12-06, `GET /api/composites`, comparison only, never for addresses)
+- The API's `pool.poolId` matched our computed hookless native-HYPE 0.30% id for all 16 snapshot composites it gave a pool for; none differed. It listed 20 composites, one of them not in our snapshot (KAEL, a second one).
+- `premiumBps` negative means pool price below Montra's value (checked on COMPUTE: 0.756361 vs 0.759068 = -36).
+- Only 4 pools showed meaningful depth (COMPUTE, ELON, MEGACAP, BEDROCK, all `byMontra`: about 20-25 HYPE depth, 53-83 HYPE 24h volume, -29 to -64 bps). Single reading, not a trend.
+- Montra reports no unpriced assets, including stock tokens we cannot price. Ask what source it uses (responses carry a `hypercore` value for at least one composite).
+
+### Montra website check (2026-12-06)
+- The site shows a pool for only 4 composites (COMPUTE, ELON, MEGACAP, BEDROCK) and "No pool" for the rest, although empty v4 pools exist for others. This replaces the earlier "19 of 27 have a pool" as the working view. Pool ids: `deployments/montra-site-pools.2026-12-06.json`.
+- The site shows each asset's price route. EQANT and EQMU go through Ramses CL and Nest pools, which the keeper and executor do not support. Founder decision: whether to add venues whose addresses are not in the registry, Kinetiq or Uniswap lists.
+- Other contracts already mint-and-sell and buy-and-redeem atomically on these pools (seen in the activity list; 2 transactions checked on chain).
+
 ## For Kinetiq
 1. HyperCore upgrade date; where addresses, ABIs and gas schedule will be published.
 2. Keeper-lane limits, registrar pricing and SLA.

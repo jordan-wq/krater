@@ -24,9 +24,11 @@ export interface QuoteOk {
   priceImpactBps: number | null;
   /** Block the quote was taken at. */
   block: bigint;
-  /** True when the head has moved beyond `maxAgeBlocks` since `block`. */
+  /** Stale quotes are returned as failures, so this is false on every successful quote from the on-chain source. */
   stale: boolean;
   confidence: Confidence;
+  /** The pools used, ordered from HYPE towards the asset (for route builders and simulation). */
+  hops: { key: { currency0: Address; currency1: Address; fee: number; tickSpacing: number; hooks: Address }; kind: "hookless" | "montra-hook" }[];
   /** Human-readable route, e.g. "HYPE>KNTQ(v4 0.30%/60)>MONTRA(montra hook)". */
   route: string;
   notes: string[];
