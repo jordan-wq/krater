@@ -1,0 +1,22 @@
+{
+  "name": "@krater/keeper",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Krater Markets keeper: read-only pricing and value calculator (Phase 1, tasks 0.1/1.1/1.2). No signing code.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:fork": "ELYSIUM_FORK=true vitest run",
+    "snapshot": "tsx src/cli.ts snapshot"
+  },
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

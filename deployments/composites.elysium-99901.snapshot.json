@@ -1,0 +1,1223 @@
+{
+  "chainId": 99901,
+  "factory": "0x8263E6DA770ee872c48A57E934Fc633f519205ab",
+  "researchedBlock": "18656073",
+  "composites": [
+    {
+      "index": 1,
+      "composite": "0x78688be7F30A2c57614eA3ac62ad48bCc8C69806",
+      "name": "Bedrock",
+      "symbol": "BEDROCK",
+      "claimMask": "1",
+      "creationBlock": "17260350",
+      "totalSupply": "564043715093265106743",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "105620085919408833953",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "80000000000000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "14650608839820179704",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xf22b74b49eb93770bcbdfa53d80b633f26e241d745d0f1b639f803b2f1c800a6",
+          "liquidity": "650005727837544503236",
+          "tick": 17874
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "composite": "0x6b248CC3b33f9ca98bFe64FA2f46e18379c0CAA4",
+      "name": "Elon",
+      "symbol": "ELON",
+      "claimMask": "0",
+      "creationBlock": "17305476",
+      "totalSupply": "695302713334331642001",
+      "assets": [
+        {
+          "address": "0x7559191F12413d122493Fe43dE6d0B4544C6579F",
+          "symbol": "EQTSLA",
+          "decimals": 8,
+          "seedBalance": "1191818",
+          "claim": false
+        },
+        {
+          "address": "0x8264c91CedFE6CC078116083d5a3e198c16B1898",
+          "symbol": "EQSPCX",
+          "decimals": 8,
+          "seedBalance": "3726315",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x3be9df9d2571896b9c9860c9dae0f5b1c60036a2f9e91500dbdbbe4c7bf1384b",
+          "liquidity": "626877148618486041944",
+          "tick": 18315
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "composite": "0xC76051eC06D24F434D8CcA2929c90af32fEE3a66",
+      "name": "Megacap",
+      "symbol": "MEGACAP",
+      "claimMask": "0",
+      "creationBlock": "17306208",
+      "totalSupply": "619515128180493601025",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "21245502675492035",
+          "claim": false
+        },
+        {
+          "address": "0x437c847644ff22Cbcf0eA56896aA25504Aad93b4",
+          "symbol": "wSPYx",
+          "decimals": 18,
+          "seedBalance": "5381793634401017",
+          "claim": false
+        },
+        {
+          "address": "0x9039Ebd84eE2a0e198EB265E692390762995872C",
+          "symbol": "wQQQx",
+          "decimals": 18,
+          "seedBalance": "4466913620649042",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xceee9335d2b6becabe0367a911d2847dc035e8522dd99585e90c87174569f6ef",
+          "liquidity": "619819149429406571142",
+          "tick": 18352
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "composite": "0x78dcC3CD151357FAf207bdc126BeF46ef5D01df1",
+      "name": "Compute",
+      "symbol": "COMPUTE",
+      "claimMask": "0",
+      "creationBlock": "17311137",
+      "totalSupply": "145721408029428693100",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "116185928011683797",
+          "claim": false
+        },
+        {
+          "address": "0x529F5B123D6782f0A09f59587Bc87D86aDC65652",
+          "symbol": "EQANT",
+          "decimals": 8,
+          "seedBalance": "7716388",
+          "claim": false
+        },
+        {
+          "address": "0x8264c91CedFE6CC078116083d5a3e198c16B1898",
+          "symbol": "EQSPCX",
+          "decimals": 8,
+          "seedBalance": "8794264",
+          "claim": false
+        },
+        {
+          "address": "0x85854E22a602FFF395240d0739D42E51f542018a",
+          "symbol": "EQMU",
+          "decimals": 8,
+          "seedBalance": "1290232",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xb23e12258f949cb4a64c9ac7b85fbd6b51eedc5e7df0c39a06e0aa2e0ea6eb36",
+          "liquidity": "280805013581663674836",
+          "tick": 2698
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "composite": "0xBC1f4daabAB87CEee6F9C96EEFCd8134BDDA9583",
+      "name": "AI Boom",
+      "symbol": "AIB",
+      "claimMask": "0",
+      "creationBlock": "17527625",
+      "totalSupply": "879202600000000000",
+      "assets": [
+        {
+          "address": "0x05a297057bC92CeA0259D87901a65284E2E32026",
+          "symbol": "EQMSFT",
+          "decimals": 8,
+          "seedBalance": "3238704",
+          "claim": false
+        },
+        {
+          "address": "0x3ADb8e7a4EDa0A1581b59AA168Aa5dbCB2880f51",
+          "symbol": "EQGOOG",
+          "decimals": 8,
+          "seedBalance": "5119333",
+          "claim": false
+        },
+        {
+          "address": "0x529F5B123D6782f0A09f59587Bc87D86aDC65652",
+          "symbol": "EQANT",
+          "decimals": 8,
+          "seedBalance": "10964054",
+          "claim": false
+        },
+        {
+          "address": "0x5CeFf5C7316067b81B537a9aE011d6882f0A558A",
+          "symbol": "EQNVDA",
+          "decimals": 8,
+          "seedBalance": "11169856",
+          "claim": false
+        },
+        {
+          "address": "0x6a62E27ea23a933990e3B444cC23809314E9991B",
+          "symbol": "EQMETA",
+          "decimals": 8,
+          "seedBalance": "2254791",
+          "claim": false
+        },
+        {
+          "address": "0x85854E22a602FFF395240d0739D42E51f542018a",
+          "symbol": "EQMU",
+          "decimals": 8,
+          "seedBalance": "1930582",
+          "claim": false
+        },
+        {
+          "address": "0xA98485140Bc6d87C74B5fd59D11F086221Cef0bC",
+          "symbol": "EQAMZN",
+          "decimals": 8,
+          "seedBalance": "5539618",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xc8781291327bffa6cf80343b4d905bd80c24d8b4687390bd7acd9f5748d328b2",
+          "liquidity": "5242636797638406382",
+          "tick": -4623
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "composite": "0x59D2F6D61CeFA3862dC1480fB90e02e63787A5c4",
+      "name": "Montra Kinetiq",
+      "symbol": "MONKIE",
+      "claimMask": "1",
+      "creationBlock": "17530883",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "28767963159401000000",
+          "claim": true
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "2652238489285000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 7,
+      "composite": "0x18E2B2D884b85277d7E01098851ae8e5E18974cc",
+      "name": "AI Boom",
+      "symbol": "AIB",
+      "claimMask": "0",
+      "creationBlock": "17538563",
+      "totalSupply": "1000000000000000000",
+      "assets": [
+        {
+          "address": "0x529F5B123D6782f0A09f59587Bc87D86aDC65652",
+          "symbol": "EQANT",
+          "decimals": 8,
+          "seedBalance": "1177474",
+          "claim": false
+        },
+        {
+          "address": "0x5CeFf5C7316067b81B537a9aE011d6882f0A558A",
+          "symbol": "EQNVDA",
+          "decimals": 8,
+          "seedBalance": "1114454",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xf7058ded0983c12560704ea19d0e1dd13ebb182331539133c92b79b905e4b78a",
+          "liquidity": "0",
+          "tick": 29905
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "composite": "0x3682cd0953f5447b0d130e647eFfF6159118985f",
+      "name": "Hope",
+      "symbol": "HOPE",
+      "claimMask": "1",
+      "creationBlock": "17559301",
+      "totalSupply": "902882701767369654",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "54128775612283000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "33249378652000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "5248430993356000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x14d55ef46bef2ef84383ea488936e6ac0c838160e9e6c782ce5f9c42a6df6109",
+          "liquidity": "232621929546726482",
+          "tick": 27102
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "composite": "0x85cD59D13d0735b258E09Ccda6824175896431A5",
+      "name": "THREE",
+      "symbol": "THREE",
+      "claimMask": "3",
+      "creationBlock": "17568823",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "180406132407466000000",
+          "claim": true
+        },
+        {
+          "address": "0x50406a751c7daF490b38E4cA118243C2e3b6FaFc",
+          "symbol": "IMG",
+          "decimals": 18,
+          "seedBalance": "10640644555747875000000",
+          "claim": true
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "17608841504635000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 10,
+      "composite": "0x7b5b1C749825C9aB6F071884b27411F1EA982784",
+      "name": "RICH",
+      "symbol": "RICH",
+      "claimMask": "1",
+      "creationBlock": "17570930",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "179370972835398000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "55212106509000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "17629088100027000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 11,
+      "composite": "0xEf2D733D6880862824Dcf58De071Cd6451458A72",
+      "name": "2154",
+      "symbol": "MAX",
+      "claimMask": "5",
+      "creationBlock": "17583819",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "140643408145925000000",
+          "claim": true
+        },
+        {
+          "address": "0x49c08C6Bb912f512A467a2973FB93Cb2c91436dE",
+          "symbol": "ICE",
+          "decimals": 18,
+          "seedBalance": "735633398081584000000",
+          "claim": false
+        },
+        {
+          "address": "0x6d1523348ad84210eE51d08676618fF5DD2B2819",
+          "symbol": "UNSEEN",
+          "decimals": 18,
+          "seedBalance": "4003095836294665000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "13924228663179000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 12,
+      "composite": "0x85577b6662f2c84975e9F5F8b7c1Bf8063cdCE18",
+      "name": "Top Launched Basket",
+      "symbol": "TLB",
+      "claimMask": "2943",
+      "creationBlock": "17618937",
+      "totalSupply": "18115677625752152616",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "49772702495222000000",
+          "claim": true
+        },
+        {
+          "address": "0x0d442948A8748F0296aF853c85EC054D875c010f",
+          "symbol": "LEASH",
+          "decimals": 18,
+          "seedBalance": "2273272697415639000000",
+          "claim": true
+        },
+        {
+          "address": "0x21436b58f67724025A53c396f796DCd50C6D4f44",
+          "symbol": "PORTED",
+          "decimals": 18,
+          "seedBalance": "2759505055578963000000",
+          "claim": true
+        },
+        {
+          "address": "0x32193Afd14c53f12c45A4c04ECA9F7Ba98e3ec71",
+          "symbol": "EACCAT",
+          "decimals": 18,
+          "seedBalance": "2535134974648628000000",
+          "claim": true
+        },
+        {
+          "address": "0x597E37295E8Ee74d55969def5007dD5Afb3A6b2a",
+          "symbol": "Troy",
+          "decimals": 18,
+          "seedBalance": "2539210841743505000000",
+          "claim": true
+        },
+        {
+          "address": "0x5eBd8EfB0ff0387702365Ec0BACcDA20621F54eb",
+          "symbol": "YTR",
+          "decimals": 18,
+          "seedBalance": "1584966399577165000000",
+          "claim": true
+        },
+        {
+          "address": "0x6d1523348ad84210eE51d08676618fF5DD2B2819",
+          "symbol": "UNSEEN",
+          "decimals": 18,
+          "seedBalance": "1426658320565877000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        },
+        {
+          "address": "0xbb5629257e6A28Fe3dbd8f9eB032129FE238d7b6",
+          "symbol": "LONGCAT",
+          "decimals": 18,
+          "seedBalance": "946553040850681000000",
+          "claim": true
+        },
+        {
+          "address": "0xd12609Ddb1CD18280C7C14fB2CB5091CFEa37f2D",
+          "symbol": "LiquidV",
+          "decimals": 18,
+          "seedBalance": "794583049055081000000",
+          "claim": true
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "5038686239387000000",
+          "claim": false
+        },
+        {
+          "address": "0xE9C952CD198Ff412113a465D34Ff2C233F6F4ca1",
+          "symbol": "NUM",
+          "decimals": 18,
+          "seedBalance": "2529040712508792000000",
+          "claim": true
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x4245e37ec552481a2f9b5b10354c173d0897e91dbc441f483bcd60c714d4a83c",
+          "liquidity": "4277955355343185664",
+          "tick": 14399
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "composite": "0xA8ea3626188b473Cd4e95DFC053Fde5f19C8532B",
+      "name": "$QNTM",
+      "symbol": "$QNTM",
+      "claimMask": "0",
+      "creationBlock": "17659399",
+      "totalSupply": "1000000000000000000",
+      "assets": [
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "16735141286000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xd8e49ff4f19dd96675120fd39644b40baafadb2a2756a2d2b89c07d4b85c2f3b",
+          "liquidity": "0",
+          "tick": 40904
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "composite": "0xBe1183A30106e89a2A8C941F6781727fD8182180",
+      "name": "CASH IS KING",
+      "symbol": "CASH",
+      "claimMask": "7",
+      "creationBlock": "17787229",
+      "totalSupply": "2092699284604324059",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": true
+        },
+        {
+          "address": "0x138FEA89bAb23e461fC1e425B1B0A6d7E48D961F",
+          "symbol": "GCASH",
+          "decimals": 18,
+          "seedBalance": "1272181806263597915000000",
+          "claim": true
+        },
+        {
+          "address": "0x456ec5b06993d052D6F18dA7dF70CfEee1c0d684",
+          "symbol": "CASH",
+          "decimals": 18,
+          "seedBalance": "1383125095620251726000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 15,
+      "composite": "0xC01769327Eb02b536e6f31702c1488126c7Ad6da",
+      "name": "GLITCH",
+      "symbol": "GLITCH",
+      "claimMask": "15",
+      "creationBlock": "17875212",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": true
+        },
+        {
+          "address": "0x1BA05bf6Ce1B6AA12eA80F6849d88e1AE2189f36",
+          "symbol": "IKG",
+          "decimals": 18,
+          "seedBalance": "1440847215086289914000000",
+          "claim": true
+        },
+        {
+          "address": "0x4470FBd1A4fa04b8bdF9158c9746855dF57Ca724",
+          "symbol": "IHG",
+          "decimals": 18,
+          "seedBalance": "1256053986993696541000000",
+          "claim": true
+        },
+        {
+          "address": "0x50406a751c7daF490b38E4cA118243C2e3b6FaFc",
+          "symbol": "IMG",
+          "decimals": 18,
+          "seedBalance": "11031538108913463000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 16,
+      "composite": "0xe8a71aa939088796C4B3d1A5f0e413A64bb530db",
+      "name": "Montra Market",
+      "symbol": "Mm",
+      "claimMask": "0",
+      "creationBlock": "17920621",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "176466436084000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x64db0fb9b6fc6b6a8a9c5e6da69de2826fbee5b10410e5efc3ca538b1db43516",
+          "liquidity": "0",
+          "tick": 17347
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "composite": "0xAB23F9Facb8a9474978A398a4B202BF479A459D1",
+      "name": "kiri",
+      "symbol": "kiri1",
+      "claimMask": "0",
+      "creationBlock": "17972638",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "16733601071000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "5239327386863000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xd2ec240ff820806d95a6cf841db2227b62aaf7d73c94f8fa57468835a70172c1",
+          "liquidity": "0",
+          "tick": 33971
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "composite": "0x5D37c1A8ECe18045eFF2ac8eA1aD6D14a3Ec812D",
+      "name": "Artificial Inu",
+      "symbol": "AI",
+      "claimMask": "0",
+      "creationBlock": "18052330",
+      "totalSupply": "3553602599476115606",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "48580195217000000",
+          "claim": false
+        },
+        {
+          "address": "0x3ADb8e7a4EDa0A1581b59AA168Aa5dbCB2880f51",
+          "symbol": "EQGOOG",
+          "decimals": 8,
+          "seedBalance": "2317240",
+          "claim": false
+        },
+        {
+          "address": "0x529F5B123D6782f0A09f59587Bc87D86aDC65652",
+          "symbol": "EQANT",
+          "decimals": 8,
+          "seedBalance": "5154593",
+          "claim": false
+        },
+        {
+          "address": "0x60F8bf68d4B85CB9079FE68742edAd328d35f004",
+          "symbol": "EQAAPL",
+          "decimals": 8,
+          "seedBalance": "1817867",
+          "claim": false
+        },
+        {
+          "address": "0x6a62E27ea23a933990e3B444cC23809314E9991B",
+          "symbol": "EQMETA",
+          "decimals": 8,
+          "seedBalance": "1020334",
+          "claim": false
+        },
+        {
+          "address": "0x8264c91CedFE6CC078116083d5a3e198c16B1898",
+          "symbol": "EQSPCX",
+          "decimals": 8,
+          "seedBalance": "4982794",
+          "claim": false
+        },
+        {
+          "address": "0xA98485140Bc6d87C74B5fd59D11F086221Cef0bC",
+          "symbol": "EQAMZN",
+          "decimals": 8,
+          "seedBalance": "2498067",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xe4a274bd2bbb2d41bd6b9e45fd51028304f67b901514fddc212efbe9f6a51599",
+          "liquidity": "0",
+          "tick": 11707
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "composite": "0x4203311624Bf4787D2a3057236dFb20ec91e5094",
+      "name": "Artificial Inu",
+      "symbol": "AI",
+      "claimMask": "0",
+      "creationBlock": "18146015",
+      "totalSupply": "982491576117727905",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "46475102404000000",
+          "claim": false
+        },
+        {
+          "address": "0x3ADb8e7a4EDa0A1581b59AA168Aa5dbCB2880f51",
+          "symbol": "EQGOOG",
+          "decimals": 8,
+          "seedBalance": "2220209",
+          "claim": false
+        },
+        {
+          "address": "0x529F5B123D6782f0A09f59587Bc87D86aDC65652",
+          "symbol": "EQANT",
+          "decimals": 8,
+          "seedBalance": "4938422",
+          "claim": false
+        },
+        {
+          "address": "0x60F8bf68d4B85CB9079FE68742edAd328d35f004",
+          "symbol": "EQAAPL",
+          "decimals": 8,
+          "seedBalance": "1802711",
+          "claim": false
+        },
+        {
+          "address": "0x6a62E27ea23a933990e3B444cC23809314E9991B",
+          "symbol": "EQMETA",
+          "decimals": 8,
+          "seedBalance": "1012203",
+          "claim": false
+        },
+        {
+          "address": "0x7559191F12413d122493Fe43dE6d0B4544C6579F",
+          "symbol": "EQTSLA",
+          "decimals": 8,
+          "seedBalance": "1520955",
+          "claim": false
+        },
+        {
+          "address": "0x8264c91CedFE6CC078116083d5a3e198c16B1898",
+          "symbol": "EQSPCX",
+          "decimals": 8,
+          "seedBalance": "4735472",
+          "claim": false
+        },
+        {
+          "address": "0x9039Ebd84eE2a0e198EB265E692390762995872C",
+          "symbol": "wQQQx",
+          "decimals": 18,
+          "seedBalance": "9524388892000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x558c498069ae61e20a2cbd0da6f992a364adc63ac024a18d3db6c839bbd5cfbe",
+          "liquidity": "0",
+          "tick": 2242
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "composite": "0x7F926214CE6A749E8aA7e47E80F1EBe3f7B3A39d",
+      "name": "DeepFi",
+      "symbol": "DEEPFI",
+      "claimMask": "0",
+      "creationBlock": "18162561",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0xdeEBBA359CFa371f181dB9Ac5d8ec1f4CaFc922f",
+          "symbol": "DEEPFI",
+          "decimals": 18,
+          "seedBalance": "100000000000000000000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 21,
+      "composite": "0xd8fe1BF40788344Cd15846f31ebD4eaCb598d240",
+      "name": "DeepFi wNVDAx",
+      "symbol": "DFIW",
+      "claimMask": "0",
+      "creationBlock": "18167470",
+      "totalSupply": "999999999900000000",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "244883717229072142",
+          "claim": false
+        },
+        {
+          "address": "0xdeEBBA359CFa371f181dB9Ac5d8ec1f4CaFc922f",
+          "symbol": "DEEPFI",
+          "decimals": 18,
+          "seedBalance": "1620979929662948017325859",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x2fafa6bc5da5078bdf65e8a791ec60953e491af11931459122881c62f1fe0a5a",
+          "liquidity": "371511225697445653",
+          "tick": -1160
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "composite": "0x1283cEbe14c67Ba6E9fAf485CD0D7C951e4B609c",
+      "name": "DeepFi",
+      "symbol": "DEEPFI",
+      "claimMask": "2",
+      "creationBlock": "18173846",
+      "totalSupply": "1000000000000001",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "10000000",
+          "claim": false
+        },
+        {
+          "address": "0xdeEBBA359CFa371f181dB9Ac5d8ec1f4CaFc922f",
+          "symbol": "DEEPFI",
+          "decimals": 18,
+          "seedBalance": "99900000162097992966294",
+          "claim": true
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xa1ec3cfc6276c0921bb087a80aa2a2d896581484d9881b7f1c6344b1d6a9ccf4",
+          "liquidity": "0",
+          "tick": 33488
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "composite": "0x5b6F036E741e2FB43608b2E83c4102CcfB0e50C1",
+      "name": "DeepFi",
+      "symbol": "DEEPFI",
+      "claimMask": "2",
+      "creationBlock": "18178670",
+      "totalSupply": "1000000000000000000",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "24478370",
+          "claim": false
+        },
+        {
+          "address": "0xdeEBBA359CFa371f181dB9Ac5d8ec1f4CaFc922f",
+          "symbol": "DEEPFI",
+          "decimals": 18,
+          "seedBalance": "99800100161935894873427",
+          "claim": true
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x7056f678bbbb8f5578b37d376650c0774c04200622f9741cddf509fab9e24df8",
+          "liquidity": "1352052267825016424",
+          "tick": 33496
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "composite": "0x5D2D15C2f34f68EbcCE0d3BD4A93B05ea8f09926",
+      "name": "Hyper Inu",
+      "symbol": "HI",
+      "claimMask": "1",
+      "creationBlock": "18240789",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "123664006903839000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "122234445667000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "22246839482505000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": []
+    },
+    {
+      "index": 25,
+      "composite": "0x12707eCCa0BC32D81bc57A31235A46f10E4b3F2c",
+      "name": "Kael",
+      "symbol": "Kael",
+      "claimMask": "0",
+      "creationBlock": "18346800",
+      "totalSupply": "1000000000000000",
+      "assets": [
+        {
+          "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+          "symbol": "wNVDAx",
+          "decimals": 18,
+          "seedBalance": "1296326123000000",
+          "claim": false
+        },
+        {
+          "address": "0x437c847644ff22Cbcf0eA56896aA25504Aad93b4",
+          "symbol": "wSPYx",
+          "decimals": 18,
+          "seedBalance": "340927360000000",
+          "claim": false
+        },
+        {
+          "address": "0x9039Ebd84eE2a0e198EB265E692390762995872C",
+          "symbol": "wQQQx",
+          "decimals": 18,
+          "seedBalance": "305928023000000",
+          "claim": false
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "20623319199000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "3138136510963000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0xccd78cd1dc5ee94f23b641b8fa303dff6a8b25759be2d1ba5a8fdd1d380bc4f6",
+          "liquidity": "0",
+          "tick": 31878
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "composite": "0x5a4e29bFFC1475b61cDE0034181edBfde1983DDd",
+      "name": "Meme Mania",
+      "symbol": "MM",
+      "claimMask": "3",
+      "creationBlock": "18472294",
+      "totalSupply": "1029153755828782610",
+      "assets": [
+        {
+          "address": "0x32193Afd14c53f12c45A4c04ECA9F7Ba98e3ec71",
+          "symbol": "EACCAT",
+          "decimals": 18,
+          "seedBalance": "111303355967991418000000",
+          "claim": true
+        },
+        {
+          "address": "0x547A2a9C5AF6E4372EAD794e80EaF3F42dbBaaaC",
+          "symbol": "BLOB",
+          "decimals": 18,
+          "seedBalance": "98632503107081648000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x3985ad2b919c6692059fb758bc60940020239593a3d75c205ed8b492ae9482f6",
+          "liquidity": "0",
+          "tick": -8829
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "composite": "0x096404fEA55281C33F9bA244B1Cacb8E8Fdc4a91",
+      "name": "BROTHERS",
+      "symbol": "BROS",
+      "claimMask": "13",
+      "creationBlock": "18639563",
+      "totalSupply": "189720346563475816651",
+      "assets": [
+        {
+          "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+          "symbol": "MONTRA",
+          "decimals": 18,
+          "seedBalance": "107465075662803000000",
+          "claim": true
+        },
+        {
+          "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+          "symbol": "WHYPE",
+          "decimals": 18,
+          "seedBalance": "1000000",
+          "claim": false
+        },
+        {
+          "address": "0xbb5629257e6A28Fe3dbd8f9eB032129FE238d7b6",
+          "symbol": "LONGCAT",
+          "decimals": 18,
+          "seedBalance": "1680784425587751000000",
+          "claim": true
+        },
+        {
+          "address": "0xC6333959D096f151dee397AC56c9259a1127B870",
+          "symbol": "TAIL",
+          "decimals": 18,
+          "seedBalance": "7102375584550727000000",
+          "claim": true
+        },
+        {
+          "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+          "symbol": "KNTQ",
+          "decimals": 18,
+          "seedBalance": "12232410084378000000",
+          "claim": false
+        }
+      ],
+      "hooklessPools": [
+        {
+          "quote": "native",
+          "fee": 3000,
+          "tickSpacing": 60,
+          "poolId": "0x0b02d202b6ad2659956fea371a291f8c2e95db43a4b2542ce54c15458945379f",
+          "liquidity": "24904582236500367705",
+          "tick": 18108
+        }
+      ]
+    }
+  ]
+}

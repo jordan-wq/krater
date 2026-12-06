@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.foundry/keystores/**)",
+      "Bash(cast wallet:*)"
+    ],
+    "ask": [
+      "Bash(forge script:*)",
+      "Bash(cast send:*)",
+      "Bash(forge create:*)",
+      "Bash(curl:*)",
+      "Bash(npx:*)"
+    ]
+  }
+}
