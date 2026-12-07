@@ -115,6 +115,9 @@ const OTHERS_WAIT_MS = 300;
 /** A server that has just started checks the contracts before its first price: do not make a visitor wait for that. */
 const FIRST_PRICES_WAIT_MS = 1_500;
 
+/** A page asks at the same pace. One that is a moment early must still get new prices, or they change only every other time. */
+const PRICES_EARLY_MS = 500;
+
 /** The one answer behind every basket figure on the site. Baskets still being read are left out, not waited for. */
 export async function basketsAnswer(deps: Deps = defaultDeps): Promise<Envelope<BasketList>> {
   const s = settings(deps);
@@ -140,7 +143,7 @@ export async function basketsAnswer(deps: Deps = defaultDeps): Promise<Envelope<
   // One read for all baskets and all visitors, so no two figures on the site can be from different blocks.
   let prices = await deps.cached(
     'prices',
-    config.cacheSeconds.prices * 1000,
+    config.cacheSeconds.prices * 1000 - PRICES_EARLY_MS,
     config.network,
     async () => loadPrices(await deps.chain('baskets'), new Map(known)),
     { wait: true, fromStart: true, firstWaitMs: FIRST_PRICES_WAIT_MS },

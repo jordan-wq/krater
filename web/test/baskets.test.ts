@@ -227,9 +227,9 @@ describe('one price feed', () => {
     const [a, b] = await Promise.all([basketsAnswer(d), basketsAnswer(d)]);
     expect(a).toEqual(b);
     expect([heads, slow]).toEqual([2, BASKET_IDS.length]);
-    now = 2_900;
+    now = 2_400;
     expect((await basketsAnswer(d)).read).toEqual(a.read);
-    now = 3_000;
+    now = 2_950; // a page that asks a moment early
     expect(Number((await basketsAnswer(d)).read!.block)).toBeGreaterThan(Number(a.read!.block));
     expect([heads, slow]).toEqual([3, BASKET_IDS.length]);
   });
