@@ -37,7 +37,8 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Added later: a frozen or broken token no longer has to lock the money. Reviewed twice; only low points are left (ADR 0006, "Frozen tokens"). 270 bytes of room are left in the contract.
 
 ## E3: done and left
-- Done: `contracts/src/KraterLauncher.sol`. Last run of all contract tests: 141 passed, 0 failed (80 unit and invariant, 61 fork).
+- Done: `contracts/src/KraterLauncher.sol`. At fork block 18668106 all 141 contract tests passed (80 unit and invariant, 61 fork).
+- **At today's chain (block 19534091, 2026-12-07) 139 pass and 2 fail, with unchanged contracts:** `attack_launchAtAPushedUpPrice` and `oneHonestReadingAnHourIsEnough`. Both pass again at the old block. They push EQTSLA's price with a fixed 80 HYPE, and the pool has changed: that push, plus the launcher's 10 HYPE trial buy, now makes EQTSLA only about 4.5% dearer, inside the 5% the launcher allows. In the first test the price was traced; the second uses the same push and was not traced. Fix the tests (push until the price is past the limit), or pin the fork block.
 - Guard-removal check on the launcher: 70 protections or steps changed one at a time. The tests missed 1, which a corrected test now catches.
 - Three review rounds inside the project. The last confirmed the final price rule. Findings and what stays open are in the launcher design.
 - **Most important open point:** the "locked" seed is only protected against a creator trading part of it back if independent people record prices. Two recorders at random times are a condition for deployment, and the page must show real current values, not the seed. Details: the launcher design.
@@ -56,6 +57,14 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 ## Waiting on the founder
 - When to merge `phase-1` into `main` (https://github.com/jordan-wq/krater/pull/2). Merging replaces the site on usekrater.xyz.
 - Website: feedback on the live pages, and when to put the live-data version on usekrater.xyz. Still needed for E4: a wallet and the launch form (E5). Settings and how to change the site: `web/README.md`. Launcher design: `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
+
+## Proposed next: speed, then more tokens (2026-12-07, waiting for the founder's yes)
+The founder wants speed first, then more tokens such as Amazon.
+1. A node with an API key. The free one limits every read. The founder signs up and puts the address in Vercel as `KRATER_RPC_URL`; it never goes in the repo or the chat.
+2. Read and show baskets one by one, so the first appears sooner and one bad basket no longer holds back the others. Run the contract checks at the same time instead of one after another (`keeper/src/registry.ts`).
+3. A small database filled by a background reader. Pages then never wait for the chain, and it is also what launch history needs on Vercel.
+4. More baskets on the site: Montra's factory now counts 33, our snapshot has 27. Make a new snapshot. All of them on the free node would be far too slow, so after 1 to 3.
+5. More tokens for launches. Read on 2026-12-07 (block 19539367): EQAMZN, EQAAPL, EQGOOG, EQMETA and EQMSFT have a plain 0.3% HYPE pool with **no liquidity at the current price**; EQMU, EQNVDA and EQANT have no usable HYPE pool. The launcher needs a pool that takes a 10 HYPE buy within about 5%. No contract change is needed once a pool is deep enough: the list is set when the launcher is deployed. Ask Montra how these tokens are bought today and whether pools are planned.
 
 ## Website review (2026-12-07, paused by the founder to commit)
 Three reviews inside the project (security, bug testing, code) of `web/src/server`, `web/src/live` and `web/app/api`. The fixes have **not** had a second look.
