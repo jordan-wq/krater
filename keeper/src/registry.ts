@@ -3,6 +3,7 @@ import { factoryAbi, launchRouterAbi, registryAbi, stateViewAbi, v4QuoterAbi } f
 import { CHAIN_ID, PINNED, REGISTRY, REQUIRED_KEYS, type RegistryKey } from "./pinned.js";
 import { CODEHASH_PINS, PROXY_SLOTS, SLOT_PINS, type ProxySlots } from "./codehashes.js";
 import type { Reader } from "./reader.js";
+import { mapLimit } from "./util.js";
 
 export class StartupCheckError extends Error {
   constructor(message: string) {
@@ -33,6 +34,8 @@ export interface ResolveOptions {
    * `null` disables the comparison (only for deriving the pins).
    */
   slotPins?: Readonly<Record<string, ProxySlots>> | null;
+  /** Contracts checked at the same time. Default 1: one after another. Every check is made either way. */
+  concurrency?: number;
 }
 
 const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -45,6 +48,7 @@ const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export async function resolveRegistry(r: Reader, o: ResolveOptions = {}): Promise<Resolved> {
   const pins = o.codehashPins ?? CODEHASH_PINS;
   const slotPins = o.slotPins === undefined ? SLOT_PINS : o.slotPins;
+  const limit = o.concurrency ?? 1;
   const codehashes: Record<string, Hex> = {};
   const slots: Record<string, string> = {};
   /** Requires code at `address`, records its hash and compares it with the pin for `name` if there is one. */
@@ -75,7 +79,7 @@ export async function resolveRegistry(r: Reader, o: ResolveOptions = {}): Promis
   await requireCode("registry", REGISTRY, `no code at registry ${REGISTRY}`);
 
   const addresses = {} as Record<RegistryKey, Address>;
-  for (const key of REQUIRED_KEYS) {
+  await mapLimit(REQUIRED_KEYS, limit, async (key) => {
     const a = (await r.read({
       address: REGISTRY,
       abi: registryAbi,
@@ -85,7 +89,7 @@ export async function resolveRegistry(r: Reader, o: ResolveOptions = {}): Promis
     if (eq(a, zeroAddress)) throw new StartupCheckError(`registry key "${key}" is unset`);
     await requireCode(key, a, `registry key "${key}" -> ${a} has no code`);
     addresses[key] = a;
-  }
+  });
 
   // The registry's PoolManager must equal the one on Kinetiq's and Uniswap's pages.
   if (!eq(addresses.poolManager, PINNED.poolManager))
@@ -97,7 +101,7 @@ export async function resolveRegistry(r: Reader, o: ResolveOptions = {}): Promis
     ["router", addresses.router, launchRouterAbi],
     ["stateView", PINNED.stateView, stateViewAbi],
   ];
-  for (const [name, addr, abi] of pmChecks) {
+  await mapLimit(pmChecks, limit, async ([name, addr, abi]) => {
     if (name === "stateView") await requireCode(name, addr, `${name} ${addr} has no code`);
     let pm: Address;
     try {
@@ -106,7 +110,7 @@ export async function resolveRegistry(r: Reader, o: ResolveOptions = {}): Promis
       throw new StartupCheckError(`${name}.poolManager() failed: ${(e as Error).message.split("\n")[0]}`);
     }
     if (!eq(pm, addresses.poolManager)) throw new StartupCheckError(`${name}.poolManager() ${pm} != registry poolManager`);
-  }
+  });
 
   const whype = (await r.read({ address: addresses.compositeFactory, abi: factoryAbi, functionName: "wrapped" })) as Address;
   if (!eq(whype, PINNED.whype)) throw new StartupCheckError(`factory wrapped() ${whype} != pinned WHYPE ${PINNED.whype}`);
@@ -124,10 +128,10 @@ export async function resolveRegistry(r: Reader, o: ResolveOptions = {}): Promis
   const hooks = (await r.read({ address: REGISTRY, abi: registryAbi, functionName: "hooks" })) as Address[];
   if (hooks.length === 0) throw new StartupCheckError("registry hooks() is empty");
   if (new Set(hooks.map((h) => h.toLowerCase())).size !== hooks.length) throw new StartupCheckError("registry hooks() has duplicates");
-  for (const h of hooks) {
+  await mapLimit(hooks, limit, async (h) => {
     if (eq(h, zeroAddress)) throw new StartupCheckError("registry hooks() contains the zero address");
     await requireCode(`hook:${h.toLowerCase()}`, h, `hook ${h} has no code`);
-  }
+  });
   return {
     registry: REGISTRY,
     chainId,

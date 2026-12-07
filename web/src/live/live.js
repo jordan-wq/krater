@@ -3,10 +3,10 @@
 import { SITE } from '../site';
 import { blockNo, esc, when } from './html';
 import { BASKET_IDS, isAddress } from './ids';
-import { createStore } from './store';
+import { patch } from './patch';
+import { BASKETS, createStore } from './store';
 import { basketsView, basketView, launchesView, launchView, networkName, recordersView, statsView, tickerView } from './views';
 
-const BASKETS = '/api/baskets';
 const HOME_LIMIT = SITE.launchesOnHome;
 const PAGE_LIMIT = SITE.launchesPerPage;
 
@@ -28,33 +28,34 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
     const { live, id, variant } = slot.dataset;
     if (live === 'stats') return [BASKETS, launchesUrl('home')];
     if (live === 'baskets') return [BASKETS];
-    if (live === 'basket') return BASKET_IDS.includes(id) ? [`${BASKETS}/${id}`] : [];
+    if (live === 'basket') return BASKET_IDS.includes(id) ? [BASKETS] : [];
     if (live === 'launches') return [launchesUrl(variant)];
     if (live === 'launch') return isAddress(id) ? [`/api/launches/${id}`] : [];
     if (live === 'recorders') return ['/api/recorders'];
     return [];
   }
 
-  function render(type, variant, views, url) {
+  function render({ live: type, variant, id }, views, url) {
     const [vm, second] = views;
     if (type === 'stats') return statsView(vm, second);
     if (type === 'baskets') return basketsView(vm, url, { quiet: variant === 'home' });
     if (type === 'basket') {
-      if (vm.phase === 'ready') baskets.set(vm.data.id, vm.data);
-      return basketView(vm, url, { canUseMix });
+      const b = vm.phase === 'ready' ? vm.data.items.find((i) => i.id === id)?.basket : null;
+      if (b) baskets.set(id, b);
+      return basketView(vm, url, { id, canUseMix });
     }
     if (type === 'launches') return launchesView(vm, url, { vessel, paged: variant === 'explore', quiet: variant === 'home' });
     if (type === 'launch') return launchView(vm, url, { vessel });
     return recordersView(vm, url);
   }
 
-  // Redraw only when the data changed, and give focus back to the same control.
+  // Redraw only when the data changed, and keep focus on the same control.
   function replace(el, signature, html) {
     if (drawn.get(el) === signature) return;
     drawn.set(el, signature);
     const key = el.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
-    el.innerHTML = html();
-    if (key) [...el.querySelectorAll('[data-focus]')].find((n) => n.dataset.focus === key)?.focus({ preventScroll: true });
+    patch(el, html());
+    if (key && document.activeElement?.dataset.focus !== key) [...el.querySelectorAll('[data-focus]')].find((n) => n.dataset.focus === key)?.focus({ preventScroll: true });
   }
 
   // An answer with an unexpected shape must not take the rest of the page down.
@@ -95,7 +96,7 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
       const urls = urlsFor(slot);
       if (urls.length === 0) continue;
       const views = urls.map((url) => store.view(url));
-      replace(slot, JSON.stringify([urls, views]), () => safely(urls[0], () => render(slot.dataset.live, slot.dataset.variant, views, urls[0])));
+      replace(slot, JSON.stringify([slot.dataset.id, urls, views]), () => safely(urls[0], () => render(slot.dataset, views, urls[0])));
     }
     hideStandIns();
     paintChrome();

@@ -9,6 +9,16 @@ The founder's design in Next.js, with real figures read from Elysium on top. **R
 - `npm test` and `npm run typecheck`.
 - The server needs the `keeper/` and `deployments/` folders beside `web/`, and `npm install` run in `keeper/` too.
 
+## How basket figures reach the page
+
+Every basket figure on every page comes from one answer, `/api/baskets`.
+
+- **Slow part, every 10 minutes** (`src/server/baskets.ts`): is it a Montra basket, what one share holds, can its tokens be moved, how to sell each one, pool depth, warnings. Each basket is read on its own, so one that fails or is slow does not hold back the others.
+- **Fast part, every 3 seconds** (`src/server/prices.ts`): what selling one share's tokens brings and the pool price, for all baskets at one block. It follows the routes the slow part found, so a better route is picked up at the next slow read. Nothing is read while no page is open, or only hidden ones.
+- **Fewer requests** (`src/server/sharing-reader.ts`): the same read at the same block is sent once, and pool reads that start together go out as one request through Multicall3. Calls to tokens, baskets, hooks and Montra's router are never bundled: a hostile contract could change what the calls after it see.
+
+The page shows both times. A frozen token or a changed amount can therefore take up to about 10 minutes to show.
+
 ## How launches reach the page
 
 Set `KRATER_LAUNCHERS` once and restart. After that nothing needs doing: the server finds new launches and pot events on chain, and open pages ask again every 45 seconds, so a new launch or a pot event shows within about a minute and a half. Prices and values of a launch are read again every 4 minutes on the default settings. The made-up kraters on Home and Explore hide as soon as one real launch exists (`src/site.js`). Not wired yet: launching from the site (no wallet), "closest to erupting" with real launches, search and filters over real launches, and the portfolio.
@@ -60,7 +70,8 @@ Set these in `web/.env.local` (git-ignored) or in the host's settings, then rest
 | `KRATER_RPC_FALLBACK_URL` | none | A second node, used when the first does not answer. Nothing it says about launches is saved |
 | `KRATER_RPC_PARALLEL` | 3 (8 on a local fork) | Calls at once. Raise it only for a node that allows it |
 | `KRATER_RPC_REQUESTS_PER_HOUR` | 20000 | A ceiling on reads, split between baskets (40%), newest launches (35%), older launches and price readings (15%) and the list of launches (10%), and handed out per 15 minutes |
-| `KRATER_CACHE_BASKETS_SECONDS` | 120 | How long the basket figures are reused |
+| `KRATER_CACHE_PRICES_SECONDS` | 3 | How often basket prices are read while someone is looking. Pages ask at the pace in `src/site.js` (`priceSeconds`) |
+| `KRATER_CACHE_BASKETS_SECONDS` | 600 | How long the slow part of a basket is reused |
 | `KRATER_CACHE_INDEX_SECONDS` | 30 | How long the list of launches and pot events is reused. Cheap to read |
 | `KRATER_CACHE_LAUNCHES_SECONDS` | 240 | How long the figures of one launch are reused. Also read again as soon as its pot has a new event |
 | `KRATER_CACHE_RECORDERS_SECONDS` | 300 | How long the price reading status is reused |
@@ -75,7 +86,7 @@ All answer `{ state, network, read: { block, time }, error, data }`. `state` is 
 
 | Address | Gives |
 |---|---|
-| `/api/baskets`, `/api/baskets/[id]` | What one share holds, its value, pool price, gap, pool depth, warnings |
+| `/api/baskets`, `/api/baskets/[id]` | What one share holds, its value, pool price, gap, pool depth, warnings. Prices are from the block in `read`, the rest from `checked`. A basket still being read is an entry with `pending` |
 | `/api/launches?offset=&limit=` | Launches made by the configured launchers. Each has its own block and time, and one that cannot be read is an empty entry with a reason |
 | `/api/launches/[basket]` | One launch: pot, state, reserves, eruption history, creator's holding, warnings |
 | `/api/recorders` | Whether price readings are fresh enough |
@@ -88,11 +99,11 @@ Code: `src/server/` (reads the chain, never imported by the browser), `app/api/`
 
 ## Before putting it online
 
-- **Vercel:** the basket figures work on a private preview (2026-12-07). They need no disk: the last reading is kept in Vercel's shared cache (`src/server/cache.ts`), so a new copy of the server does not start from nothing. A new version of the site shows the reading of the one before, marked old, until its own is done (about a minute). Only a site with no reading from the last 7 days makes its first visitor wait. When the shape of `Basket` changes, raise `SHARED_SHAPE` there.
+- **Vercel:** the basket figures work on a private preview (2026-12-07). They need no disk: the last reading is kept in Vercel's shared cache (`src/server/cache.ts`), so a new copy of the server does not start from nothing. A new version of the site shows the reading of the one before, marked old, until its own prices are in. Only a site with no reading from the last 7 days makes its first visitor wait. When the shape of `Detail` (`src/server/baskets.ts`) changes, raise `SHARED_SHAPE` there. Prices are not kept there: each copy of the server reads its own, and a page never goes back to an earlier block.
 - **Launch history still needs a disk** (`KRATER_DATA_DIR`), which Vercel does not have. Before setting `KRATER_LAUNCHERS` there, add a small database or an indexer. A normal server with a disk (`npm start`) works as it is.
 - The read ceiling counts per copy of the server. Vercel can run several, so the real total can be higher.
 - The build uses webpack, not Turbopack. Next's file tracer, which tells Vercel what each endpoint needs, crashes on big-number code, so the build writes `10n` as `BigInt("10")` in server code (`scripts/bigint-literals.mjs`).
-- On the public node a first basket read takes about a minute. One launch costs about 66 reads and the four baskets about 190 (measured on a local fork). When the ceiling is reached, older figures stay up, marked old. With many launches use a paid node and a higher ceiling.
+- On the public node a server with nothing saved showed the first basket after about 20 seconds and all four after about 30 (one run, 2026-12-07; about 57 before). Each price read after that took 4 requests. One launch cost about 66 reads before bundling; not measured since. When the ceiling is reached, older figures stay up, marked old. With many launches use a paid node and a higher ceiling.
 - Values come from pool prices. Someone can push a small pool up or down, and the page only warns about it.
-- If one of the four featured baskets cannot be read, all four stay on their last reading, marked old.
+- Alchemy's free plan (30 million units a month) covers about 220 hours a month with a page open, about 7 hours a day, at one price read every 3 seconds. An estimate from its listed prices (26 units a contract read, 20 a block), for one copy of the server.
 - The "thin pool" line (`THIN_POOL_HYPE` in `src/server/config.ts`) is a placeholder number.

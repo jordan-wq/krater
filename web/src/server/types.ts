@@ -38,6 +38,18 @@ export interface PoolFigures {
   reason: string | null;
 }
 
+export interface BasketEntry {
+  id: string;
+  /** Null when it could not be read, or is still being read for the first time (`pending`). */
+  basket: Basket | null;
+  pending: boolean;
+  /** Why there are no figures, in plain words. */
+  error: string | null;
+}
+
+/** Every price in one list is from the block of the envelope. */
+export interface BasketList { items: BasketEntry[] }
+
 export interface Basket {
   /** 'elon' | 'megacap' | 'compute' | 'bedrock' */
   id: string;
@@ -52,6 +64,10 @@ export interface Basket {
   /** (pool price - value) / value, in percent. */
   gapPct: number | null;
   warnings: string[];
+  /** When the slow part was read: amounts per share, pool depth and warnings. Prices are newer. */
+  checked: ReadPoint;
+  /** The slow part is older than it should be. */
+  checkedOld: boolean;
 }
 
 export type LaunchState = 'filling' | 'full' | 'erupting' | 'waiting';

@@ -22,11 +22,12 @@ export interface Config {
   /** Calls in flight at once while reading. Raise it for a faster (paid) node. */
   parallel: number;
   /**
-   * How long one answer is shared before it is read again. `index` is the list of launches and pot events, which is
+   * How long one answer is shared before it is read again. `prices` is every basket price, at one block; `baskets` is
+   * the slow part (what a basket holds, its checks and its pool depth). `index` is the list of launches and pot events, which is
    * cheap; `launches` is the figures of one launch, which are not, and which are also re-read as soon as the index shows
    * something new for that launch.
    */
-  cacheSeconds: { baskets: number; index: number; launches: number; recorders: number };
+  cacheSeconds: { prices: number; baskets: number; index: number; launches: number; recorders: number };
   /**
    * Every KraterLauncher whose launches are shown, oldest first. The LAST one is the current one. A new token list
    * means a new launcher: add it here and keep the old ones, or their launches disappear from the site.
@@ -83,7 +84,8 @@ export function readConfig(env: Env = process.env): Config {
     parallel: whole(env, 'KRATER_RPC_PARALLEL', fork ? 8 : 3, 1),
     cacheSeconds: {
       // The defaults fit the hourly ceiling above with six launches on the Home page. Lower them with a paid node.
-      baskets: whole(env, 'KRATER_CACHE_BASKETS_SECONDS', 120, 5),
+      prices: whole(env, 'KRATER_CACHE_PRICES_SECONDS', 3, 1),
+      baskets: whole(env, 'KRATER_CACHE_BASKETS_SECONDS', 600, 5),
       index: whole(env, 'KRATER_CACHE_INDEX_SECONDS', 30, 5),
       launches: whole(env, 'KRATER_CACHE_LAUNCHES_SECONDS', 240, 5),
       recorders: whole(env, 'KRATER_CACHE_RECORDERS_SECONDS', 300, 5),

@@ -50,6 +50,10 @@ function notReady(vm, url, what) {
   return failure(vm, url, what);
 }
 
+/** Amounts, depth and warnings are read less often than prices, so they say when. */
+const checkedStamp = (b) =>
+  `<p class="text-[11px] tnum ${b.checkedOld ? 'text-amberMuted' : 'text-ash'}">Amounts, pool depth and warnings ${b.checkedOld ? 'last checked' : 'checked'}: ${esc(readAt(b.checked))}${b.checkedOld ? '. A newer check is due.' : ''}</p>`;
+
 const stamp = (vm) =>
   `<p class="text-[11px] tnum ${vm.old ? 'text-amberMuted' : 'text-ash'}">${vm.old ? 'Old read' : 'Read'}: ${esc(readAt(vm.read))}${vm.network === 'local-fork' ? ' · local test chain' : ''}</p>`;
 
@@ -159,11 +163,22 @@ function basketCard(b, vm, quiet) {
         ${figures(b, 'grid-cols-1')}
         ${warnings(b.warnings)}
         ${quiet ? '' : stamp(vm)}
+        ${quiet && !b.checkedOld ? '' : checkedStamp(b)}
         ${BASKET_IDS.includes(b.id) ? `<button type="button" data-live-action="open-basket" data-focus="open-${b.id}" data-id="${b.id}" class="w-full h-11 rounded-lg border border-ash/25 hover:border-mint text-xs font-medium text-parchment hover:text-mint">Inspect ${b.id.toUpperCase()} basket</button>` : ''}
       </div>
     </article>
   `;
 }
+
+/** A basket with no figures yet, or none to be had. The others are shown all the same. */
+const basketGap = (item) => `
+  <article class="card-surface p-4 flex flex-col gap-3 min-w-0" ${item.pending ? 'aria-busy="true"' : ''}>
+    <h3 class="font-display font-normal text-base text-parchment">${esc(String(item.id).toUpperCase())}</h3>
+    ${item.pending
+      ? '<p class="text-xs text-ash">Still reading this basket from the chain.</p><div class="h-2.5 w-full rounded skeleton-bar"></div><div class="h-2.5 w-2/3 rounded skeleton-bar"></div>'
+      : `<p class="text-xs text-ash live-text">No figures for this basket right now: ${esc(item.error || 'it could not be read')}.</p>`}
+  </article>
+`;
 
 export function basketsView(vm, url, { quiet } = {}) {
   const early = notReady(vm, url, 'the baskets');
@@ -172,7 +187,7 @@ export function basketsView(vm, url, { quiet } = {}) {
     <div class="space-y-3">
       ${oldNotice(vm, url)}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        ${list(vm.data).map((b) => basketCard(b, vm, quiet)).join('')}
+        ${list(vm.data.items).map((i) => (i.basket ? basketCard(i.basket, vm, quiet) : basketGap(i))).join('')}
       </div>
     </div>
   `;
@@ -215,10 +230,12 @@ function holdingsTable(rows) {
   `;
 }
 
-export function basketView(vm, url, { canUseMix }) {
+export function basketView(vm, url, { id, canUseMix }) {
   const early = notReady(vm, url, 'this basket');
   if (early !== null) return early;
-  const b = vm.data;
+  const item = list(vm.data.items).find((i) => i.id === id);
+  if (!item?.basket) return item?.pending ? skeleton('this basket') : failure({ message: item?.error && `This basket could not be read: ${item.error}.` }, url, 'this basket');
+  const b = item.basket;
   const rows = list(b.holdings);
   const metric = (label, value, note) => `
     <div class="space-y-1 min-w-0">
@@ -237,6 +254,7 @@ export function basketView(vm, url, { canUseMix }) {
           <div class="text-xs text-ash">${address('Basket', b.address)}</div>
           ${warnings(b.warnings)}
           ${stamp(vm)}
+          ${checkedStamp(b)}
         </div>
         ${canUseMix(b) ? `
           <div class="shrink-0 lg:w-64 space-y-2">
@@ -585,7 +603,7 @@ export function statsView(baskets, launches) {
   const network = baskets.network || launches.network;
   return `
     ${launchCell}
-    ${cell('Montra baskets shown', ready ? list(baskets.data).length : waiting(baskets), ready ? note(baskets) : 'From the chain')}
+    ${cell('Montra baskets shown', ready ? list(baskets.data.items).filter((i) => i.basket).length : waiting(baskets), ready ? note(baskets) : 'From the chain')}
     ${cell('Network', network ? networkName(network) : waiting(baskets), network === 'local-fork' ? 'A test copy, not the real chain' : 'Where the figures are read')}
   `;
 }
@@ -603,7 +621,7 @@ export function tickerView(vm) {
     </button>
   `;
   // Two equal halves, so the scroll loops without a jump.
-  const baskets = list(vm.data);
+  const baskets = list(vm.data.items).flatMap((i) => i.basket ?? []);
   const half = (clone) => head + [0, 1, 2].map((n) => baskets.map((b) => item(b, clone || n > 0)).join('')).join('');
   return { still: false, html: half(false) + half(true) };
 }

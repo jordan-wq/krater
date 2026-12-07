@@ -23,6 +23,8 @@ export interface CacheOptions {
   version?: string;
   /** Longest wait when there is no answer at all yet. */
   firstWaitMs?: number;
+  /** Count the age from the start of the read, so that a pace of 3 seconds does not become 3 seconds plus the read. */
+  fromStart?: boolean;
   /** Share the answer with other copies of the server. Only for answers that are plain JSON. */
   share?: boolean;
 }
@@ -57,7 +59,7 @@ export const errorText = (e: unknown): string => {
     .slice(0, 200);
 };
 
-async function within(p: Promise<void>, ms: number): Promise<void> {
+export async function within(p: Promise<void>, ms: number): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([p, new Promise<void>((r) => { timer = setTimeout(r, ms); })]);
   clearTimeout(timer);
@@ -94,10 +96,11 @@ export function makeCache(now: () => number = Date.now, host?: Host) {
     const due = old() || outdated();
     const coolingDown = entry.failed !== undefined && now() - entry.failed.at < RETRY_AFTER_MS;
     if (due && !coolingDown && !entry.running) {
+      const started = now();
       entry.running = (async () => {
         try {
           const value = await load();
-          entry.good = { at: now(), value, version: o.version, release: host?.release };
+          entry.good = { at: o.fromStart ? started : now(), value, version: o.version, release: host?.release };
           entry.failed = undefined;
           if (host && o.share) await within(host.set(sharedKey, entry.good).then(() => {}, () => {}), SHARED_WAIT_MS);
         } catch (err) {
@@ -130,7 +133,7 @@ export function makeCache(now: () => number = Date.now, host?: Host) {
 
 /**
  * Kept between deployments, so that a new version does not make its first visitor wait about a minute.
- * Raise the number when the shape of a shared answer changes (`Basket` in types.ts): the pages could not draw the old one.
+ * Raise the number when the shape of a shared answer changes (`Detail` in baskets.ts): the old one could not be used.
  */
 const SHARED_SHAPE = 1;
 const vercel = (): Host => {

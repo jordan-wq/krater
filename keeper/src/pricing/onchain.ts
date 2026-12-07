@@ -92,7 +92,8 @@ interface Comparison {
   caps: string[];
 }
 
-const TIERS: readonly (readonly [number, number])[] = [
+/** Fee and tick spacing of the hookless HYPE pools that are compared. */
+export const TIERS: readonly (readonly [number, number])[] = [
   [100, 1],
   [500, 10],
   [3000, 60],

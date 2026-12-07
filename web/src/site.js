@@ -36,8 +36,11 @@ export const SITE = {
   // true: the made-up kraters on Home and Explore disappear as soon as one real launch exists.
   hideSamplesOnceLaunchesExist: true,
 
-  // How often an open page asks for new figures, and how many launches are shown.
+  // How often an open page asks for new basket prices, and for everything else. Nothing is asked while the tab is hidden.
+  // Prices are read from the chain at most this often too: keep it at or above KRATER_CACHE_PRICES_SECONDS.
+  priceSeconds: 3,
   refreshSeconds: 45,
+  // How many launches are shown.
   launchesOnHome: 6,
   launchesPerPage: 12,
 };

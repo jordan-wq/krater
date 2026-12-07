@@ -3,7 +3,10 @@
 import { SITE } from '../site';
 
 const POLL_MS = Math.max(10, SITE.refreshSeconds) * 1000;
-const TICK_MS = 5_000;
+/** Basket prices. Every basket figure on every page comes from this one address. */
+export const BASKETS = '/api/baskets';
+const PRICE_MS = Math.max(1, SITE.priceSeconds) * 1000;
+const TICK_MS = 1_000;
 // The server answers with its last read while a new one runs, so ask again sooner after an old answer, and after
 // "not a Krater launch", which a launch made seconds ago also gets.
 const SOON_MS = 15_000;
@@ -13,6 +16,14 @@ const STATES = ['ok', 'stale', 'not-deployed', 'unavailable'];
 
 /** A list in which some launches are still being read. */
 const unread = (view) => Array.isArray(view.data?.items) && view.data.items.some((i) => !i.launch);
+
+function waitMs({ url, view }) {
+  if (url === BASKETS) return view.phase === 'ready' ? PRICE_MS : SOON_MS;
+  return view.old || view.phase === 'missing' || unread(view) ? SOON_MS : POLL_MS;
+}
+
+/** The site can run in several copies, and one may be a few blocks behind another. Never go back in time. */
+const isEarlier = (a, b) => /^\d+$/.test(a?.block) && /^\d+$/.test(b?.block) && BigInt(a.block) < BigInt(b.block);
 
 export function createStore(onChange) {
   const entries = new Map();
@@ -45,6 +56,7 @@ export function createStore(onChange) {
       return failed(view, body.error || 'The chain could not be read.', body.network);
     }
     const old = body.state === 'stale';
+    if (view.phase === 'ready' && view.network === body.network && isEarlier(body.read, view.read)) return old ? { ...view, old, note: body.error } : view;
     return { phase: 'ready', data: body.data, read: body.read, network: body.network, old, note: old ? body.error : null };
   }
 
@@ -52,6 +64,7 @@ export function createStore(onChange) {
     if (e.controller) return;
     const controller = new AbortController();
     e.controller = controller;
+    e.at = Date.now();
     let timedOut = false;
     const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, TIMEOUT_MS);
     let status = 0;
@@ -69,7 +82,7 @@ export function createStore(onChange) {
     // Cancelled because the page changed or the tab was hidden.
     if (e.controller !== controller) return;
     e.controller = null;
-    e.at = Date.now();
+    if (e.url !== BASKETS) e.at = Date.now();
     if (timedOut) e.view = failed(e.view, 'The server took too long to answer.');
     else if (!reached) e.view = failed(e.view, 'Could not reach the server.');
     else e.view = next(e.view, status, body);
@@ -86,7 +99,7 @@ export function createStore(onChange) {
     if (document.hidden) return;
     for (const url of wanted) {
       const e = entry(url);
-      if (Date.now() - e.at >= (e.view.old || e.view.phase === 'missing' || unread(e.view) ? SOON_MS : POLL_MS)) load(e);
+      if (Date.now() - e.at >= waitMs(e)) load(e);
     }
   }
 

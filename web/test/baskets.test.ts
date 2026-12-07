@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET as getOne } from '../app/api/baskets/[id]/route';
-import { BASKET_INFOS, loadBaskets } from '../src/server/baskets';
+import { BASKET_IDS, BASKET_INFOS, basketsAnswer, loadDetail, type Detail } from '../src/server/baskets';
 import { makeCache } from '../src/server/cache';
 import { chain, type Chain } from '../src/server/chain';
+import type { Deps } from '../src/server/deps';
+import { loadPrices } from '../src/server/prices';
 import { poolFigures, sqrtAtTick, twoPercentBuy } from '../src/server/pool';
 
 vi.mock('../src/server/chain', async (original) => ({
@@ -30,6 +32,7 @@ function fake(o: Opts = {}): Chain {
   const answer = <T>(v: T) => (o.fail ? Promise.reject(down()) : Promise.resolve(v));
   return {
     config: { network: 'local-fork', parallel: 3 },
+    queue: <T>(read: () => Promise<T>) => read(),
     resolved: { stateView: '0x1', addresses: { quoter: '0x2', compositeFactory: '0x8263E6DA770ee872c48A57E934Fc633f519205ab' } },
     sitePools: new Map(),
     reader: {
@@ -52,7 +55,7 @@ function fake(o: Opts = {}): Chain {
       redeemSide: async (info: (typeof BASKET_INFOS)[number]) => {
         const legs = info.assets.map((a, i) => ({
           index: i, asset: a.address, symbol: a.symbol, decimals: a.decimals, amount: 10n ** BigInt(a.decimals),
-          status: 'priced', quote: { amountHype: E18 }, ...o.legs?.(a.symbol, i),
+          status: 'priced', quote: { amountHype: E18, hops: [] }, ...o.legs?.(a.symbol, i),
         }));
         const complete = legs.every((l) => l.status === 'priced');
         return {
@@ -70,6 +73,12 @@ async function listed(o: Opts = {}): Promise<Chain> {
   const zero = '0x0000000000000000000000000000000000000000';
   return { ...fake(o), sitePools: new Map(BASKET_INFOS.map((i) => [i.address.toLowerCase(), poolId(sortedKey(zero, i.address, 3000, 60))])) };
 }
+
+/** The slow part of every featured basket. */
+const loadBaskets = async (c: Chain, infos: readonly (typeof BASKET_INFOS)[number][] = BASKET_INFOS) => {
+  const all = await Promise.all(infos.map((info) => loadDetail(c, info)));
+  return { read: all[0]!.read, data: all.map((d) => d.data.basket) };
+};
 
 describe('baskets', () => {
   it('shapes four baskets at one block', async () => {
@@ -131,6 +140,98 @@ describe('baskets', () => {
       expect(text).toMatch(/^ABx+…$/);
       expect([...text].length).toBeLessThanOrEqual(40);
     }
+  });
+});
+
+describe('one price feed', () => {
+  const checked = { block: '50', time: 1 };
+  const KEY = { currency0: '0x0000000000000000000000000000000000000000', currency1: '0x0000000000000000000000000000000000000009', fee: 3000, tickSpacing: 60, hooks: '0x0000000000000000000000000000000000000000' } as const;
+  async function details(): Promise<Map<string, Detail & { checked: typeof checked }>> {
+    const out = new Map();
+    for (const info of BASKET_INFOS) {
+      const { basket } = (await loadDetail(await listed(), info)).data;
+      out.set(basket.id, { basket, checked, recipe: info.assets.map(() => ({ amount: '5', hops: [{ key: KEY, zeroForOne: false, montra: false }] })) });
+    }
+    return out;
+  }
+  const priced = async (simulate: () => Promise<unknown>) => {
+    const c = await listed();
+    return loadPrices({ ...c, reader: { ...c.reader, simulate } } as unknown as Chain, await details());
+  };
+
+  it('adds up new sale prices and takes depth from the slow part', async () => {
+    const { read, data } = await priced(async () => [3n * E18, 0n]);
+    expect(read.block).toBe('100');
+    const { basket } = data.elon!;
+    expect(basket.valueHype).toBe(6);
+    expect(basket.holdings.map((h) => h.weightPct)).toEqual([50, 50]);
+    expect(basket.gapPct).toBeCloseTo((basket.pool!.priceHype! / 6 - 1) * 100, 9);
+    expect(basket.pool!.depthHype).toBeGreaterThan(0);
+    expect(data.elon!.checked).toEqual(checked);
+  });
+
+  it('shows no total when a sale no longer fills, and throws when the node does not answer', async () => {
+    const { basket } = (await priced(async () => { throw Object.assign(new Error('execution reverted'), { code: 3 }); })).data.elon!;
+    expect(basket).toMatchObject({ valueHype: null, gapPct: null });
+    expect(basket.holdings[0]).toMatchObject({ valueHype: null, weightPct: null });
+    expect(basket.holdings[0]!.reason).toMatch('could not fill');
+    await expect(priced(() => Promise.reject(down()))).rejects.toThrow();
+  });
+
+  const config = { network: 'local-fork', parallel: 3, launchers: [], cacheSeconds: { prices: 3, baskets: 600 } };
+  const deps = (c: Chain, now: () => number = Date.now) => ({ config: () => config, chain: async () => c, cached: makeCache(now) }) as unknown as Deps;
+
+  it('shows the baskets that are ready and does not wait for a slow or broken one', async () => {
+    const c = await listed();
+    const { redeemSide } = c.calc;
+    const [, slow, broken] = BASKET_INFOS;
+    const calc = {
+      ...c.calc,
+      redeemSide: (info: typeof slow, ...rest: unknown[]) => {
+        if (info === slow) return new Promise(() => {});
+        if (info === broken) return Promise.reject(down());
+        return (redeemSide as (...a: unknown[]) => unknown)(info, ...rest);
+      },
+    };
+    const a = await basketsAnswer(deps({ ...c, calc } as unknown as Chain));
+    expect(a.state).toBe('ok');
+    expect(a.data!.items.map((i) => [i.id, i.basket !== null, i.pending])).toEqual([
+      ['elon', true, false], ['megacap', false, true], ['compute', false, false], ['bedrock', true, false],
+    ]);
+    expect(a.data!.items[2]!.error).toMatch('fetch failed');
+  });
+
+  it('shows the last saved reading, marked old, while a new server has no prices yet', async () => {
+    const saved = new Map<string, unknown>();
+    const host = {
+      release: 'a', keepAlive: () => {}, get: async (k: string) => saved.get(k), set: async (k: string, v: unknown) => saved.set(k, JSON.parse(JSON.stringify(v))),
+    };
+    const c = await listed();
+    await basketsAnswer({ ...deps(c), cached: makeCache(Date.now, host) } as Deps);
+    expect(saved.size).toBe(BASKET_IDS.length);
+    const stuck = { ...deps(c), chain: () => new Promise(() => {}), cached: makeCache(Date.now, host) } as unknown as Deps;
+    const a = await basketsAnswer(stuck);
+    expect(a).toMatchObject({ state: 'stale', read: { block: '100' } });
+    expect(a.error).toMatch('still being read');
+    expect(a.data!.items.every((i) => i.basket?.valueHype)).toBe(true);
+  });
+
+  it('reads prices once for everyone, every 3 seconds, and the slow part far less often', async () => {
+    let now = 0;
+    let heads = 0;
+    let slow = 0;
+    const c = await listed();
+    const head = async () => { heads++; return { number: 100n + BigInt(heads), timestamp: 5n }; };
+    const inspect = async () => { slow++; return { flags: [] }; };
+    const d = deps({ ...c, reader: { ...c.reader, head }, calc: { ...c.calc, inspect } } as unknown as Chain, () => now);
+    const [a, b] = await Promise.all([basketsAnswer(d), basketsAnswer(d)]);
+    expect(a).toEqual(b);
+    expect([heads, slow]).toEqual([2, BASKET_IDS.length]);
+    now = 2_900;
+    expect((await basketsAnswer(d)).read).toEqual(a.read);
+    now = 3_000;
+    expect(Number((await basketsAnswer(d)).read!.block)).toBeGreaterThan(Number(a.read!.block));
+    expect([heads, slow]).toEqual([3, BASKET_IDS.length]);
   });
 });
 

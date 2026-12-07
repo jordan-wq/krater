@@ -10,6 +10,7 @@ import { parseSitePools, type SitePools } from '../../../keeper/src/sitepools.js
 import { ValueCalculator } from '../../../keeper/src/value.js';
 import sitePoolsFile from '../../../deployments/montra-site-pools.2026-12-06.json';
 import { readConfig, type Config } from './config';
+import { hasMulticall3, sharingReader } from './sharing-reader';
 import type { ReadPoint } from './types';
 
 /**
@@ -110,12 +111,17 @@ export async function connect(config: Config = readConfig()): Promise<Record<Lan
   const logsBackup = rpcFallbackUrl ? logClient(rpcFallbackUrl, (t) => checkedFirst(rpcFallbackUrl, t)) : null;
 
   // Throws if the chain or any contract is not what we expect.
-  const resolved = await resolveRegistry(makeReader(client as never, { maxRequests: 1000, retries: 5 }));
+  const first = makeReader(client as never, { maxRequests: 1000, retries: 5 });
+  const [resolved, canPack] = await Promise.all([
+    resolveRegistry(first, { concurrency: 2 * config.parallel }),
+    hasMulticall3(first),
+  ]);
   const sitePools = parseSitePools(JSON.stringify(sitePoolsFile));
 
   const lane = (name: Lane): Chain => {
     // The public RPC answers 429 to bursts: back off up to 4 s.
-    const reader = makeReader(client as never, { ...part(name), retries: 5 });
+    const reader = sharingReader(makeReader(client as never, { ...part(name), retries: 5 }), 
+      canPack ? { stateView: resolved.stateView, quoter: resolved.addresses.quoter } : null);
     const source = new OnchainPriceSource(
       reader,
       { ...resolved.addresses, stateView: resolved.stateView, whype: resolved.whype, hooks: resolved.hooks },
