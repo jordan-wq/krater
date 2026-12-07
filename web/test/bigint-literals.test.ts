@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spellOutBigInts } from '../scripts/bigint-literals';
+import spellOutBigInts from '../scripts/bigint-literals.mjs';
 
 describe('spellOutBigInts', () => {
   it('keeps every value the same', () => {

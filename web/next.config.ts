@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { SpellOutBigInts } from './scripts/bigint-literals';
+import { resolve } from 'node:path';
 
 // Server code imports the chain-reading code in ../keeper/src, whose ".js" import paths mean its ".ts" files.
 // Turbopack cannot do that mapping yet, so dev and build use webpack (see package.json).
@@ -10,7 +10,7 @@ export default {
       // The keeper finds its data files with `new URL(path, import.meta.url)`. Leave that to Node, not the bundler.
       config.module.parser = { ...config.module.parser, javascript: { ...config.module.parser?.javascript, url: false } };
       // Without this, Next cannot list the files Vercel needs.
-      if (!dev) config.plugins.push(new SpellOutBigInts());
+      if (!dev) config.module.rules.push({ test: /\.[cm]?[jt]sx?$/, enforce: 'post', use: resolve('scripts/bigint-literals.mjs') });
     }
     return config;
   },
