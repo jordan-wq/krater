@@ -1,0 +1,21 @@
+{
+  "source": "composites.montramarkets.xyz composite pages, read 2026-12-06. Founder instruction: take pool ids from the site, do not derive our own list.",
+  "note": "Pool ids and route labels only. Contract addresses must still come from the on-chain registry, Kinetiq or Uniswap (CLAUDE.md). Check each id on chain before use. Figures change; this is one reading.",
+  "compositePools": [
+    { "symbol": "COMPUTE", "composite": "0x78dcc3cd151357faf207bdc126bef46ef5d01df1", "poolId": "0xb23e12258f949cb4a64c9ac7b85fbd6b51eedc5e7df0c39a06e0aa2e0ea6eb36", "fee": "0.30%" },
+    { "symbol": "ELON", "composite": "0x6b248cc3b33f9ca98bfe64fa2f46e18379c0caa4", "poolId": "0x3be9df9d2571896b9c9860c9dae0f5b1c60036a2f9e91500dbdbbe4c7bf1384b" },
+    { "symbol": "MEGACAP", "composite": "0xc76051ec06d24f434d8cca2929c90af32fee3a66", "poolId": "0xceee9335d2b6becabe0367a911d2847dc035e8522dd99585e90c87174569f6ef" },
+    { "symbol": "BEDROCK", "composite": "0x78688be7f30a2c57614ea3ac62ad48bcc8c69806", "poolId": "0xf22b74b49eb93770bcbdfa53d80b633f26e241d745d0f1b639f803b2f1c800a6" }
+  ],
+  "assetRoutesPoolIdPrefixes": {
+    "wNVDAx": ["hookless 0x3c916432"],
+    "wSPYx": ["hookless 0xd9412577"],
+    "wQQQx": ["hookless 0x8b7d407d"],
+    "EQTSLA": ["hookless 0x4f7b1650"],
+    "EQSPCX": ["hookless 0x1878bbe1"],
+    "KNTQ": ["hookless 0xf9b8a910"],
+    "MONTRA": ["hookless 0xf9b8a910", "launch 0x3e373dfe"],
+    "EQANT": ["wrap", "outside: Ramses CL 0x628c85f3", "trusted: Nest 0xca649062"],
+    "EQMU": ["wrap", "outside: Ramses CL 0x628c85f3", "trusted: Nest 0xf695bb4c"]
+  }
+}

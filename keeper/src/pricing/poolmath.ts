@@ -50,9 +50,23 @@ export function shortfallBps(mid: bigint, actual: bigint): number | null {
 }
 
 /**
+ * Price impact in bps of swapping `amountIn` compared with swapping a thousandth of it, both executed (so the pool fee
+ * cancels out). Null when the amounts are too small to compare.
+ */
+export async function probeImpactBps(f: (x: bigint) => Promise<bigint>, amountIn: bigint): Promise<number | null> {
+  const ref = amountIn / 1000n;
+  if (ref <= 0n) return null;
+  const small = await f(ref);
+  if (small <= 0n) return null;
+  const big = await f(amountIn);
+  return Number(10_000n - (big * ref * 10_000n) / (small * amountIn));
+}
+
+/**
  * Smallest x (within `tolBps` of the true minimum) with f(x) >= target, for a nondecreasing f.
  * Used to price a buy through pools that can only quote exact-in. Returns the bracket's upper end, so
- * f(result) >= target is always known to hold. Null if no x up to `maxIn` reaches the target.
+ * f(result) >= target is always known to hold. Null if no x up to `maxIn` reaches the target, or if the
+ * search does not close the bracket within `maxIter` calls: an unconverged figure is never returned.
  */
 export async function solveMinIn(
   f: (x: bigint) => Promise<bigint>,
@@ -60,13 +74,16 @@ export async function solveMinIn(
   guess: bigint,
   maxIn: bigint,
   tolBps = 1,
-  maxIter = 40,
+  maxIter = 80,
 ): Promise<{ x: bigint; out: bigint; iterations: number } | null> {
+  const tol = BigInt(tolBps);
   let lo = 0n; // f(lo) < target (f(0) = 0 < target)
-  let hi: bigint | null = null;
-  let hiOut = 0n;
-  let x = guess > 0n ? guess : 1n;
   let loOut = 0n;
+  let hi: bigint | null = null; // f(hi) >= target
+  let hiOut = 0n;
+  let width: bigint | null = null;
+  let slow = 0; // consecutive steps that did not halve the bracket
+  let x = guess > 0n ? guess : 1n;
   for (let i = 1; i <= maxIter; i++) {
     if (x > maxIn) x = maxIn;
     const out = await f(x);
@@ -78,22 +95,27 @@ export async function solveMinIn(
       loOut = out;
       if (x === maxIn) return null;
     }
-    if (hi !== null && (hi - lo) * 10_000n <= hi * BigInt(tolBps)) return { x: hi, out: hiOut, iterations: i };
-    // next guess: proportional step from the best bracket end, kept strictly inside the bracket
     if (hi === null) {
+      // still below the target: scale up proportionally, with a little extra for price impact
       const base = loOut > 0n ? (lo * target) / loOut : lo * 2n;
       x = base > lo ? base + base / 100n + 1n : lo * 2n + 1n;
-      if (x <= lo) x = lo * 2n + 1n;
-    } else {
-      // secant between (lo, loOut) and (hi, hiOut)
-      let nx: bigint;
-      if (hiOut > loOut) nx = lo + ((hi - lo) * (target - loOut)) / (hiOut - loOut);
-      else nx = (lo + hi) / 2n;
-      nx += (hi * BigInt(tolBps)) / 20_000n + 1n; // aim just above the root so hi tightens too
-      if (nx <= lo || nx >= hi) nx = (lo + hi) / 2n;
-      if (nx === lo || nx === hi) return { x: hi, out: hiOut, iterations: i };
-      x = nx;
+      continue;
     }
+    if ((hi - lo) * 10_000n <= hi * tol || hi - lo <= 1n) return { x: hi, out: hiOut, iterations: i };
+    slow = width !== null && (hi - lo) * 2n > width ? slow + 1 : 0;
+    width = hi - lo;
+    let nx: bigint;
+    if (slow >= 2) {
+      // interpolation is crawling: cut the bracket instead (faster than halving while the lower end is still 0)
+      nx = lo === 0n ? hi / 16n : (lo + hi) / 2n;
+    } else if (slow === 1 && out >= target) {
+      // For a concave f the chord lands above the root, so lo would never move: probe just under hi.
+      nx = hi - (hi * tol) / 10_000n - 1n;
+    } else {
+      nx = hiOut > loOut ? lo + ((hi - lo) * (target - loOut)) / (hiOut - loOut) : (lo + hi) / 2n;
+    }
+    if (nx <= lo || nx >= hi) nx = (lo + hi) / 2n;
+    x = nx;
   }
-  return hi !== null ? { x: hi, out: hiOut, iterations: maxIter } : null;
+  return null;
 }

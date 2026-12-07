@@ -2,7 +2,11 @@
 
 | Threat | Example | Control |
 |---|---|---|
-| Bad arbitrage | Stale quote, thin pool, sandwich | Simulate first; min-profit margin; small size; guards on every call |
+| Krater pot: payout captured | Someone holds many basket shares for about 30 minutes and takes most of a feed | Not prevented. At most 2% of the share count fed at once, 20% feed share, disclosure (ADR 0006, M-2) |
+| Krater pot: payouts blocked or mispriced | Filled liquidity cap, borrowed shares, pushed prices, false readings | Wide liquidity range; plain wallets only; medians and price, fee and share limits; at least two recorders. Reduced, not prevented: a real owner of a little over 9% of shares, or someone paying to push prices, can still delay payouts (ADR 0006) |
+| Krater pot: bad setup | Worthless basket token, wrong splitter, empty pool, dust-sized shares | Launcher rules in ADR 0006; launcher not built |
+| Krater pot: money stuck for good | A basket token is frozen or its pool dies | Accepted cost of no owner; disclose |
+| Bad arbitrage (bot removed) | Stale quote, thin pool, sandwich | Simulate first; min-profit margin; small size; guards on every call |
 | Weird tokens in a recipe | Stock token paused, issuer blocklist, revert on balanceOf | Skip frozen/paused assets; token-integration review per recipe |
 | Stranded rewards | Unmarked asset rewards | Flag `stranded` composites; never market their yield |
 | Keeper key theft | Hot key drained | Low-balance hot wallet; caps; separate treasury Safe |
