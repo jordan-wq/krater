@@ -9,8 +9,8 @@ Estimates are guesses for one founder with Claude Code, not commitments.
 |---|---|---|---|---|
 | E1 Prove it | Fork tests of the five assumptions, fee redirects and launch configs | montra-integrator, qa-engineer | All pass with real assertions | Done (ADR 0006) |
 | E2 Pot | Pot contract with failure-path, fuzz and fork tests | solidity-engineer, security-auditor | security-auditor review, findings fixed or recorded | Reviewed internally, findings fixed or recorded (ADR 0006) |
-| E3 Launcher | One transaction: launch, first buy, basket, pot. Follows the launcher rules in ADR 0006 | solidity-engineer, montra-integrator, security-auditor | Founder decides who gets the first shares; fork launch works end to end; auditor review | Not started |
-| E4 Launch feed page | Read-only page: krater level, eruptions, depth, warnings | launch-kit-engineer, community-advocate | Everything shown is read from the chain; claims check | Not started |
+| E3 Launcher | One transaction: launch, first buy, basket, pot. Follows the launcher rules in ADR 0006 | solidity-engineer, montra-integrator, security-auditor | Founder approves the design; fork launch works end to end; auditor review | Built, fork-tested and reviewed inside the project. Founder to confirm the gate |
+| E4 Launch feed page | Read-only page: krater level, eruptions, depth, warnings | launch-kit-engineer, community-advocate | Everything shown is read from the chain; claims check | Started: built and tried on a local fork, review findings still open, not online (`docs/HANDOFF.md`) |
 | E5 Launch form and recorder | Form with disclosures; at least two independent jobs, on plain wallets, that record readings and trigger slices | launch-kit-engineer, keeper-engineer | Fork launches end to end; keeper-safety rules | Not started |
 | E6 Before mainnet | External audit; lawyer on buybacks; Montra on builder pay | founder | Founder approves each mainnet action in chat | Not started |
 

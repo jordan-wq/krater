@@ -24,7 +24,8 @@ import {
 ///         sends them into the basket (feed), part becomes liquidity in the basket's own pool (deepen).
 ///         Unaudited. See docs/adr/0006-krater-eruption-direction.md for the design and its limits.
 /// @dev No owner, upgrade, pause or withdraw, and no code that removes liquidity or redirects fees. HYPE leaves only to
-///      the PoolManager, to WHYPE and as a capped tip. If a basket token or its pool dies, the money stays here for good.
+///      the PoolManager, to WHYPE and as a capped tip. A basket token that can no longer be bought
+///      delays payouts for weeks (see SKIP_AFTER). If no token can be bought, the money stays here for good.
 ///
 ///      The deployer (intended: a launcher contract, in the same transaction) calls `wire` once. It chooses the basket
 ///      and its pools, and nothing here can tell a good token from a worthless one: only trust pots whose wiring you trust.
@@ -89,6 +90,10 @@ contract KraterPot {
     uint256 public constant MAX_TIP = 0.005 ether;
     uint256 public constant MIN_SPEND = 0.001 ether;
     uint256 public constant MIN_THRESHOLD = 1 ether;
+    /// @notice A token that could not be bought for the basket this long may be left out of feeds.
+    uint256 public constant SKIP_AFTER = 14 days;
+    /// @notice A deepen side that paid nothing this long may hand its reserve to the feed side.
+    uint256 public constant REDIRECT_AFTER = 30 days;
     uint256 public constant MAX_ASSETS = 8;
     uint24 public constant SHARE_POOL_FEE = 3000;
     int24 public constant SHARE_POOL_TICK_SPACING = 60;
@@ -122,6 +127,12 @@ contract KraterPot {
 
     SideState[2] public sides;
     uint256 public lastIgnition;
+    /// @notice When most of each side's money started waiting.
+    uint256[2] public waitingSince;
+    /// @notice When a feed last bought each asset, in `assets` order.
+    uint256[8] public lastFed;
+    /// @notice Assets the last feed left out, as a bit mask. The next one may leave them out without a new wait.
+    uint256 public stuck;
     Reading[8] private readings;
     /// @notice Middle of the pot's liquidity range. Set by the first deepen and never changed.
     int24 public centerTick;
@@ -135,6 +146,7 @@ contract KraterPot {
     event Wired(address indexed basket, address indexed hook, bytes32 indexed launchPoolId);
     event Collected(uint256 amount);
     event Ignited(uint256 toFeed, uint256 toDeepen);
+    event Redirected(uint256 amount);
     event Erupted(Side indexed side, address indexed caller, uint256 shares, uint256 spent, uint256 tip);
 
     error WrongChain(uint256 chainId);
@@ -152,6 +164,8 @@ contract KraterPot {
     error OnlyWallets();
     error NoReadings();
     error SharesJumped(uint256 supply, uint256 refSupply);
+    error FeedOnly();
+    error NotStuck(address asset);
     error FeedTooLarge(uint256 shares, uint256 cap);
     error PriceMoved(address asset, uint256 sqrtPrice, uint256 limit);
     error FeeTooHigh(address asset, uint256 paid, uint256 limit);
@@ -295,14 +309,34 @@ contract KraterPot {
         if (has < threshold) revert NotFull(has, threshold);
         lastIgnition = block.timestamp;
         uint256 toFeed = has * feedBps / BPS;
-        _addReserve(sides[0], toFeed);
-        _addReserve(sides[1], has - toFeed);
+        _addReserve(0, toFeed);
+        _addReserve(1, has - toFeed);
         emit Ignited(toFeed, has - toFeed);
     }
 
-    function _addReserve(SideState storage s, uint256 amount) private {
+    function _addReserve(uint256 side, uint256 amount) private {
+        SideState storage s = sides[side];
+        // The wait goes on only if at least half of the new reserve was already waiting. Leftovers do not count.
+        if (s.reserve < amount) waitingSince[side] = block.timestamp;
         s.reserve += amount;
         s.slice = s.reserve / SLICES;
+        if (s.slice < 2 * MIN_SPEND) s.slice = 2 * MIN_SPEND; // keeps a small reserve spendable
+    }
+
+    /// @notice Give the feed side a deepen reserve that has been stuck for REDIRECT_AFTER, for example because a basket token
+    ///         is frozen and no shares can be minted. The money still only goes to the basket.
+    function redirect() external nonReentrant whenWired {
+        SideState storage s = sides[1];
+        uint256 amount = s.reserve;
+        if (amount == 0 || !_waited(1, s.lastSpend, REDIRECT_AFTER)) revert TooSoon();
+        s.reserve = 0;
+        _addReserve(0, amount);
+        emit Redirected(amount);
+    }
+
+    function _waited(uint256 side, uint256 last, uint256 time) private view returns (bool) {
+        uint256 since = waitingSince[side];
+        return block.timestamp >= (last > since ? last : since) + time;
     }
 
     // ------------------------------------------------------------------ readings
@@ -401,8 +435,16 @@ contract KraterPot {
     /// @notice Pay out part or all of a slice. The caller picks a size in shares and gets a small tip. Reverts, so the
     ///         slice waits, when readings are missing or a price, fee or share count looks wrong. Plain wallets only.
     /// @param shares how many shares' worth of the basket's tokens to buy
+    /// @param skip feed only: assets to leave out, as a bit mask. Each must have gone unbought for SKIP_AFTER, or have been
+    ///        left out before and not bought since
     /// @return total HYPE spent, tip included
-    function erupt(Side side, uint256 shares) external nonReentrant whenWired onlyWallets returns (uint256 total) {
+    function erupt(Side side, uint256 shares, uint256 skip)
+        external
+        nonReentrant
+        whenWired
+        onlyWallets
+        returns (uint256 total)
+    {
         (bool ready, uint160[] memory cheapest, uint160[] memory dearest, uint256 refSupply) = references();
         if (!ready) revert NoReadings();
 
@@ -418,8 +460,9 @@ contract KraterPot {
             uint256 usedShares = _stillUsed(s.usedShares, cap, s.lastSpend) + shares;
             if (usedShares > cap) revert FeedTooLarge(usedShares, cap);
             s.usedShares = usedShares;
-            spent = _feed(shares, cheapest);
+            spent = _feed(shares, skip, cheapest);
         } else {
+            if (skip != 0) revert FeedOnly();
             spent = _deepen(shares, cheapest, dearest);
         }
 
@@ -436,16 +479,26 @@ contract KraterPot {
         if (!ok) revert TipFailed();
     }
 
-    function _feed(uint256 shares, uint160[] memory cheapest) private returns (uint256 spent) {
-        uint256[] memory amounts = _amounts(shares);
-        uint256 n = amounts.length;
+    /// @dev Works out the amounts itself, as previewMint does, because previewMint fails when any one asset is broken.
+    function _feed(uint256 shares, uint256 skip, uint160[] memory cheapest) private returns (uint256 spent) {
+        uint256 n = assets.length;
+        uint256 supply = ITotalSupply(basket).totalSupply();
+        uint256[] memory amounts = new uint256[](n);
         uint256[] memory before = new uint256[](n);
         for (uint256 i; i < n; ++i) {
-            before[i] = IERC20Minimal(assets[i]).balanceOf(basket);
+            if (skip >> i & 1 != 0) {
+                if (stuck >> i & 1 == 0 && !_waited(0, lastFed[i], SKIP_AFTER)) revert NotStuck(assets[i]);
+            } else {
+                before[i] = IERC20Minimal(assets[i]).balanceOf(basket);
+                amounts[i] = (before[i] * shares + supply - 1) / supply;
+            }
         }
+        stuck = skip;
         (spent,) = _acquire(amounts, basket, cheapest, new uint160[](0));
         for (uint256 i; i < n; ++i) {
-            if (assets[i] == address(whype) && amounts[i] != 0) {
+            if (amounts[i] == 0) continue;
+            lastFed[i] = block.timestamp;
+            if (assets[i] == address(whype)) {
                 _tokenCall(assets[i], abi.encodeWithSignature("transfer(address,uint256)", basket, amounts[i]));
             }
             if (IERC20Minimal(assets[i]).balanceOf(basket) < before[i] + amounts[i]) revert ShortDelivery(assets[i]);

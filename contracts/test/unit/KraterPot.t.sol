@@ -150,7 +150,9 @@ contract KraterPotTest is PotBase {
         vm.expectRevert(KraterPot.NotWired.selector);
         p.record();
         vm.expectRevert(KraterPot.NotWired.selector);
-        p.erupt(FEED, 1 ether);
+        p.erupt(FEED, 1 ether, 0);
+        vm.expectRevert(KraterPot.NotWired.selector);
+        p.redirect();
     }
 
     // ---------------------------------------------------------------- collecting
@@ -438,9 +440,9 @@ contract KraterPotTest is PotBase {
         _ready();
         uint256 before = address(pot).balance;
         uint256 spent = _erupt(FEED, 200 ether);
-        assertEq(token.balanceOf(address(basket)), 200_000 ether);
-        assertEq(plain.balanceOf(address(basket)), 0.4 ether);
-        assertEq(whype.balanceOf(address(basket)), 0.4 ether);
+        assertEq(token.balanceOf(address(basket)), 20_200_000 ether);
+        assertEq(plain.balanceOf(address(basket)), 40.4 ether);
+        assertEq(whype.balanceOf(address(basket)), 40.4 ether);
         assertEq(before - address(pot).balance, spent);
         assertEq(_reserve(FEED), 24 ether - spent);
         assertEq(pot.available(FEED), 1 ether - spent);
@@ -537,7 +539,7 @@ contract KraterPotTest is PotBase {
         _ready();
         while (_reserve(FEED) > 0.5 ether) {
             _resetPools();
-            _erupt(FEED, 240 ether);
+            _erupt(FEED, _sized(240 ether));
             _recordHour();
             if (_reserve(FEED) < 1 ether) break;
         }
@@ -646,7 +648,7 @@ contract KraterPotTest is PotBase {
         _ready();
         Forwarder f = new Forwarder();
         bytes[2] memory calls =
-            [abi.encodeCall(KraterPot.record, ()), abi.encodeCall(KraterPot.erupt, (FEED, 100 ether))];
+            [abi.encodeCall(KraterPot.record, ()), abi.encodeCall(KraterPot.erupt, (FEED, 100 ether, 0))];
         for (uint256 i; i < 2; ++i) {
             vm.prank(caller, caller);
             vm.expectRevert(KraterPot.OnlyWallets.selector);
@@ -662,7 +664,7 @@ contract KraterPotTest is PotBase {
         pot.record();
         vm.prank(caller, caller);
         vm.expectRevert(KraterPot.OnlyWallets.selector);
-        pot.erupt(FEED, 100 ether);
+        pot.erupt(FEED, 100 ether, 0);
     }
 
     function test_erupt_partialFillReverts() public {
@@ -681,13 +683,14 @@ contract KraterPotTest is PotBase {
 
     function test_reentrancy_fromToken() public {
         _ready();
-        bytes[4] memory calls = [
+        bytes[5] memory calls = [
+            abi.encodeCall(KraterPot.redirect, ()),
             abi.encodeCall(KraterPot.collect, ()),
             abi.encodeCall(KraterPot.ignite, ()),
             abi.encodeCall(KraterPot.record, ()),
-            abi.encodeCall(KraterPot.erupt, (DEEPEN, 10 ether))
+            abi.encodeCall(KraterPot.erupt, (DEEPEN, 10 ether, 0))
         ];
-        for (uint256 i; i < 4; ++i) {
+        for (uint256 i; i < 5; ++i) {
             plain.setReenter(address(pot), calls[i]);
             _erupt(FEED, 10 ether);
             assertTrue(plain.reentered());
@@ -756,7 +759,7 @@ contract KraterPotTest is PotBase {
         _ready();
         basket.setPending(2, 0.001 ether, 1);
         _erupt(DEEPEN, 50 ether);
-        assertEq(whype.balanceOf(address(basket)), 0.15 ether);
+        assertEq(whype.balanceOf(address(basket)), 40.15 ether);
     }
 
     /// @dev `scaled` is sqrt(shares per HYPE) * 1e9. The true value is 250 shares per HYPE, sqrt 15.811388300.
@@ -864,7 +867,7 @@ contract KraterPotTest is PotBase {
         uint256 slices;
         while (_reserve(FEED) > 0.1 ether && slices < 60) {
             _resetPools(); // arbitrage brings the pools back between slices
-            _erupt(FEED, _min(240 ether, _reserve(FEED) * 240));
+            _erupt(FEED, _sized(_min(240 ether, _reserve(FEED) * 240)));
             _erupt(DEEPEN, 115 ether);
             ++slices;
             _recordHour();
@@ -889,7 +892,7 @@ contract KraterPotTest is PotBase {
             _resetPools();
             uint256 shares = 1 ether + seed % 250 ether;
             vm.prank(caller, caller);
-            try pot.erupt(FEED, shares) returns (uint256 spent) {
+            try pot.erupt(FEED, shares, 0) returns (uint256 spent) {
                 spentTotal += spent;
                 sharesTotal += shares;
             } catch {}
@@ -907,7 +910,7 @@ contract KraterPotTest is PotBase {
         shares = bound(shares, 0, 1000 ether);
         uint256 before = address(pot).balance;
         vm.prank(caller, caller);
-        try pot.erupt(feed ? FEED : DEEPEN, shares) returns (uint256 spent) {
+        try pot.erupt(feed ? FEED : DEEPEN, shares, 0) returns (uint256 spent) {
             assertLe(spent, 1 ether);
             assertGe(spent, 0.001 ether);
             assertEq(before - address(pot).balance, spent);

@@ -1,0 +1,26 @@
+import type { Config } from 'tailwindcss';
+
+export default {
+  content: ['./app/**/*.{ts,tsx}', './src/**/*.{js,ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        obsidian: '#0C0F0E',
+        basalt: '#1A201E',
+        basaltLight: '#222A27',
+        parchment: '#F3ECE0',
+        terracotta: '#E0683C',
+        terracottaHover: '#EA7A50',
+        mint: '#6EF2C4',
+        ash: '#8C9690',
+        amberMuted: '#E2A84B',
+        redMuted: '#DF6C62',
+      },
+      fontFamily: {
+        display: ['var(--font-newsreader)', 'Georgia', 'serif'],
+        sans: ['var(--font-geist)', 'system-ui', 'sans-serif'],
+      },
+      maxWidth: { site: '1200px' },
+    },
+  },
+} satisfies Config;

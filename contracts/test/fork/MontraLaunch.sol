@@ -2,74 +2,9 @@
 pragma solidity 0.8.26;
 
 import {PoolKey} from "../../src/interfaces/IExternal.sol";
+import {ICompositeCreate, LaunchConfig, LaunchParams, ModuleSet} from "../../src/interfaces/IMontraLaunch.sol";
 
 // Minimal launch interfaces written from the signatures in Montra's published ABI file (montramarkets.xyz/docs/abis.json).
-
-struct Socials {
-    string telegram;
-    string twitter;
-    string discord;
-    string website;
-    string extra;
-}
-
-struct Profile {
-    string logo;
-    string description;
-    Socials socials;
-}
-
-struct LaunchPermit {
-    uint256 deadline;
-    uint8 v;
-    bytes32 r;
-    bytes32 s;
-}
-
-struct LaunchParams {
-    string name;
-    string symbol;
-    string metadataURI;
-    Profile profile;
-    uint256 configId;
-    uint256 supply;
-    bytes32 salt;
-    address[] feeRecipients;
-    uint16[] feeShares;
-    uint256 firstBuyAmount;
-    uint256 firstBuyMinOut;
-    LaunchPermit permit;
-}
-
-struct LaunchConfig {
-    uint256 moduleSetId;
-    address quote;
-    uint256 baseSupply;
-    int24 tickSpacing;
-    int24 startTick;
-    uint24 graduationTicks;
-    uint24 lpLineTicks;
-    uint24 totalFeePips;
-    uint24 totalFeeMinPips;
-    uint24 protocolFeePips;
-    uint24 lpFeePips;
-    uint24 earlyBuyFeeStartPips;
-    uint32 earlyBuyFeeWindow;
-    address liquidityPolicy;
-    bool liquiditySealed;
-    uint32 streamDuration;
-    uint16 pushBountyBps;
-    uint128 pushFloor;
-    bool enabled;
-    bool exists;
-}
-
-struct ModuleSet {
-    address hook;
-    address tokenMaster;
-    address splitterMaster;
-    bool exists;
-}
 
 interface IMontraLaunchFactory {
     function launch(LaunchParams calldata p) external payable returns (address token, bytes32 poolId);
@@ -109,14 +44,4 @@ interface IMontraToken {
     function earned(address holder) external view returns (uint256);
     function claimRewards() external returns (uint256);
     function distribute() external returns (uint256 received);
-}
-
-interface ICompositeCreate {
-    function create(
-        string calldata name,
-        string calldata symbol,
-        address[] calldata assets,
-        uint256[] calldata units,
-        uint256 claimMask
-    ) external returns (address);
 }

@@ -84,8 +84,8 @@ Plan: `docs/superpowers/plans/2026-12-06-krater-pot.md`.
 
 ## Limits to tell people about
 - **A feed pays whoever holds shares at the time.** If the creator holds most shares, the creator gets most of every feed
-  and can redeem it. "Nobody can withdraw the pot" stays true, but it can mislead. The launcher and page must deal
-  with it. **Founder decision needed before the launcher.**
+  and can redeem it. "Nobody can withdraw the pot" stays true, but it can mislead. The founder decided on 2026-12-06 that the
+  first shares are locked in the pool. A creator can still buy shares later, so the page must show what they hold.
 - Someone can also hold a large number of shares for about 30 minutes, or less when readings are missing, to collect feeds.
 - **Deepening needs traders.** Feeds raise what a share is worth, but the pool price follows only when someone trades it.
   On the fork, with no one trading, deepen had stopped after 20 feeds and started again after one trade. That trade earns its
@@ -104,8 +104,12 @@ Plan: `docs/superpowers/plans/2026-12-06-krater-pot.md`.
     has the same effect for free. Recorders should cover every bucket and read again just before `erupt`.
 - **A last-second buyer can still take part of a feed:** up to about 9% of it, the size of the share limit.
 - **Plain wallets must keep having no code.** If the chain ever changes that, `record` and `erupt` stop for good.
-- **Money can get stuck for good.** If a basket token is frozen or its pool dies, buying fails and no one can rescue the
-  pot. That is the cost of no one having control.
+- **A frozen or broken token delays payouts for weeks.** Feeds can leave it out after 14 days. Deepen cannot: after 30 days without a
+  payout anyone may move its reserve to the feed side, and that money then never becomes permanent liquidity. If no basket token
+  can be bought at all, the money is stuck for good and no one can rescue it. That is the cost of no one having control.
+- **The same waits run when nobody calls the pot.** After 14 quiet days a caller may buy only some of the tokens, and after 30 the deepen
+  reserve may move. The tip (0.5%, so about 0.0002 HYPE on a small pot) does not cover gas (about 0.0007 to 0.0025 HYPE by the reviewer's
+  estimate), so small pots depend on keepers someone pays for.
 - Trust remains in WHYPE (an upgradeable proxy), Montra's contracts and Uniswap's PoolManager.
 - Buying the launched token with its own fees is a buyback: for the founder's lawyer.
 - Montra builder pay may be void if the pot counts as ours (`docs/OPEN_QUESTIONS.md`, Montra 1).
@@ -121,14 +125,31 @@ fixes partial. The table gives its view. **This is not an outside audit. Do not 
 | H-2 | Anyone could hold up feeds for gas only: borrow shares, redeem, `record()`, mint back | **Partly closed:** plain wallets only, and the share limit went from 5% to 10%. Borrowing in one transaction is refused. Real owners of a little over 9% can still delay feeds |
 | M-1 | With no honest readings, the same trick raised the share reference, and a last-second mint took 80% of a feed | **Partly closed:** it now takes real money (four times the basket's value for 80%) and no honest recorder. Needs at least two recorders |
 | M-2 | With honest readings, holding a large position for about 30 minutes is enough to take most of a feed | **Not fixed.** A 20% feed share lowers the amount, not the fraction taken. Must be disclosed |
-| M-3 | `wire` trusts its deployer | **Open:** launcher rules below |
+| M-3 | `wire` trusts its deployer | `KraterLauncher` now does the wiring, by the rules below. Pots from anywhere else stay untrusted |
 | L-1 | Overpaying after a price fall | Partly closed at the second review, which found a gap of up to 20 minutes. Changed again and re-checked: closed from the next reading after a fall. Until someone records, the old price is still accepted |
 | L-2 | `available()` failed after some ignitions | Closed |
-| L-3 | An empty pool's price is free to move, which blocks deepen | **Open, and harder to recover from** now that a contract cannot correct the price and erupt in one transaction. The launcher must seed the pool |
+| L-3 | An empty pool's price is free to move, which blocks deepen | **Open, and harder to recover from** now that a contract cannot correct the price and erupt in one transaction. `KraterLauncher` seeds the pool with locked money |
 | L-4 | Two slices back to back at an hour boundary | Closed: steady limit |
 | L-5 | Payout rate capped at one threshold a day; some settings could never pay out | Closed: ignition takes everything, and the constructor refuses those settings. A backlog makes slices bigger |
 
+## Frozen tokens (added after the reviews above)
+The stock tokens in launch baskets are upgradeable, so one frozen token must not lock a pot. `erupt` takes a `skip` mask, `redirect` moves a
+stuck deepen reserve, and `_feed` works out its own amounts because Montra's `previewMint` fails when any one token is broken. The
+first version had two medium and two low findings. All are fixed, and the reviewer's second look found nothing medium or higher.
+
+What is left, all rated low:
+- A caller who may leave a token out can keep doing so, also with the next ignition's money, until one full feed goes through.
+- If the deepen reserve is larger than the feed reserve and nothing was skipped yet, `redirect` restarts the 14-day wait.
+- Someone can restart the waits by giving the pot more than a side already holds. In the reviewer's test, four restarts cost 720 HYPE.
+- New money up to the amount already waiting shares its wait, so it can move early too.
+
+Rules for keepers: at least two, run by different people. Try `skip = 0` with a small size first. If a token is really stuck, make a
+skip-feed before `redirect`. Raise an alarm when either side has had no payout for three days.
+
+Not checked: how the real stock tokens would freeze, and a token that works only now and then.
+
 ## Rules the launcher must follow
+`contracts/src/KraterLauncher.sol` follows these. Its own limits are in `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
 - Contract addresses only from the sources in `CLAUDE.md`; Montra's own splitter, with its `shares()` checked.
 - Launch, basket, pot and `wire` in one transaction.
 - Only allowed assets, each with a minimum pool depth.
@@ -139,7 +160,8 @@ fixes partial. The table gives its view. **This is not an outside audit. Do not 
 
 ## Who the fees reach
 **Founder decision, 2026-12-06: 60% to token holders, 20% feed, 20% deepen.** These are launch settings: `feeShares` 6000
-(holders) and 4000 (pot), `feedBps` 5000. Nothing is set aside for the creator or for Krater.
+(holders) and 4000 (pot), `feedBps` 5000. Nothing is set aside for the creator or for Krater in the first version
+(founder, same day).
 
 On 100 HYPE of buys on a 2% launch, Montra keeps 0.4 HYPE and 1.6 HYPE is ours to split (measured on the fork). At 60/20/20 that
 works out to 0.96 to holders, 0.32 to feed and 0.32 to deepen. The feasibility tests still use a 30/70 test value; the pot's

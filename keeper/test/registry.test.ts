@@ -29,7 +29,8 @@ function good(over: Record<string, Handler> = {}) {
 
 const resolveRegistry = (r: Reader) => resolve(r, { codehashPins: {}, slotPins: {} });
 
-describe("startup checks (acceptance 1)", () => {
+describe.each([1, 6])("startup checks (acceptance 1), %i at a time", (concurrency) => {
+  const resolveRegistry = (r: Reader) => resolve(r, { codehashPins: {}, slotPins: {}, concurrency });
   it("passes with a consistent registry and resolves addresses from it", async () => {
     const r = await resolveRegistry(fakeReader({ handlers: good() }));
     expect(r.addresses.quoter).toBe(keyAddr.quoter);
