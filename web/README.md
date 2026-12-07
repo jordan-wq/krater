@@ -88,7 +88,7 @@ Code: `src/server/` (reads the chain, never imported by the browser), `app/api/`
 
 ## Before putting it online
 
-- **Vercel:** built for it, not yet tried on it. The basket figures need no disk: the last reading is kept in Vercel's shared cache (`src/server/cache.ts`), so a new copy of the server does not start from nothing. Each new deployment does, and its first visitor waits about a minute.
+- **Vercel:** the basket figures work on a private preview (2026-12-07). They need no disk: the last reading is kept in Vercel's shared cache (`src/server/cache.ts`), so a new copy of the server does not start from nothing. Each new deployment does, and its first visitor waits about a minute.
 - **Launch history still needs a disk** (`KRATER_DATA_DIR`), which Vercel does not have. Before setting `KRATER_LAUNCHERS` there, add a small database or an indexer. A normal server with a disk (`npm start`) works as it is.
 - The read ceiling counts per copy of the server. Vercel can run several, so the real total can be higher.
 - The build uses webpack, not Turbopack. Next's file tracer, which tells Vercel what each endpoint needs, crashes on big-number code, so the build writes `10n` as `BigInt("10")` in server code (`scripts/bigint-literals.mjs`).
