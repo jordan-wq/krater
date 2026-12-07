@@ -7,6 +7,8 @@ export interface Fresh<T> { read: ReadPoint; data: T }
 
 /** For hosting that runs several copies of the server and pauses or drops them (Vercel). Not needed for `next start`. */
 export interface Host {
+  /** The version of the site this copy runs. */
+  release: string;
   /** The last good answer of any copy, for answers with `share`. */
   get: (key: string) => Promise<unknown>;
   set: (key: string, value: Good) => Promise<unknown>;
@@ -25,7 +27,7 @@ export interface CacheOptions {
   share?: boolean;
 }
 
-interface Good { at: number; value: Fresh<unknown>; version?: string | undefined }
+interface Good { at: number; value: Fresh<unknown>; version?: string | undefined; release?: string | undefined }
 
 interface Entry {
   good?: Good;
@@ -73,12 +75,15 @@ export function makeCache(now: () => number = Date.now, host?: Host) {
     let e = entries.get(key);
     if (!e) entries.set(key, (e = {}));
     const entry = e;
+    const sharedKey = `${network}:${key}`;
     const old = () => !entry.good || now() - entry.good.at >= ttlMs;
     if (host && o.share && old() && !entry.running) {
       // Another copy of the server may have a newer answer. It keeps its own age, so an old one is still marked old.
-      entry.looking ??= host.get(key).then((found) => {
-        const theirs = found as Good | null | undefined;
-        if (theirs && theirs.at > (entry.good?.at ?? -1)) {
+      // One from another version of the site is better than an empty page, but counts as old and is read again.
+      entry.looking ??= host.get(sharedKey).then((found) => {
+        let theirs = found as Good | null | undefined;
+        if (theirs && theirs.release !== host.release) theirs = entry.good ? null : { ...theirs, at: Math.min(theirs.at, now() - ttlMs - GRACE_MS) };
+        if (theirs && theirs.at > (entry.good?.at ?? -Infinity)) {
           entry.good = theirs;
           if (entry.failed && theirs.at > entry.failed.at) entry.failed = undefined;
         }
@@ -92,9 +97,9 @@ export function makeCache(now: () => number = Date.now, host?: Host) {
       entry.running = (async () => {
         try {
           const value = await load();
-          entry.good = { at: now(), value, version: o.version };
+          entry.good = { at: now(), value, version: o.version, release: host?.release };
           entry.failed = undefined;
-          if (host && o.share) await within(host.set(key, entry.good).then(() => {}, () => {}), SHARED_WAIT_MS);
+          if (host && o.share) await within(host.set(sharedKey, entry.good).then(() => {}, () => {}), SHARED_WAIT_MS);
         } catch (err) {
           entry.failed = { at: now(), message: errorText(err) };
         } finally {
@@ -123,12 +128,17 @@ export function makeCache(now: () => number = Date.now, host?: Host) {
   };
 }
 
-/** A new deployment starts empty, so it never meets answers of another shape or made with other settings. */
+/**
+ * Kept between deployments, so that a new version does not make its first visitor wait about a minute.
+ * Raise the number when the shape of a shared answer changes (`Basket` in types.ts): the pages could not draw the old one.
+ */
+const SHARED_SHAPE = 1;
 const vercel = (): Host => {
-  const store = () => getCache({ namespace: `krater-${process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_URL}` });
+  const store = () => getCache({ namespace: `krater-${SHARED_SHAPE}` });
   return {
+    release: process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_URL ?? '',
     get: async (key) => store().get(key),
-    set: async (key, value) => store().set(key, value, { ttl: 24 * 3600 }),
+    set: async (key, value) => store().set(key, value, { ttl: 7 * 24 * 3600 }),
     keepAlive: waitUntil,
   };
 };

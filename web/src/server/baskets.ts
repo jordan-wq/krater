@@ -82,5 +82,5 @@ export async function basketsAnswer(deps: Deps = defaultDeps): Promise<Envelope<
   const s = settings(deps);
   if ('broken' in s) return s.broken;
   const { config } = s;
-  return deps.cached('baskets', config.cacheSeconds.baskets * 1000, config.network, async () => loadBaskets(await deps.chain('baskets')), { share: true });
+  return deps.cached(`baskets:${BASKET_IDS.join()}`, config.cacheSeconds.baskets * 1000, config.network, async () => loadBaskets(await deps.chain('baskets')), { share: true });
 }

@@ -7,7 +7,7 @@ const TTL = 60_000;
 function servers() {
   const kept = new Map<string, string>();
   const state = { now: 0, reads: 0, fail: false, storeDown: false, alive: [] as Promise<void>[] };
-  const host: Host = {
+  const host: Omit<Host, 'release'> = {
     get: async (k) => {
       if (state.storeDown) throw new Error('store down');
       return kept.has(k) ? JSON.parse(kept.get(k)!) : null;
@@ -18,8 +18,8 @@ function servers() {
     },
     keepAlive: (p) => void state.alive.push(p),
   };
-  const copy = () => {
-    const cache = makeCache(() => state.now, host);
+  const copy = (release = 'v1') => {
+    const cache = makeCache(() => state.now, { ...host, release });
     return (share = true) =>
       cache('k', TTL, 'elysium', async () => {
         if (state.fail) throw new Error('node down');
@@ -63,6 +63,22 @@ describe('cache with several copies of the server', () => {
     await b();
     await settle();
     expect(await a()).toMatchObject({ state: 'ok', data: 2, error: null });
+  });
+
+  it('a new version of the site shows the last answer of the one before, marked old, and reads its own', async () => {
+    const { state, copy, settle } = servers();
+    await copy('v1')();
+    state.now += 1_000;
+    const get = copy('v2');
+    expect(await get()).toMatchObject({ state: 'stale', data: 1, read: { block: '1', time: 0 } });
+    await settle();
+    expect(await get()).toMatchObject({ state: 'ok', data: 2 });
+    // and an answer from the other version never replaces its own
+    state.now += TTL;
+    await copy('v1')();
+    await settle();
+    state.fail = true;
+    expect((await get()).data).toBe(2);
   });
 
   it('still works when the shared store does not', async () => {
