@@ -25,7 +25,7 @@ Gates: `docs/EXECUTION_PLAN.md`. Nothing is deployed or audited.
 - Done: `contracts/src/KraterPot.sol`. Last run: 66 unit and invariant tests and 24 fork tests passed, 0 failed.
 - Second review: no new critical or high problem, three fixes only partial. Details, known limits and launcher rules are in ADR 0006.
 - Guard-removal check on the final code: 81 protections or steps removed or altered one at a time. Tests missed 3. One has a test now. The other two are a hook check that the pool checks also cover, and a failed-tip check that plain wallets should never trigger.
-- Left: founder approval to push.
+- Left: nothing inside E2. The launcher (E3) waits on the founder decisions below.
 
 ## Founder decisions
 - Fee split: **60% token holders, 20% feed, 20% deepen.**
@@ -38,8 +38,7 @@ Gates: `docs/EXECUTION_PLAN.md`. Nothing is deployed or audited.
 - Does the creator or Krater get any of the fees? Today neither does. See `docs/OPEN_QUESTIONS.md`, Montra 1, for the 20% rule.
 
 ## Git
-Branch `phase-1` on `jordan-wq/krater` (private). The pot, the bot removal and these docs are committed locally on top of `563b19f`.
-The founder had not approved a push when this was written: run `git status -sb` to see whether GitHub has them.
+Branch `phase-1` on `jordan-wq/krater` (private). The pot, the bot removal and these docs were pushed on 2026-12-06 as `ef422df`.
 `marketing/` is another session's work and was left uncommitted. Ask the founder before each commit and push.
 
 ## What else is in the repo
