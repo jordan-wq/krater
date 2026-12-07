@@ -180,7 +180,7 @@ contract KraterPotForkTest is ForkBase {
 
     function _erupt(KraterPot.Side side, uint256 shares) internal returns (uint256) {
         vm.prank(caller, caller);
-        return pot.erupt(side, shares);
+        return pot.erupt(side, shares, 0);
     }
 
     /// @dev Largest size that fits, found off chain the way a caller would: by trying.
@@ -188,7 +188,7 @@ contract KraterPotForkTest is ForkBase {
         uint256 shares = IERC20Full(basket).totalSupply() / 50;
         for (uint256 i; i < 40; ++i) {
             vm.prank(caller, caller);
-            try pot.erupt(side, shares) returns (uint256 s) {
+            try pot.erupt(side, shares, 0) returns (uint256 s) {
                 return s;
             } catch {
                 shares = shares * 8 / 10;
@@ -293,6 +293,59 @@ contract KraterPotForkTest is ForkBase {
         uint256 l = IStateView(STATE_VIEW).getLiquidity(_sharePool());
         hypeIn = (l << 96) / target - (l << 96) / p;
         trader.swap(_sharePath(basket), true, false, hypeIn);
+    }
+
+    /// @dev The launch token stops moving. Feeds go on without it after 14 days, and the deepen money follows after 30.
+    function test_fork_pot_frozenTokenDoesNotLockTheMoney() public onFork {
+        _ready();
+        vm.mockCallRevert(token, abi.encodeWithSignature("transfer(address,uint256)"), "frozen");
+        uint256 skipToken = token < whype ? 1 : 2;
+        uint256 shares = IERC20Full(basket).totalSupply() / 100;
+        vm.prank(caller, caller);
+        vm.expectRevert(abi.encodeWithSelector(KraterPot.NotStuck.selector, token));
+        pot.erupt(FEED, shares, skipToken);
+        vm.warp(block.timestamp + 14 days);
+        _recordHour();
+        uint256 held = IERC20Minimal(whype).balanceOf(basket);
+        vm.prank(caller, caller);
+        uint256 spent = pot.erupt(FEED, shares, skipToken);
+        assertGt(spent, 0);
+        assertGt(IERC20Minimal(whype).balanceOf(basket), held);
+        vm.warp(block.timestamp + 16 days);
+        (uint256 feed,,,,) = pot.sides(0);
+        (uint256 deepen,,,,) = pot.sides(1);
+        pot.redirect();
+        (uint256 feedAfter,,,,) = pot.sides(0);
+        assertEq(feedAfter, feed + deepen);
+    }
+
+    /// @dev Worse than frozen: nothing about the token can be called, so the real basket's previewMint fails as well.
+    function test_fork_pot_brokenTokenDoesNotLockTheMoney() public onFork {
+        _ready();
+        vm.warp(block.timestamp + 14 days);
+        _recordHour();
+        uint256 shares = IERC20Full(basket).totalSupply() / 100;
+        vm.mockCallRevert(token, bytes(""), bytes("gone"));
+        vm.expectRevert();
+        IComposite(basket).previewMint(shares);
+        vm.prank(caller, caller);
+        assertGt(pot.erupt(FEED, shares, token < whype ? 1 : 2), 0);
+        vm.warp(block.timestamp + 30 days);
+        pot.redirect();
+    }
+
+    /// @dev The pot works out the feed amounts itself. They must match the real basket's own.
+    function test_fork_pot_feedAmountsMatchTheBasket() public onFork {
+        _ready();
+        uint256 shares = IERC20Full(basket).totalSupply() / 200 + 1;
+        uint256[] memory want = IComposite(basket).previewMint(shares);
+        uint256 tokens = IERC20Minimal(token).balanceOf(basket);
+        uint256 whypes = IERC20Minimal(whype).balanceOf(basket);
+        vm.prank(caller, caller);
+        pot.erupt(FEED, shares, 0);
+        uint256 i = token < whype ? 0 : 1;
+        assertEq(IERC20Minimal(token).balanceOf(basket) - tokens, want[i]);
+        assertEq(IERC20Minimal(whype).balanceOf(basket) - whypes, want[1 - i]);
     }
 
     // ---------- attacks ----------

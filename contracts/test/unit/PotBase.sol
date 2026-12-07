@@ -101,6 +101,12 @@ abstract contract PotBase is Test {
         plain.mint(address(pm), 1e24);
         token.mint(address(mover), 1e27);
         plain.mint(address(mover), 1e24);
+        // What 20,000 shares hold.
+        token.mint(address(basket), 20_000_000 ether);
+        plain.mint(address(basket), 40 ether);
+        vm.deal(address(this), address(this).balance + 40 ether);
+        whype.deposit{value: 40 ether}();
+        whype.transfer(address(basket), 40 ether);
         vm.deal(address(pm), 1e24);
         vm.deal(address(mover), 1e24);
 
@@ -154,7 +160,12 @@ abstract contract PotBase is Test {
 
     function _erupt(KraterPot.Side side, uint256 shares) internal returns (uint256) {
         vm.prank(caller, caller);
-        return pot.erupt(side, shares);
+        return pot.erupt(side, shares, 0);
+    }
+
+    /// @dev Each feed makes a share worth more. Gives the shares that cost what `shares` did at the start.
+    function _sized(uint256 shares) internal view returns (uint256) {
+        return shares * basket.totalSupply() / (500 * whype.balanceOf(address(basket)));
     }
 
     function _reserve(KraterPot.Side s) internal view returns (uint256 r) {

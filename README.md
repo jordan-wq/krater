@@ -22,7 +22,7 @@ The pot contract has no owner and no withdraw function. Anyone with a plain wall
   before a payout and take most of it.
 - Payouts can be delayed, for example by someone who owns a little over 9% of the basket.
 - The pot needs independent, honest price recorders.
-- If a basket token is frozen or its pool dies, money in the pot can be stuck for good. No one can rescue it.
+- If a basket token is frozen or its pool dies, payouts are held up for weeks. If nothing in the basket can be bought, the money is stuck for good. No one can rescue it.
 - It depends on Montra, Uniswap v4, wrapped HYPE and the Elysium chain.
 
 The full list, with test results and review findings, is in [ADR 0006](docs/adr/0006-krater-eruption-direction.md).
@@ -32,7 +32,7 @@ The full list, with test results and review findings, is in [ADR 0006](docs/adr/
 |---|---|
 | 1. Prove the idea on a copy of Elysium mainnet | Done |
 | 2. Pot contract | Built, tested and reviewed internally |
-| 3. Launcher: token, basket and pot in one transaction | Not started |
+| 3. Launcher: token, basket and pot in one transaction | Built and tested on a fork, reviewed inside the project, not audited |
 | 4. Web page showing launches and pots | Not started |
 | 5. Launch form and price recorders | Not started |
 | 6. Legal review, outside audit, mainnet | Not started |

@@ -1,7 +1,10 @@
 # Krater contracts
 
-`KraterPot`: the fee pot, one per launched token. Unaudited, not deployed, no deploy script.
-Design and limits: `../docs/adr/0006-krater-eruption-direction.md`.
+- `KraterPot`: the fee pot, one per launched token. Design and limits: `../docs/adr/0006-krater-eruption-direction.md`.
+- `KraterLauncher`: makes the token, basket, locked pool and pot in one transaction. Design, review and limits:
+  `../docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
+
+Unaudited, not deployed, no deploy script.
 
 ## KraterPot in short
 | Call | Who | What |
@@ -10,12 +13,23 @@ Design and limits: `../docs/adr/0006-krater-eruption-direction.md`.
 | `collect` | anyone | brings waiting creator fees in |
 | `ignite` | anyone, when full, at most once per 24 hours | sets everything in the pot aside for paying out |
 | `record` | any plain wallet | stores price and share-count readings for the current 10 minutes |
-| `erupt(side, shares)` | any plain wallet | pays out part of a slice for a small tip |
+| `erupt(side, shares, skip)` | any plain wallet | pays out part of a slice for a small tip. `skip` is 0, or a mask of tokens a feed could not buy for 14 days |
+| `redirect` | anyone | moves a deepen reserve stuck for 30 days to the feed side |
 
 A plain wallet is not a contract and has no EIP-7702 code.
 
 `erupt` needs readings in at least 4 of the last 6 full 10-minute buckets, so something must call `record` regularly.
 To size a call, simulate `erupt` with `eth_call` and lower `shares` until it stops reverting.
+
+## KraterLauncher in short
+| Call | Who | What |
+|---|---|---|
+| `record` | any plain wallet | stores the listed tokens' prices for the current 10 minutes |
+| `launch(request, potCode)` | any plain wallet | does everything or nothing. `potCode` is `KraterPot`'s creation code |
+| `sendFees(basket)` | anyone | sends the locked liquidity's trading fees to that launch's pot |
+
+Baskets with listed tokens need readings in at least 4 of the last 6 full 10-minute periods. Set `minOut` values from an `eth_call`
+of the launch. The launcher has only fork tests: without `ELYSIUM_FORK=true` they are skipped.
 
 ## Build and test
 ```

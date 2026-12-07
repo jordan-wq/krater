@@ -22,6 +22,8 @@ contract PotHandler is PotBase {
     uint256 public due;
     uint256 public surplus; // swap fees that came back as HYPE
     bool public surplusTooBig;
+    uint256 public redirects;
+    bool public reservesLost;
 
     function setUp() public override {}
 
@@ -62,6 +64,20 @@ contract PotHandler is PotBase {
         _recordHour();
     }
 
+    function redirect(uint256 t) external {
+        skip(bound(t, 0, 40 days));
+        uint256 before = _reserve(FEED) + _reserve(DEEPEN);
+        try pot.redirect() {
+            ++redirects;
+        } catch {}
+        if (_reserve(FEED) + _reserve(DEEPEN) != before) reservesLost = true;
+    }
+
+    function freeze(bool on) external {
+        if (on) vm.mockCallRevert(address(plain), abi.encodeWithSignature("transfer(address,uint256)"), "frozen");
+        else vm.clearMockedCalls();
+    }
+
     function record() external {
         _record();
     }
@@ -93,14 +109,15 @@ contract PotHandler is PotBase {
         basket.mint(address(pot), bound(amount, 0, 300 ether));
     }
 
-    function erupt(uint256 shares, bool feed) external {
+    function erupt(uint256 shares, bool feed, uint256 skip_) external {
         KraterPot.Side side = feed ? FEED : DEEPEN;
         shares = bound(shares, 0.3 ether, 300 ether);
         uint256 allowed = pot.available(side);
         uint256 before = caller.balance;
         uint256 potBefore = address(pot).balance;
+        skip_ = feed && skip_ % 3 == 0 ? skip_ % 8 : 0;
         vm.prank(caller, caller);
-        try pot.erupt(side, shares) returns (uint256 spent) {
+        try pot.erupt(side, shares, skip_) returns (uint256 spent) {
             ++eruptions;
             if (!feed) ++deepens;
             uint256 tip = caller.balance - before;
@@ -124,7 +141,7 @@ contract KraterPotInvariantTest is PotBase {
 
     function setUp() public override {
         h = new PotHandler();
-        bytes4[] memory s = new bytes4[](12);
+        bytes4[] memory s = new bytes4[](14);
         s[0] = PotHandler.accrue.selector;
         s[1] = PotHandler.ignite.selector;
         s[2] = PotHandler.wait_.selector;
@@ -137,6 +154,8 @@ contract KraterPotInvariantTest is PotBase {
         s[9] = PotHandler.quietHour.selector;
         s[10] = PotHandler.redeemShares.selector;
         s[11] = PotHandler.swapFees.selector;
+        s[12] = PotHandler.redirect.selector;
+        s[13] = PotHandler.freeze.selector;
         targetSelector(FuzzSelector(address(h), s));
         targetContract(address(h));
     }
@@ -148,6 +167,7 @@ contract KraterPotInvariantTest is PotBase {
     /// @dev Every HYPE that came in is still there or was counted as spent.
     function invariant_everyHypeIsAccountedFor() public view {
         assertFalse(h.surplusTooBig());
+        assertFalse(h.reservesLost());
         assertEq(address(h.thePot()).balance + h.spentTotal(), h.fees() + h.surplus());
     }
 
@@ -167,10 +187,12 @@ contract KraterPotInvariantTest is PotBase {
         }
         h.ignite();
         h.quietHour();
-        h.erupt(100 ether, true);
-        h.erupt(50 ether, false);
+        h.erupt(100 ether, true, 1);
+        h.erupt(50 ether, false, 1);
         assertEq(h.ignitions(), 1);
         assertEq(h.eruptions(), 2);
         assertEq(h.deepens(), 1);
+        h.redirect(31 days);
+        assertEq(h.redirects(), 1);
     }
 }
