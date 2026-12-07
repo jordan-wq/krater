@@ -1,0 +1,43 @@
+// The words and settings of the website that change most often. Edit here; no other file needs touching.
+// Claims about safety, audits or returns must be true (see docs/MISSION.md).
+export const SITE = {
+  name: 'Krater',
+
+  // The thin bar at the top of every page.
+  banner: { strong: 'Preview.', text: 'Not audited. No wallet or transactions yet. Anything marked Sample is made up.' },
+  testChainBanner: 'Local test chain. These figures come from a test copy of Elysium, not the real network.',
+
+  // Menu at the top on a computer. `page` is the page's address.
+  nav: [
+    { page: 'home', label: 'Home' },
+    { page: 'explore', label: 'Explore' },
+    { page: 'launch', label: 'Launch' },
+    { page: 'portfolio', label: 'Portfolio' },
+    { page: 'how-it-works', label: 'How it works' },
+    { page: 'docs', label: 'Docs' },
+  ],
+
+  // Links at the bottom. `page` goes to a page of this site; `external` is a name from `links` below.
+  footerLinks: [
+    { page: 'risks', label: 'Risks' },
+    { page: 'status', label: 'Network status' },
+    { page: 'docs', label: 'Docs' },
+    { external: 'GitHub' },
+    { external: 'X' },
+    { page: 'terms', label: 'Terms' },
+    { page: 'privacy', label: 'Privacy' },
+  ],
+  footerNote: 'Built on Montra. Krater is independent of Montra.',
+  footerTag: 'Preview: not audited',
+
+  // Full https:// addresses. While one is empty, its button only says the link is not live yet.
+  links: { GitHub: '', X: '' },
+
+  // true: the made-up kraters on Home and Explore disappear as soon as one real launch exists.
+  hideSamplesOnceLaunchesExist: true,
+
+  // How often an open page asks for new figures, and how many launches are shown.
+  refreshSeconds: 45,
+  launchesOnHome: 6,
+  launchesPerPage: 12,
+};

@@ -33,7 +33,7 @@ The full list, with test results and review findings, is in [ADR 0006](docs/adr/
 | 1. Prove the idea on a copy of Elysium mainnet | Done |
 | 2. Pot contract | Built, tested and reviewed internally |
 | 3. Launcher: token, basket and pot in one transaction | Built and tested on a fork, reviewed inside the project, not audited |
-| 4. Web page showing launches and pots | Not started |
+| 4. Web page showing launches and pots | Started, not online yet. Review findings still open |
 | 5. Launch form and price recorders | Not started |
 | 6. Legal review, outside audit, mainnet | Not started |
 

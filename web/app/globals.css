@@ -94,6 +94,56 @@ h3 { line-height: 1.2; }
   animation-play-state: paused;
 }
 
+.top-ticker-track.is-still {
+  animation: none;
+}
+
+/* Made-up content: dashed amber frame, hatching and a tag, so it cannot pass for a live figure. */
+.sample-zone {
+  border: 2px dashed rgba(226, 168, 75, 0.6);
+  border-radius: 14px;
+  padding: 12px;
+  background: repeating-linear-gradient(135deg, rgba(226, 168, 75, 0.06) 0 10px, transparent 10px 22px);
+}
+@media (min-width: 640px) {
+  .sample-zone {
+    padding: 20px;
+  }
+}
+.sample-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--warn-amber);
+}
+.sample-tag {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--warn-amber);
+  color: var(--bg-obsidian);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.sample-card {
+  border-style: dashed;
+  border-color: rgba(226, 168, 75, 0.5);
+}
+
+/* Names from the chain are chosen by strangers: wrap them anywhere and keep their text direction to themselves. */
+.live-text {
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
 /* Site-wide sharp editorial table & hairline rhythm */
 table th {
   font-size: 11px;

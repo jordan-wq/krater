@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { SITE } from '../site';
 import { SHOW_DEV_TOOLS } from './dev-only';
 import { mountPreview } from './engine';
 
@@ -17,8 +18,13 @@ export function Shell() {
             <path d="M10 2.5L18 16.5H2L10 2.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
             <path d="M10 7.5V11.5M10 14.2H10.01" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
           </svg>
-          <span><strong className="font-semibold text-parchment">Preview.</strong> Not live and not audited. Every number here is sample data.</span>
+          <span><strong className="font-semibold text-parchment">{SITE.banner.strong}</strong> {SITE.banner.text}</span>
         </span>
+      </div>
+
+      {/* Shown by src/live when the figures come from a test copy of the chain */}
+      <div id="live-network-banner" hidden className="bg-amberMuted text-obsidian text-center px-4 py-1.5 text-xs font-semibold">
+        {SITE.testChainBanner}
       </div>
 
       {/* Global Header (Crisp 56px editorial bar) */}
@@ -26,19 +32,16 @@ export function Shell() {
         <div className="max-w-site mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           {/* Brand + Nav grouped tightly left like Montra */}
           <div className="flex items-center gap-5 min-w-0">
-            <button type="button" data-nav="home" className="flex items-center gap-2 touch-target pr-1 rounded-lg text-left group shrink-0" aria-label="Krater home">
+            <button type="button" data-nav="home" className="flex items-center gap-2 touch-target pr-1 rounded-lg text-left group shrink-0" aria-label={`${SITE.name} home`}>
               <span id="header-logo-vessel" className="shrink-0 flex items-center"></span>
-              <span className="font-display font-normal text-xl tracking-tight text-parchment group-hover:text-mint transition-colors">Krater</span>
+              <span className="font-display font-normal text-xl tracking-tight text-parchment group-hover:text-mint transition-colors">{SITE.name}</span>
             </button>
 
             {/* Desktop Navigation */}
             <nav aria-label="Main navigation" className="hidden md:flex items-center gap-0.5">
-              <button type="button" data-nav="home" className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">Home</button>
-              <button type="button" data-nav="explore" className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">Explore</button>
-              <button type="button" data-nav="launch" className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">Launch</button>
-              <button type="button" data-nav="portfolio" className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">Portfolio</button>
-              <button type="button" data-nav="how-it-works" className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">How it works</button>
-              <button type="button" data-nav="docs" className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">Docs</button>
+              {SITE.nav.map((item) => (
+                <button key={item.page} type="button" data-nav={item.page} className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">{item.label}</button>
+              ))}
               {SHOW_DEV_TOOLS && (
                 <>
                   <span className="h-4 w-px bg-ash/25 mx-1.5" aria-hidden="true"></span>
@@ -51,8 +54,8 @@ export function Shell() {
           {/* Right Actions: Network Pill + Connect Wallet */}
           <div className="flex items-center gap-2 shrink-0">
             <button type="button" id="network-pill-btn" className="inline-flex items-center gap-2 px-3 h-9 rounded-lg bg-basalt/80 border border-ash/25 text-xs font-medium text-parchment hover:border-ash/50 transition-colors" aria-label="Network status: Elysium">
-              <span className="w-1.5 h-1.5 rounded-full bg-mint shrink-0" aria-hidden="true"></span>
-              <span>Elysium</span>
+              <span id="network-pill-dot" className="w-1.5 h-1.5 rounded-full bg-ash shrink-0" aria-hidden="true"></span>
+              <span id="network-pill-label">Elysium</span>
             </button>
             <button type="button" id="wallet-btn" className="inline-flex items-center justify-center px-3.5 h-9 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-xs transition-colors whitespace-nowrap">
               Connect wallet
@@ -61,8 +64,8 @@ export function Shell() {
         </div>
       </header>
 
-      {/* Scrolling price ticker (sample data) */}
-      <div id="top-ticker-bar" className="top-ticker-bar h-9 flex items-center" aria-label="Sample price ticker">
+      {/* Scrolling basket prices, filled by src/live */}
+      <div id="top-ticker-bar" className="top-ticker-bar h-9 flex items-center" aria-label="Basket pool prices">
         <div id="top-ticker-track" className="top-ticker-track px-4 text-xs tnum"></div>
       </div>
 
@@ -76,18 +79,18 @@ export function Shell() {
         <div className="max-w-site mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <button type="button" data-nav="risks" className="text-ash hover:text-mint transition-colors py-1">Risks</button>
-              <button type="button" data-nav="status" className="text-ash hover:text-mint transition-colors py-1">Network status</button>
-              <button type="button" data-nav="docs" className="text-ash hover:text-mint transition-colors py-1">Docs</button>
-              <button type="button" data-external="GitHub" className="text-ash hover:text-mint transition-colors py-1">GitHub</button>
-              <button type="button" data-external="X" className="text-ash hover:text-mint transition-colors py-1">X</button>
-              <button type="button" data-nav="terms" className="text-ash hover:text-mint transition-colors py-1">Terms</button>
-              <button type="button" data-nav="privacy" className="text-ash hover:text-mint transition-colors py-1">Privacy</button>
+              {SITE.footerLinks.map((item) =>
+                'external' in item ? (
+                  <button key={item.external} type="button" data-external={item.external} className="text-ash hover:text-mint transition-colors py-1">{item.external}</button>
+                ) : (
+                  <button key={item.page} type="button" data-nav={item.page} className="text-ash hover:text-mint transition-colors py-1">{item.label}</button>
+                ),
+              )}
             </div>
             <div className="text-xs text-ash flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>Built on Montra. Krater is independent of Montra.</span>
+              <span>{SITE.footerNote}</span>
               <span className="hidden sm:inline" aria-hidden="true">·</span>
-              <span className="px-2 py-0.5 rounded border border-ash/25 text-ash">Design preview: sample data</span>
+              <span className="px-2 py-0.5 rounded border border-ash/25 text-ash">{SITE.footerTag}</span>
             </div>
           </div>
         </div>

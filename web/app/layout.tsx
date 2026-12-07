@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Geist, Newsreader } from 'next/font/google';
-import { Shell } from '../src/preview/Shell';
+import { Shell } from '../src/ui/Shell';
 import './globals.css';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
@@ -13,7 +13,7 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   title: 'Krater: launch a token, fill the krater',
-  description: 'Design preview with sample data. Not live and not audited.',
+  description: 'Preview of Krater, a launch kit on Elysium. Not audited. Examples marked Sample are made up.',
 };
 
 // The shell lives in the layout so that moving between pages never remounts it.

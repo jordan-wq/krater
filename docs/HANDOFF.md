@@ -1,6 +1,6 @@
 # Where Krater stands
 
-**Last updated: 2026-12-06.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
+**Last updated: 2026-12-07.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
 If it disagrees with the code or `git log`, trust those and fix this file.
 
 ## What we are building
@@ -14,32 +14,80 @@ Original design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
 |---|---|
 | E1 Prove the idea on a fork | Done |
 | E2 Pot contract | Built, tested and reviewed inside the project. No outside audit |
-| E3 Launcher | Not started. Do not start before the founder says so |
-| E4 Web page | Not started. Same |
+| E3 Launcher | Built, fork-tested and reviewed inside the project. No outside audit. Committed on `phase-1` (`428058a`), not pushed |
+| E4 Web page | Started. usekrater.xyz (behind a login) still shows the invented-data preview (`6d0988e`). **Committed on `phase-1`, not pushed and not online:** real figures for the four featured baskets, endpoints for launches and price readings (tried on a local fork), one file per page, and easier settings. Reviewed once inside the project; **some findings are still open** (see "Website review"). No wallet. Sample parts stay marked |
 | E5 Launch form and recorder | Not started |
 | E6 Lawyer, outside auditor, mainnet | Not started |
 
-Gates: `docs/EXECUTION_PLAN.md`. Nothing is deployed or audited.
+Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
+
+## Website hosting (set up 2026-12-07)
+- Founder decision: the site is **not public yet**, only for the team.
+- Vercel project `krater` (account `mcnuttjordan561-2288`, Hobby plan). Vercel Authentication covers **all** deployments, custom domain included. Do not turn it off without the founder's say.
+- `usekrater.xyz` and `www.usekrater.xyz`. Registrar and DNS: GoDaddy. Records: `@` A `216.198.79.1` and `64.29.17.1`; `www` CNAME `5c28bbce67262960.vercel-dns-017.com`.
+- Live version: commit `6d0988e`. No Git auto-deploy: a new version goes up only with a manual `vercel deploy --prod` (link `web/` to project `krater` first).
+- Checked 2026-12-07: signed in, `/`, `/explore`, `/launch` and `/risks` load; signed out, the three addresses redirect to the Vercel login.
+- **The live-data version has not been tried on Vercel and is not expected to work there as is:** it reads `keeper/` and `deployments/` from outside `web/`, saves launch history to disk, and Next's file tracing is off (`web/README.md`, "Before putting it online"). Either host it on a normal server or adapt it first. Founder's call.
+- Before going public: Vercel's Hobby plan is for non-commercial use, so check whether Krater needs Pro.
 
 ## E2: done and left
-- Done: `contracts/src/KraterPot.sol`. Last run: 66 unit and invariant tests and 24 fork tests passed, 0 failed.
+- Done: `contracts/src/KraterPot.sol`. Test counts are under E3.
 - Second review: no new critical or high problem, three fixes only partial. Details, known limits and launcher rules are in ADR 0006.
-- Guard-removal check on the final code: 81 protections or steps removed or altered one at a time. Tests missed 3. One has a test now. The other two are a hook check that the pool checks also cover, and a failed-tip check that plain wallets should never trigger.
-- Left: nothing inside E2. The launcher (E3) waits on the founder decisions below.
+- Guard-removal check on the final pot: 100 changes, tests without the fork missed 3. Two overlap with other checks (a hook check, and a failed-tip check plain wallets should never trigger). A fork test covers the third, rounding of feed amounts.
+- Added later: a frozen or broken token no longer has to lock the money. Reviewed twice; only low points are left (ADR 0006, "Frozen tokens"). 270 bytes of room are left in the contract.
+
+## E3: done and left
+- Done: `contracts/src/KraterLauncher.sol`. Last run of all contract tests: 141 passed, 0 failed (80 unit and invariant, 61 fork).
+- Guard-removal check on the launcher: 70 protections or steps changed one at a time. The tests missed 1, which a corrected test now catches.
+- Three review rounds inside the project. The last confirmed the final price rule. Findings and what stays open are in the launcher design.
+- **Most important open point:** the "locked" seed is only protected against a creator trading part of it back if independent people record prices. Two recorders at random times are a condition for deployment, and the page must show real current values, not the seed. Details: the launcher design.
+- Left for later stages: recorders and keepers (E5), the web page (E4), a deploy script, checking the token list and Elysium's gas limit per transaction again before deploying.
 
 ## Founder decisions
 - Launches are for individuals as well as communities. Write and design for both.
 - Fee split: **60% token holders, 20% feed, 20% deepen.**
+- First basket shares: locked in the basket's pool for good. The person launching pays for them and cannot get that money back.
+- No fees for the creator or for Krater in the first version.
 - The arbitrage bot and its contract were removed. They are in git at `563b19f`. Do not rebuild them.
-- Perps and the "Pi" name were dropped. Tokenized stock baskets moved to a separate chat.
+- Perps and the "Pi" name were dropped. Stock tokens are back in scope for launch baskets (next line); other stock-basket ideas are in a separate chat.
+- Baskets may hold the new token, HYPE, stock tokens and other approved tokens. The page will have featured baskets.
 - Use Montra's site for composite pool ids, not our own derived list. Contract addresses still come only from the sources in `CLAUDE.md`.
 
 ## Waiting on the founder
-- Who gets the first basket shares? (needed before the launcher)
-- Does the creator or Krater get any of the fees? Today neither does. See `docs/OPEN_QUESTIONS.md`, Montra 1, for the 20% rule.
+- Approval to push `phase-1` (contracts and website commits from 2026-12-07).
+- Website: feedback on the live pages, and where to host the live-data version. Still needed for E4: a wallet and the launch form (E5). Settings and how to change the site: `web/README.md`. Launcher design: `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
+
+## Website review (2026-12-07, paused by the founder to commit)
+Three reviews inside the project (security, bug testing, code) of `web/src/server`, `web/src/live` and `web/app/api`. The fixes have **not** had a second look.
+
+Fixed:
+- Visitors can no longer use up the chain reads by opening many list pages: each launch is read once and shared, and each kind of read has its own limit.
+- One launch that cannot be read leaves a gap instead of taking the list down.
+- Flooding a pot with tiny or empty events can no longer break the list, grow the file without end or push eruptions out of the history.
+- A restarted test chain no longer leaves launches that do not exist. A second node cannot change the saved history, and is asked which chain it is on first.
+- During an outage a new launch is no longer called "not a Krater launch". A hanging node no longer holds a page when there is an older answer.
+- "May be spent now" is 0 while payouts cannot happen. The basket cache setting works. A bad setting no longer crashes the basket addresses. Error texts no longer show node addresses.
+
+Still open, do these next:
+1. **Old figures can look current** after a tab was hidden or a page is opened again, until the next answer comes (`web/src/live/store.js`).
+2. **Risks page says things the site does not do:** a country reminder, a "who holds shares" breakdown on every launch page, and how much trading is still needed (`web/src/ui/pages/risks.js`).
+3. **The launch form's pretend launch** gives a text to share that says "Launched ... on Krater", and the pretend wallet in the top bar is not marked Sample (`web/src/ui/pages/launch-form.js`, `engine.js`).
+4. **A launched token can call itself "NVDA".** Show the address beside each token in a basket and mark the launch's own token (`web/src/live/views.js`).
+5. Wrong words: "not every token has a price" when the reason is another one, and "Not read" when the chain did answer.
+6. The made-up kraters come back for a moment while Explore loads another page of launches.
+7. No browser security headers (`web/next.config.ts`).
+8. A second look at the fixes above, and tests for `web/src/live`.
+
+## Website code layout (2026-12-07)
+The one large page file was split: `web/src/ui/pages/` has one file per page, `web/src/ui/shared/` the common pieces, `web/src/ui/engine.js` starts the site (the folder was `web/src/preview/`). Which file to edit: `web/README.md`. Old and new code drew identical pages in a temporary comparison test (not kept); tests, typecheck and build passed. The page files themselves were not reviewed in full. `web/src/live/views.js` was not split.
+
+## Launcher facts (fork, block 18668106)
+- Launches took 9.5M to 11.4M gas, pot included. Seeds of 4, 10 and 20 HYPE were tested through to payouts on both sides, the 10 HYPE one with all 8 assets. Payouts after larger launches are untested.
+- Listed tokens: EQTSLA, EQSPCX, wNVDAx, wSPYx, wQQQx, KNTQ. Other stock tokens in Montra's baskets have no direct HYPE pool, so the pot cannot buy them. About 90 HYPE buys out the EQTSLA pool.
+- The 2% limit makes feeds slow on small baskets: a 4 HYPE seed allowed about 0.04 HYPE at once.
 
 ## Git
-Branch `phase-1` on `jordan-wq/krater` (private). The pot, the bot removal and these docs were pushed on 2026-12-06 as `ef422df`.
+Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-06 through https://github.com/jordan-wq/krater/pull/1 (pot, bot removal, docs). `phase-1` was kept. Since then `phase-1` has the website preview (`6d0988e`), the launcher and pot change (`428058a`) and the live-data website (the commit after it). None of these are pushed.
 `marketing/` is another session's work and was left uncommitted. Ask the founder before each commit and push.
 
 ## What else is in the repo
@@ -59,6 +107,7 @@ Branch `phase-1` on `jordan-wq/krater` (private). The pot, the bot removal and t
 - Testnet: Elysium testnet is chain 99801, `https://testnet-rpc.elysium.kinetiq.xyz` (answered on 2026-12-06). Montra's registry address from mainnet has no code there, and we found no Montra testnet deployment, so the full launch flow needs the mainnet fork.
 - Contracts: from `contracts/`, `ELYSIUM_FORK=true forge test --isolate`. `lib/forge-std` is git-ignored; see `contracts/README.md`.
 - Keeper: from `keeper/`, `npx vitest run`.
+- Website: from `web/`, `npm test`, `npm run typecheck`, `npm run build`, `npm start`. The website reuses `keeper/src`.
 
 ## Founder's standing points
 - Explain things in plain words, about a 10th grade reading level.

@@ -1,0 +1,159 @@
+// Joins the store to the page. engine.js draws empty `data-live` slots; only those slots (and the ticker and
+// network badge) are redrawn when new data arrives, so the search box and the launch form are never touched.
+import { SITE } from '../site';
+import { blockNo, esc, when } from './html';
+import { BASKET_IDS, isAddress } from './ids';
+import { createStore } from './store';
+import { basketsView, basketView, launchesView, launchView, networkName, recordersView, statsView, tickerView } from './views';
+
+const BASKETS = '/api/baskets';
+const HOME_LIMIT = SITE.launchesOnHome;
+const PAGE_LIMIT = SITE.launchesPerPage;
+
+export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
+  const drawn = new WeakMap();
+  const baskets = new Map();
+  let offset = 0;
+  let network = null;
+
+  const store = createStore((entry) => {
+    if (entry.view.network) network = entry.view.network;
+    paint();
+  });
+
+  const launchesUrl = (variant) =>
+    variant === 'explore' ? `/api/launches?offset=${offset}&limit=${PAGE_LIMIT}` : `/api/launches?offset=0&limit=${HOME_LIMIT}`;
+
+  function urlsFor(slot) {
+    const { live, id, variant } = slot.dataset;
+    if (live === 'stats') return [BASKETS, launchesUrl('home')];
+    if (live === 'baskets') return [BASKETS];
+    if (live === 'basket') return BASKET_IDS.includes(id) ? [`${BASKETS}/${id}`] : [];
+    if (live === 'launches') return [launchesUrl(variant)];
+    if (live === 'launch') return isAddress(id) ? [`/api/launches/${id}`] : [];
+    if (live === 'recorders') return ['/api/recorders'];
+    return [];
+  }
+
+  function render(type, variant, views, url) {
+    const [vm, second] = views;
+    if (type === 'stats') return statsView(vm, second);
+    if (type === 'baskets') return basketsView(vm, url, { quiet: variant === 'home' });
+    if (type === 'basket') {
+      if (vm.phase === 'ready') baskets.set(vm.data.id, vm.data);
+      return basketView(vm, url, { canUseMix });
+    }
+    if (type === 'launches') return launchesView(vm, url, { vessel, paged: variant === 'explore', quiet: variant === 'home' });
+    if (type === 'launch') return launchView(vm, url, { vessel });
+    return recordersView(vm, url);
+  }
+
+  // Redraw only when the data changed, and give focus back to the same control.
+  function replace(el, signature, html) {
+    if (drawn.get(el) === signature) return;
+    drawn.set(el, signature);
+    const key = el.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+    el.innerHTML = html();
+    if (key) [...el.querySelectorAll('[data-focus]')].find((n) => n.dataset.focus === key)?.focus({ preventScroll: true });
+  }
+
+  // An answer with an unexpected shape must not take the rest of the page down.
+  function safely(url, draw) {
+    try {
+      return draw();
+    } catch (error) {
+      console.error('Could not draw', url, error);
+      return '<div class="card-surface p-5"><p class="text-sm text-ash">This section could not be shown. No figures are shown in its place.</p></div>';
+    }
+  }
+
+  function paintChrome() {
+    const vm = store.view(BASKETS);
+    const track = document.getElementById('top-ticker-track');
+    if (track) {
+      replace(track, JSON.stringify(vm), () => safely(BASKETS, () => {
+        const ticker = tickerView(vm);
+        track.classList.toggle('is-still', ticker.still);
+        return ticker.html;
+      }));
+    }
+    const name = networkName(network);
+    const label = document.getElementById('network-pill-label');
+    if (label) label.textContent = name;
+    document.getElementById('network-pill-btn')?.setAttribute('aria-label', `Network status: ${name}`);
+    const dot = document.getElementById('network-pill-dot');
+    if (dot) {
+      const tone = vm.phase === 'ready' ? (vm.old ? 'bg-amberMuted' : 'bg-mint') : vm.phase === 'loading' ? 'bg-ash' : 'bg-redMuted';
+      dot.className = `w-1.5 h-1.5 rounded-full shrink-0 ${tone}`;
+    }
+    const banner = document.getElementById('live-network-banner');
+    if (banner) banner.hidden = network !== 'local-fork';
+  }
+
+  function paint() {
+    for (const slot of mainEl.querySelectorAll('[data-live]')) {
+      const urls = urlsFor(slot);
+      if (urls.length === 0) continue;
+      const views = urls.map((url) => store.view(url));
+      replace(slot, JSON.stringify([urls, views]), () => safely(urls[0], () => render(slot.dataset.live, slot.dataset.variant, views, urls[0])));
+    }
+    hideStandIns();
+    paintChrome();
+  }
+
+  // Once real launches exist, the made-up ones standing in for them go away.
+  function hideStandIns() {
+    const urls = [...mainEl.querySelectorAll('[data-live="launches"]')].flatMap(urlsFor);
+    const real = SITE.hideSamplesOnceLaunchesExist && urls.some((url) => {
+      const vm = store.view(url);
+      return vm.phase === 'ready' && Number(vm.data.total) > 0;
+    });
+    for (const zone of mainEl.querySelectorAll('[data-stand-in]')) zone.hidden = real;
+  }
+
+  /** Call after each page draw. */
+  function attach() {
+    store.want([BASKETS, ...[...mainEl.querySelectorAll('[data-live]')].flatMap(urlsFor)]);
+    paint();
+  }
+
+  mainEl.addEventListener('click', (event) => {
+    const el = event.target.closest('[data-live-action]');
+    if (!el) return;
+    const { liveAction, url, id, address, value, label, route } = el.dataset;
+    if (liveAction === 'retry') store.retry(url);
+    else if (liveAction === 'open-basket' && BASKET_IDS.includes(id)) actions.openBasket(id);
+    else if (liveAction === 'open-launch' && isAddress(address)) actions.openLaunch(address);
+    else if (liveAction === 'copy') actions.copy(value, label);
+    else if (liveAction === 'nav') actions.navigate(route);
+    else if (liveAction === 'start-mix' && baskets.has(id)) actions.startMix(baskets.get(id));
+    else if (liveAction === 'page') {
+      offset = Math.max(0, Number(el.dataset.offset) || 0);
+      attach();
+    }
+  }, { signal });
+
+  document.getElementById('top-ticker-bar')?.addEventListener('click', (event) => {
+    const id = event.target.closest('[data-ticker-basket]')?.dataset.tickerBasket;
+    if (BASKET_IDS.includes(id)) actions.openBasket(id);
+  }, { signal });
+
+  /** The dialog behind the network badge. */
+  function networkSummary() {
+    const vm = store.view(BASKETS);
+    const status = vm.phase === 'ready'
+      ? `${vm.old ? 'Old reading' : 'Last read worked'}: block ${blockNo(vm.read?.block)}, ${esc(when(vm.read?.time))}.`
+      : vm.phase === 'loading' ? 'Reading the chain...' : `The chain could not be read. ${esc(vm.message || '')}`;
+    return {
+      title: networkName(network),
+      body: `
+        ${network === 'local-fork' ? '<p class="text-sm text-amberMuted font-semibold">This is a local test copy of Elysium, not the real network.</p>' : ''}
+        <p class="text-sm text-parchment live-text">${status}</p>
+      `,
+    };
+  }
+
+  signal.addEventListener('abort', () => store.stop(), { once: true });
+
+  return { attach, networkSummary };
+}
