@@ -7,6 +7,7 @@ import { eqAddr, midOut, poolId, sortedKey, type PoolKey } from '../../../keeper
 import { isTransportError } from '../../../keeper/src/reader.js';
 import type { SideResult } from '../../../keeper/src/value.js';
 import type { Fresh } from './cache';
+import { USDC } from './config';
 import { pin, type Chain } from './chain';
 import type { Detail } from './baskets';
 import type { Basket, Holding, PoolFigures, ReadPoint } from './types';
@@ -14,6 +15,9 @@ import { hype } from './valuation';
 
 const SHARE = 10n ** 18n;
 const MAX_UINT128 = (1n << 128n) - 1n;
+
+/** Below this many HYPE of (virtual) reserve, the HYPE/USDC pool is too easy to push to show dollars from it. */
+const MIN_USD_POOL = 1000n * SHARE;
 
 /** How to sell each holding, in the order of the holdings. Plain JSON: amounts are decimal strings. */
 export type Recipe = {
@@ -105,13 +109,29 @@ async function reprice(c: Chain, { basket, recipe }: Detail, block: bigint): Pro
   };
 }
 
-export type Priced = Record<string, { basket: Omit<Basket, 'checked' | 'checkedOld'>; checked: ReadPoint }>;
+/** USDC for one HYPE at the price of the plain 0.30% pool, the deepest one on 2026-12-07. Not an oracle. */
+async function usdPerHype(c: Chain, block: bigint): Promise<number | null> {
+  const at = { address: c.resolved.stateView, abi: stateViewAbi as Abi, args: [poolId(sortedKey(zeroAddress, USDC, 3000, 60))], blockNumber: block };
+  const [slot0, liquidity] = (await Promise.all([
+    c.reader.read({ ...at, functionName: 'getSlot0' }),
+    c.reader.read({ ...at, functionName: 'getLiquidity' }),
+  ])) as [readonly [bigint, ...unknown[]], bigint];
+  const sqrt = slot0[0];
+  if (sqrt === 0n || (liquidity << 96n) / sqrt < MIN_USD_POOL) return null;
+  return Number(midOut(sqrt, true, SHARE)) / 1e6;
+}
+
+export interface Priced {
+  baskets: Record<string, { basket: Omit<Basket, 'checked' | 'checkedOld'>; checked: ReadPoint }>;
+  hypeUsd: number | null;
+}
 
 /** Prices of all the baskets given, at one new block. */
 export async function loadPrices(c: Chain, details: ReadonlyMap<string, Detail & { checked: ReadPoint }>): Promise<Fresh<Priced>> {
   const { block, read } = await pin(c);
-  const entries = await Promise.all(
-    [...details].map(async ([id, d]) => [id, { basket: await reprice(c, d, block), checked: d.checked }] as const),
-  );
-  return { read, data: Object.fromEntries(entries) };
+  const [hypeUsd, entries] = await Promise.all([
+    usdPerHype(c, block),
+    Promise.all([...details].map(async ([id, d]) => [id, { basket: await reprice(c, d, block), checked: d.checked }] as const)),
+  ]);
+  return { read, data: { baskets: Object.fromEntries(entries), hypeUsd } };
 }

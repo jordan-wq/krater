@@ -13,6 +13,14 @@ export function num(n) {
 /** "12.34 HYPE", or the words for a figure that could not be read. Never 0 in place of a gap. */
 export const hype = (n, missing = 'Not read') => (isNum(n) ? `${num(n)} HYPE` : missing);
 
+/** "about $9.20", or nothing: dollars are only ever an extra beside the HYPE figure. */
+export function usd(n, hypeUsd) {
+  if (!isNum(n) || !isNum(hypeUsd)) return '';
+  const d = n * hypeUsd;
+  const digits = d !== 0 && Math.abs(d) < 1 ? { maximumSignificantDigits: 3 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return `about $${d.toLocaleString('en-US', digits)}`;
+}
+
 /** A decimal string from the API, shortened for display. */
 export function amount(value) {
   if (typeof value !== 'string' || !/^\d+(\.\d+)?$/.test(value)) return 'Not read';
@@ -31,6 +39,11 @@ export function when(seconds) {
   if (Number.isNaN(date.getTime())) return 'time unknown';
   return date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
+
+/** Day, hour and minute, for charts and lists. */
+export const shortWhen = (seconds) => (isNum(seconds)
+  ? new Date(seconds * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  : 'time unknown');
 
 export const readAt = (read) => (read ? `block ${blockNo(read.block)}, ${when(read.time)}` : 'an unknown block');
 

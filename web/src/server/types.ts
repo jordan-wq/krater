@@ -48,7 +48,39 @@ export interface BasketEntry {
 }
 
 /** Every price in one list is from the block of the envelope. */
-export interface BasketList { items: BasketEntry[] }
+export interface BasketList {
+  items: BasketEntry[];
+  /** USDC for one HYPE at the same block, from one pool. Null when it was not read or that pool is too small. */
+  hypeUsd: number | null;
+}
+
+export interface Activity {
+  /** Pool trades are `buy` and `sell` (of basket shares). `mint` and `redeem` swap the tokens themselves for shares. */
+  kind: 'buy' | 'sell' | 'mint' | 'redeem';
+  block: string;
+  logIndex: number;
+  time: number;
+  tx: string;
+  shares: number;
+  /** For pool trades. */
+  hype: number | null;
+}
+
+export interface HistorySummary {
+  /** Pool price 24 hours before `read`. Null when the pool had no trade before that. */
+  dayAgoHype: number | null;
+  /** HYPE that went through the basket's pool in the last 24 hours, and in how many trades. */
+  volume24hHype: number;
+  trades24h: number;
+  /** Time (seconds) and pool price after a trade, oldest first. The price holds until the next one.
+   *  7 days for one basket, 24 hours in the list of all. */
+  points: [number, number][];
+}
+
+export interface BasketHistory extends HistorySummary {
+  /** Newest first. */
+  activity: Activity[];
+}
 
 export interface Basket {
   /** 'elon' | 'megacap' | 'compute' | 'bedrock' */

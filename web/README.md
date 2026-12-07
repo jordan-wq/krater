@@ -11,13 +11,15 @@ The founder's design in Next.js, with real figures read from Elysium on top. **R
 
 ## How basket figures reach the page
 
-Every basket figure on every page comes from one answer, `/api/baskets`.
+Every current basket figure on every page comes from one answer, `/api/baskets`. Past prices and trades come from `/api/history`.
 
 - **Slow part, every 10 minutes** (`src/server/baskets.ts`): is it a Montra basket, what one share holds, can its tokens be moved, how to sell each one, pool depth, warnings. Each basket is read on its own, so one that fails or is slow does not hold back the others.
 - **Fast part, every 3 seconds** (`src/server/prices.ts`): what selling one share's tokens brings and the pool price, for all baskets at one block. It follows the routes the slow part found, so a better route is picked up at the next slow read. Nothing is read while no page is open, or only hidden ones.
 - **Fewer requests** (`src/server/sharing-reader.ts`): the same read at the same block is sent once, and pool reads that start together go out as one request through Multicall3. Calls to tokens, baskets, hooks and Montra's router are never bundled: a hostile contract could change what the calls after it see.
+- **Dollars** (`src/server/prices.ts`): the price of HYPE in one HYPE/USDC pool, at the same block. Left out when that pool holds too little. It is one pool's price, not an oracle.
+- **Chart, 24-hour figures and activity, every 15 seconds** (`src/server/history.ts`): the basket's pool trades, mints and redeems of the last 7 days, from the chain's events. Kept in memory, so a server that just started reads the whole week once and then only the newest part. Change and chart are in HYPE, because past dollar prices are not read. When this fails, the prices above still show.
 
-The page shows both times. A frozen token or a changed amount can therefore take up to about 10 minutes to show.
+The page shows when each part was read. A frozen token or a changed amount can therefore take up to about 10 minutes to show.
 
 ## How launches reach the page
 
@@ -67,11 +69,12 @@ Set these in `web/.env.local` (git-ignored) or in the host's settings, then rest
 |---|---|---|
 | `KRATER_RPC_URL` | the public Elysium node | The node the server reads from. A paid node is faster. A local address is shown as "Local test chain" |
 | `KRATER_NETWORK` | worked out from the address | `elysium` or `local-fork`. Set it when you run your own real node on this computer, or a test copy somewhere else |
-| `KRATER_RPC_FALLBACK_URL` | none | A second node, used when the first does not answer. Nothing it says about launches is saved |
+| `KRATER_RPC_FALLBACK_URL` | none | A second node, used when the first does not answer. Nothing it says about launches is saved. Needed for charts and activity when the first node allows only small event reads (Alchemy's free plan: 10 blocks) |
 | `KRATER_RPC_PARALLEL` | 3 (8 on a local fork) | Calls at once. Raise it only for a node that allows it |
 | `KRATER_RPC_REQUESTS_PER_HOUR` | 20000 | A ceiling on reads, split between baskets (40%), newest launches (35%), older launches and price readings (15%) and the list of launches (10%), and handed out per 15 minutes |
 | `KRATER_CACHE_PRICES_SECONDS` | 3 | How often basket prices are read while someone is looking. Pages ask at the pace in `src/site.js` (`priceSeconds`) |
 | `KRATER_CACHE_BASKETS_SECONDS` | 600 | How long the slow part of a basket is reused |
+| `KRATER_CACHE_HISTORY_SECONDS` | 15 | How often basket trades are read while someone is looking. At least 5 |
 | `KRATER_CACHE_INDEX_SECONDS` | 30 | How long the list of launches and pot events is reused. Cheap to read |
 | `KRATER_CACHE_LAUNCHES_SECONDS` | 240 | How long the figures of one launch are reused. Also read again as soon as its pot has a new event |
 | `KRATER_CACHE_RECORDERS_SECONDS` | 300 | How long the price reading status is reused |
@@ -87,6 +90,8 @@ All answer `{ state, network, read: { block, time }, error, data }`. `state` is 
 | Address | Gives |
 |---|---|
 | `/api/baskets`, `/api/baskets/[id]` | What one share holds, its value, pool price, gap, pool depth, warnings. Prices are from the block in `read`, the rest from `checked`. A basket still being read is an entry with `pending` |
+| `/api/history` | For each basket: pool price 24 hours ago, 24-hour volume and trades, and the last day's prices |
+| `/api/history/[id]` | The same for one basket, with 7 days of prices and the newest 40 trades, mints and redeems |
 | `/api/launches?offset=&limit=` | Launches made by the configured launchers. Each has its own block and time, and one that cannot be read is an empty entry with a reason |
 | `/api/launches/[basket]` | One launch: pot, state, reserves, eruption history, creator's holding, warnings |
 | `/api/recorders` | Whether price readings are fresh enough |

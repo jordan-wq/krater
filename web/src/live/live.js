@@ -4,7 +4,8 @@ import { SITE } from '../site';
 import { blockNo, esc, when } from './html';
 import { BASKET_IDS, isAddress } from './ids';
 import { patch } from './patch';
-import { BASKETS, createStore } from './store';
+import { RANGES, watchCharts } from './chart';
+import { BASKETS, createStore, HISTORY } from './store';
 import { basketsView, basketView, launchesView, launchView, networkName, recordersView, statsView, tickerView } from './views';
 
 const HOME_LIMIT = SITE.launchesOnHome;
@@ -15,6 +16,8 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
   const baskets = new Map();
   let offset = 0;
   let network = null;
+  let range = 'day';
+  const redrawReadout = watchCharts(mainEl, signal);
 
   const store = createStore((entry) => {
     if (entry.view.network) network = entry.view.network;
@@ -27,8 +30,8 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
   function urlsFor(slot) {
     const { live, id, variant } = slot.dataset;
     if (live === 'stats') return [BASKETS, launchesUrl('home')];
-    if (live === 'baskets') return [BASKETS];
-    if (live === 'basket') return BASKET_IDS.includes(id) ? [BASKETS] : [];
+    if (live === 'baskets') return [BASKETS, HISTORY];
+    if (live === 'basket') return BASKET_IDS.includes(id) ? [BASKETS, `${HISTORY}/${id}`] : [];
     if (live === 'launches') return [launchesUrl(variant)];
     if (live === 'launch') return isAddress(id) ? [`/api/launches/${id}`] : [];
     if (live === 'recorders') return ['/api/recorders'];
@@ -38,11 +41,11 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
   function render({ live: type, variant, id }, views, url) {
     const [vm, second] = views;
     if (type === 'stats') return statsView(vm, second);
-    if (type === 'baskets') return basketsView(vm, url, { quiet: variant === 'home' });
+    if (type === 'baskets') return basketsView(vm, url, { quiet: variant === 'home', history: second });
     if (type === 'basket') {
       const b = vm.phase === 'ready' ? vm.data.items.find((i) => i.id === id)?.basket : null;
       if (b) baskets.set(id, b);
-      return basketView(vm, url, { id, canUseMix });
+      return basketView(vm, url, { id, canUseMix, history: second, historyUrl: `${HISTORY}/${id}`, range });
     }
     if (type === 'launches') return launchesView(vm, url, { vessel, paged: variant === 'explore', quiet: variant === 'home' });
     if (type === 'launch') return launchView(vm, url, { vessel });
@@ -96,8 +99,9 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
       const urls = urlsFor(slot);
       if (urls.length === 0) continue;
       const views = urls.map((url) => store.view(url));
-      replace(slot, JSON.stringify([slot.dataset.id, urls, views]), () => safely(urls[0], () => render(slot.dataset, views, urls[0])));
+      replace(slot, JSON.stringify([slot.dataset.id, range, urls, views]), () => safely(urls[0], () => render(slot.dataset, views, urls[0])));
     }
+    redrawReadout();
     hideStandIns();
     paintChrome();
   }
@@ -128,7 +132,10 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
     else if (liveAction === 'copy') actions.copy(value, label);
     else if (liveAction === 'nav') actions.navigate(route);
     else if (liveAction === 'start-mix' && baskets.has(id)) actions.startMix(baskets.get(id));
-    else if (liveAction === 'page') {
+    else if (liveAction === 'range' && Object.hasOwn(RANGES, value)) {
+      range = value;
+      paint();
+    } else if (liveAction === 'page') {
       offset = Math.max(0, Number(el.dataset.offset) || 0);
       attach();
     }

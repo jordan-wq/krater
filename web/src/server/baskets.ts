@@ -151,14 +151,14 @@ export async function basketsAnswer(deps: Deps = defaultDeps): Promise<Envelope<
   if (!prices.data) {
     // No prices yet, but the slow part came with its own. Shown as old, with the time of the oldest one.
     const read = known.map(([, d]) => d.checked).reduce((a, b) => (BigInt(b.block) < BigInt(a.block) ? b : a));
-    prices = { ...prices, state: 'stale', read, data: Object.fromEntries(known.map(([id, d]) => [id, d])) };
+    prices = { ...prices, state: 'stale', read, data: { baskets: Object.fromEntries(known), hypeUsd: null } };
   }
   const items = BASKET_IDS.map((id): BasketEntry => {
     const d = details.get(id);
-    const priced = prices.data?.[id];
+    const priced = prices.data?.baskets[id];
     // A basket whose slow part has just arrived gets its prices with the next read.
     if (!priced || !d?.data) return { id, basket: null, pending: !d || !!d.data, error: d?.error ?? null };
     return { id, basket: { ...priced.basket, checked: priced.checked, checkedOld: d.state === 'stale' }, pending: false, error: null };
   });
-  return { ...prices, data: { items } };
+  return { ...prices, data: { items, hypeUsd: prices.data?.hypeUsd ?? null } };
 }

@@ -360,7 +360,7 @@ export function renderHomeView() {
         <section aria-labelledby="home-featured-heading" class="space-y-4">
           <div>
             <h2 id="home-featured-heading" class="font-display text-3xl sm:text-4xl font-normal">Featured <em class="italic">baskets</em></h2>
-            <p class="text-xs sm:text-sm text-ash mt-1">Montra baskets read from the chain. Not Krater launches, and not advice. Price history and volume are not available yet.</p>
+            <p class="text-xs sm:text-sm text-ash mt-1">Montra baskets read from the chain. Not Krater launches, and not advice.</p>
           </div>
           <div data-live="baskets" data-variant="home"></div>
         </section>

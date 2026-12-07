@@ -26,6 +26,8 @@ Not promised: earnings, a price, or that a krater ever fills. A feed pays whoeve
 
 Start with 2. The launch feed page reuses the Markets keeper's reading and pricing code. Markets, Feed and the rest wait for a founder decision. Krater Eruption has no Krater token.
 
+**Changed 2026-12-07 (founder):** the KRATER token and its season basket come first, and open launches (2) later. Draft: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`.
+
 ## Krater Feed (Phase 1b, paused)
 Elysium has no oracle, and lending, managed composites and other apps will need one. Krater Feed starts as the keeper's own pricing and grows into a public good.
 - **Off-chain feed first:** the keeper's pricing service publishes per token: spot quote, time-weighted price, depth (price impact for set sizes, from executable quotes), last update time and a confidence flag. Composite share value comes from the asset feeds. Expose it as a free read API.

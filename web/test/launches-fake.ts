@@ -182,7 +182,7 @@ export function fake(over: Partial<Config> = {}) {
     rpcFallbackUrl: null,
     requestsPerHour: 20_000,
     parallel: 3,
-    cacheSeconds: { prices: 3, baskets: 60, index: 30, launches: 30, recorders: 60 },
+    cacheSeconds: { prices: 3, history: 15, baskets: 60, index: 30, launches: 30, recorders: 60 },
     dataDir: mkdtempSync(join(tmpdir(), 'krater-test-')),
     ...over,
   };

@@ -29,12 +29,13 @@ Sources: montramarkets.xyz/docs (launching, reference, build, quotes, anti-snipe
 - `lowerTotalFee`, `lockFee` only for single-address recipients; fees never raised. `updateRecipient` has no accept step.
 - Creator fees wait in the hook: `LaunchHook.sweep(poolId)` (anyone), `claim(poolId, to)` (recipient), `harvestSeed(poolId)`.
 - Holder rewards in the pair asset, streamed over 3600 s: `claimRewards()`, `claimRewards(to)`, `earned`, `pushRewards(address[])` (0.25% bounty).
+- Native HYPE sent straight to a HYPE-paired launch token is paid to its holders in full at the next `distribute()`; sent to its splitter, it is split like fees. A launch cannot name another launch's token as recipient (fork, 2026-12-07).
 - **Contracts are never pushed to; they must call `claimRewards()`.** Undeployed CREATE2 addresses count as wallets. Tokens held in any v4 pool (PoolManager) earn nothing [U intended]. HYPE-paired rewards arrive as native HYPE: receivers must accept it.
 
 ## Composites
 - `CompositeFactory.create(name, symbol, assets[] ascending, units[], claimMask)`; 1-16 assets; units ≥ 1e6; 1e15 share-wei locked at 0xdEaD; reverts `RewardNotHeld` if a claim leg's reward token is not in the recipe (WHYPE for HYPE rewards). `isComposite`, `indexOf`, `count`.
 - `mint(shares, to, maxIn[])` rounds up, harvests first, takes WHYPE. `redeem(shares, to, skipMask, minOut[])` rounds down, no harvest, never paused. `harvest(mask)` open, one failing leg reverts all. Views: previewMint, previewRedeem, assets, claimMask, wrapped.
-- Zap V3: `zapIn(Buy)`, `zapOut(Sell)`, no fee, paths ≤ 3 pools. Quoting needs `eth_call` state overrides, which Montra's RPC refuses.
+- Zap V3: `zapIn(Buy)`, `zapOut(Sell)`, no fee, paths ≤ 3 pools. Struct fields as used by Montra's composites site (2026-12-07, worked on a fork): `contracts/test/fork/KraterSeasons.fork.t.sol`. Cannot trade a composite that is inside another. Quoting needs `eth_call` state overrides, which Montra's RPC refuses.
 - Events: CompositeCreated, Minted, Redeemed, Harvested, ZappedIn, ZappedOut, SweepFailed.
 - Frozen asset: set its bit in skipMask with minOut 0; slice forfeited to others. A reverting balanceOf breaks previews.
 - No owner, fee, pause or upgrade. Recipes immutable. No audit. Rewards for unmarked assets are stranded (API flags `stranded`).
