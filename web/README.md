@@ -88,8 +88,10 @@ Code: `src/server/` (reads the chain, never imported by the browser), `app/api/`
 
 ## Before putting it online
 
-- It needs a normal server with a disk (`next start`). Serverless hosting would need a small database or an indexer for launch history.
-- The build uses webpack, not Turbopack, and Next's file tracing is switched off (`next.config.ts`) because it crashes on the keeper's number code. Hosting that depends on traced files needs this revisited.
+- **Vercel:** built for it, not yet tried on it. The basket figures need no disk: the last reading is kept in Vercel's shared cache (`src/server/cache.ts`), so a new copy of the server does not start from nothing. Each new deployment does, and its first visitor waits about a minute.
+- **Launch history still needs a disk** (`KRATER_DATA_DIR`), which Vercel does not have. Before setting `KRATER_LAUNCHERS` there, add a small database or an indexer. A normal server with a disk (`npm start`) works as it is.
+- The read ceiling counts per copy of the server. Vercel can run several, so the real total can be higher.
+- The build uses webpack, not Turbopack. Next's file tracer, which tells Vercel what each endpoint needs, crashes on big-number code, so the build writes `10n` as `BigInt("10")` in the finished server files (`scripts/bigint-literals.ts`).
 - On the public node a first basket read takes about a minute. One launch costs about 66 reads and the four baskets about 190 (measured on a local fork). When the ceiling is reached, older figures stay up, marked old. With many launches use a paid node and a higher ceiling.
 - Values come from pool prices. Someone can push a small pool up or down, and the page only warns about it.
 - If one of the four featured baskets cannot be read, all four stay on their last reading, marked old.

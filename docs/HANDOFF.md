@@ -14,8 +14,8 @@ Original design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
 |---|---|
 | E1 Prove the idea on a fork | Done |
 | E2 Pot contract | Built, tested and reviewed inside the project. No outside audit |
-| E3 Launcher | Built, fork-tested and reviewed inside the project. No outside audit. Committed on `phase-1` (`428058a`), not pushed |
-| E4 Web page | Started. usekrater.xyz (behind a login) still shows the invented-data preview (`6d0988e`). **Committed on `phase-1`, not pushed and not online:** real figures for the four featured baskets, endpoints for launches and price readings (tried on a local fork), one file per page, and easier settings. Reviewed once inside the project; **some findings are still open** (see "Website review"). No wallet. Sample parts stay marked |
+| E3 Launcher | Built, fork-tested and reviewed inside the project. No outside audit. Pushed to `phase-1` (`428058a`), not merged into `main` |
+| E4 Web page | Started. usekrater.xyz (behind a login) still shows the invented-data preview (`6d0988e`). **Pushed to `phase-1` (`8561fda`), not merged into `main` and not online:** real figures for the four featured baskets, endpoints for launches and price readings (tried on a local fork), one file per page, and easier settings. Reviewed once inside the project; **some findings are still open** (see "Website review"). No wallet. Sample parts stay marked |
 | E5 Launch form and recorder | Not started |
 | E6 Lawyer, outside auditor, mainnet | Not started |
 
@@ -25,9 +25,9 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Founder decision: the site is **not public yet**, only for the team.
 - Vercel project `krater` (account `mcnuttjordan561-2288`, Hobby plan). Vercel Authentication covers **all** deployments, custom domain included. Do not turn it off without the founder's say.
 - `usekrater.xyz` and `www.usekrater.xyz`. Registrar and DNS: GoDaddy. Records: `@` A `216.198.79.1` and `64.29.17.1`; `www` CNAME `5c28bbce67262960.vercel-dns-017.com`.
-- Live version: commit `6d0988e`. No Git auto-deploy: a new version goes up only with a manual `vercel deploy --prod` (link `web/` to project `krater` first).
+- Live version: commit `6d0988e`. Connected to GitHub `jordan-wq/krater` at the founder's request (production branch `main`); no deployment has been made through it yet. The project's root directory is `web`, so a manual `vercel deploy --prod` must run from the repo root, not from `web/`. A push or merge to `main` that builds replaces the live site; pushes to other branches get previews behind the same login.
 - Checked 2026-12-07: signed in, `/`, `/explore`, `/launch` and `/risks` load; signed out, the three addresses redirect to the Vercel login.
-- **The live-data version has not been tried on Vercel and is not expected to work there as is:** it reads `keeper/` and `deployments/` from outside `web/`, saves launch history to disk, and Next's file tracing is off (`web/README.md`, "Before putting it online"). Either host it on a normal server or adapt it first. Founder's call.
+- **Live figures on Vercel: adapted at the founder's request and pushed to `phase-1` for a private preview. Not reviewed.** The build now makes the file lists Vercel needs, and the last basket reading is kept in Vercel's shared cache (new package `@vercel/functions`, pinned to 3.4.3). Tested here: the basket endpoint, run from only the listed files, read all four baskets from Elysium in 55 seconds (Vercel allows 300). Launch history still needs a small database before `KRATER_LAUNCHERS` is set there (`web/README.md`, "Before putting it online"). Founder's call.
 - Before going public: Vercel's Hobby plan is for non-commercial use, so check whether Krater needs Pro.
 
 ## E2: done and left
@@ -54,7 +54,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Use Montra's site for composite pool ids, not our own derived list. Contract addresses still come only from the sources in `CLAUDE.md`.
 
 ## Waiting on the founder
-- Approval to push `phase-1` (contracts and website commits from 2026-12-07).
+- When to merge `phase-1` into `main` (pushed 2026-12-07, no pull request yet).
 - Website: feedback on the live pages, and where to host the live-data version. Still needed for E4: a wallet and the launch form (E5). Settings and how to change the site: `web/README.md`. Launcher design: `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
 
 ## Website review (2026-12-07, paused by the founder to commit)
@@ -87,7 +87,7 @@ The one large page file was split: `web/src/ui/pages/` has one file per page, `w
 - The 2% limit makes feeds slow on small baskets: a 4 HYPE seed allowed about 0.04 HYPE at once.
 
 ## Git
-Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-06 through https://github.com/jordan-wq/krater/pull/1 (pot, bot removal, docs). `phase-1` was kept. Since then `phase-1` has the website preview (`6d0988e`), the launcher and pot change (`428058a`) and the live-data website (the commit after it). None of these are pushed.
+Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-06 through https://github.com/jordan-wq/krater/pull/1 (pot, bot removal, docs). `phase-1` was kept. Since then `phase-1` has the website preview (`6d0988e`), the launcher and pot change (`428058a`) and the live-data website (`8561fda`). All three were pushed on 2026-12-07. No pull request yet.
 `marketing/` is another session's work and was left uncommitted. Ask the founder before each commit and push.
 
 ## What else is in the repo
