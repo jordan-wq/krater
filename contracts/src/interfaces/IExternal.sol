@@ -37,7 +37,7 @@ interface IComposite {
     function previewMint(uint256 shares) external view returns (uint256[] memory);
     function previewRedeem(uint256 shares) external view returns (uint256[] memory);
     function harvest(uint256 mask) external;
-    // Return values are deliberately not declared: the executor measures balances instead.
+    // Return values are deliberately not declared: callers measure balances instead.
     function mint(uint256 shares, address to, uint256[] calldata maxIn) external;
     function redeem(uint256 shares, address to, uint256 skipMask, uint256[] calldata minOut) external;
 }

@@ -4,7 +4,6 @@ import { dirname, resolve } from "node:path";
 import { parseEther } from "viem";
 import { boot, parseTarget, type Target } from "./runtime.js";
 import { loadSnapshot, verifySnapshot } from "./snapshot.js";
-import { parseSimulateArgs, simulateCommand } from "./arb/command.js";
 import type { Health, SizeReport } from "./value.js";
 import { scrubUrls } from "./reader.js";
 import { fmtBps, fmtHype, mapLimit } from "./util.js";
@@ -12,8 +11,7 @@ import { fmtBps, fmtHype, mapLimit } from "./util.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SNAPSHOT = resolve(here, "../../deployments/composites.elysium-99901.snapshot.json");
 const USAGE =
-  "usage: cli.ts snapshot --target fork|rpc [--sizes 0.01,0.1,1] [--composite N] [--file path]\n" +
-  "       cli.ts simulate --target fork|rpc [--what-if [--sizes 0.001,0.01,0.1,1]] [--composite N] [--file path]";
+  "usage: cli.ts snapshot --target fork|rpc [--sizes 0.01,0.1,1] [--composite N] [--file path]";
 
 export interface SnapshotArgs {
   target: Target;
@@ -142,13 +140,12 @@ function table(rows: string[][]): string {
 /** Returns the process exit code. */
 export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
   const [cmd, ...rest] = argv;
-  if (cmd !== "snapshot" && cmd !== "simulate") {
+  if (cmd !== "snapshot") {
     console.log(USAGE);
     return cmd ? 2 : 0;
   }
   try {
-    if (cmd === "snapshot") await snapshotCmd(parseSnapshotArgs(rest, env), env);
-    else await simulateCommand(parseSimulateArgs(rest, env, DEFAULT_SNAPSHOT), env);
+    await snapshotCmd(parseSnapshotArgs(rest, env), env);
     return 0;
   } catch (e) {
     // Only the first line, with URLs cut to scheme://host: viem errors can quote the full RPC URL.

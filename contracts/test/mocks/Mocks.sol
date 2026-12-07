@@ -3,7 +3,7 @@ pragma solidity 0.8.26;
 
 import {PoolKey, SwapParams} from "../../src/interfaces/IExternal.sol";
 
-// Test doubles written for Krater. They model only what the executor depends on.
+// Test doubles written for Krater. They model only what the contract under test depends on.
 
 /// @dev transferFrom deliberately does NOT consume allowance, so a zero allowance after a route proves the executor
 ///      reset it. With a consuming token that assertion could never fail.
@@ -303,7 +303,7 @@ contract MockPoolManager {
         unlocked = false;
     }
 
-    function swap(PoolKey calldata key, SwapParams calldata p, bytes calldata) external returns (int256) {
+    function swap(PoolKey calldata key, SwapParams calldata p, bytes calldata) external virtual returns (int256) {
         require(unlocked, "locked");
         Price memory pr = prices[keccak256(abi.encode(key))];
         require(pr.den != 0, "no pool");

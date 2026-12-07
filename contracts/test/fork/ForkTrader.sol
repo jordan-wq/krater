@@ -2,7 +2,14 @@
 pragma solidity 0.8.26;
 
 import {IPoolManager, PoolKey, SwapParams} from "../../src/interfaces/IExternal.sol";
-import {KraterArbExecutor} from "../../src/KraterArbExecutor.sol";
+
+/// @dev One pool step, ordered from native HYPE towards the token. `currency` is the side away from HYPE.
+struct Hop {
+    address currency;
+    uint24 fee;
+    int24 tickSpacing;
+    address hooks;
+}
 
 interface IERC20Like {
     function transfer(address, uint256) external;
@@ -18,10 +25,7 @@ contract ForkTrader {
 
     receive() external payable {}
 
-    function swap(KraterArbExecutor.Hop[] memory path, bool buying, bool exactOut, uint256 amount)
-        public
-        returns (uint256 result)
-    {
+    function swap(Hop[] memory path, bool buying, bool exactOut, uint256 amount) public returns (uint256 result) {
         result = abi.decode(pm.unlock(abi.encode(path, buying, exactOut, amount)), (uint256));
     }
 
@@ -34,8 +38,7 @@ contract ForkTrader {
     /// @dev buying: HYPE -> end of path. Otherwise end of path -> HYPE. Returns the other side's amount.
     function unlockCallback(bytes calldata data) external returns (bytes memory) {
         require(msg.sender == address(pm));
-        (KraterArbExecutor.Hop[] memory path, bool buying, bool exactOut, uint256 amount) =
-            abi.decode(data, (KraterArbExecutor.Hop[], bool, bool, uint256));
+        (Hop[] memory path, bool buying, bool exactOut, uint256 amount) = abi.decode(data, (Hop[], bool, bool, uint256));
         address end = path[path.length - 1].currency;
         uint256 cur = amount;
         if (buying && !exactOut) {
@@ -72,7 +75,7 @@ contract ForkTrader {
         }
     }
 
-    function _swap(address tokenIn, address tokenOut, KraterArbExecutor.Hop memory h, int256 spec)
+    function _swap(address tokenIn, address tokenOut, Hop memory h, int256 spec)
         private
         returns (uint256 paid, uint256 received)
     {
@@ -98,31 +101,4 @@ interface IPoolSetup {
     function modifyLiquidity(PoolKey calldata key, LiquidityParams calldata params, bytes calldata hookData)
         external
         returns (int256 callerDelta, int256 feesAccrued);
-}
-
-/// @dev Test-only: opens a native/token pool on the fork and adds full-range liquidity. Never deployed anywhere.
-contract ForkSeeder {
-    IPoolManager immutable pm;
-
-    constructor(IPoolManager pm_) {
-        pm = pm_;
-    }
-
-    function seed(PoolKey calldata key, uint160 sqrtPriceX96, int256 liquidity) external {
-        IPoolSetup(address(pm)).initialize(key, sqrtPriceX96);
-        pm.unlock(abi.encode(key, liquidity));
-    }
-
-    function unlockCallback(bytes calldata data) external returns (bytes memory) {
-        require(msg.sender == address(pm));
-        (PoolKey memory key, int256 liquidity) = abi.decode(data, (PoolKey, int256));
-        (int256 d,) =
-            IPoolSetup(address(pm)).modifyLiquidity(key, LiquidityParams(-887220, 887220, liquidity, bytes32(0)), "");
-        pm.sync(address(0));
-        pm.settle{value: uint256(-int256(int128(d >> 128)))}();
-        pm.sync(key.currency1);
-        IERC20Like(key.currency1).transfer(address(pm), uint256(-int256(int128(d))));
-        pm.settle();
-        return "";
-    }
 }

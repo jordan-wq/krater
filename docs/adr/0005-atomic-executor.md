@@ -1,5 +1,7 @@
 # ADR 0005: Atomic arbitrage executor
 
+**Superseded 2026-12-06 by ADR 0006. The code was removed; the last version is in git at commit `563b19f`.**
+
 Status: built and tested locally and on a fork, 2026-12-06. Security review findings (H1, M1, L1-L4, Info, T1)
 addressed the same day; **the fixes have not been re-reviewed by security-auditor. Not audited, not deployed.** Any deployment or mainnet transaction needs the founder's approval in chat for that action.
 

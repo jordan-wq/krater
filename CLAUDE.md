@@ -3,12 +3,13 @@
 Krater turns Montra Composites (basket tokens on Elysium) into living index funds: fairly priced, auto-compounding and, later, rebalanced. It also offers a fair community launch kit. Mission and ethics come first: read `docs/MISSION.md`.
 
 ## Read first
-1. `docs/MISSION.md`
-2. `docs/PRODUCT.md` (what we build, in what order)
-3. `docs/EXECUTION_PLAN.md` (phases and gates)
-4. `docs/MONTRA_BRIEF.md` and `docs/ELYSIUM_BRIEF.md` (how the platforms really work)
-5. `docs/PRIOR_ART.md` (what others built, what not to copy)
-6. `docs/OPEN_QUESTIONS.md` (ask the founder or the platforms; never guess)
+1. `docs/HANDOFF.md` (where we are now, what is left, what waits on the founder)
+2. `docs/MISSION.md`
+3. `docs/PRODUCT.md` (what we build, in what order)
+4. `docs/EXECUTION_PLAN.md` (phases and gates)
+5. `docs/MONTRA_BRIEF.md` and `docs/ELYSIUM_BRIEF.md` (how the platforms really work)
+6. `docs/PRIOR_ART.md` (what others built, what not to copy)
+7. `docs/OPEN_QUESTIONS.md` (ask the founder or the platforms; never guess)
 
 Briefs were researched on 2026-12-06. Re-check anything time-sensitive (HyperCore status, addresses, fees, builder terms) before relying on it.
 
@@ -33,5 +34,6 @@ Briefs were researched on 2026-12-06. Re-check anything time-sensitive (HyperCor
 ## Working method
 - Delegate to `.claude/agents/`. `product-lead` owns scope; `montra-integrator` owns anything touching Montra contracts.
 - Record significant choices in `docs/adr/`.
+- Keep the docs current (founder's rule). After any major change, before reporting it done, update `docs/HANDOFF.md` and any ADR, plan, product doc or README the change makes wrong. Major means: a stage moves, the founder decides something, contract behaviour changes, a review finishes, code is added or removed, or work is committed or pushed. Say what is untested or unreviewed.
 - Anything that moves funds gets failure-path tests and a `security-auditor` review.
 - Close each phase with the `krater-phase-gate` skill.
