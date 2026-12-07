@@ -4,7 +4,7 @@
 If it disagrees with the code or `git log`, trust those and fix this file.
 
 ## What we are building
-Krater Eruption: a community launches a Montra token and a basket holding it. Trading fees are split between token holders and a
+Krater Eruption: a person or a community launches a Montra token and a basket holding it. Trading fees are split between token holders and a
 pot (the krater). A full pot pays out slowly: part buys tokens into the basket ("feed"), part becomes locked liquidity in the
 basket's pool ("deepen"). Why and how: `docs/adr/0006-krater-eruption-direction.md`.
 Original design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
@@ -28,6 +28,7 @@ Gates: `docs/EXECUTION_PLAN.md`. Nothing is deployed or audited.
 - Left: nothing inside E2. The launcher (E3) waits on the founder decisions below.
 
 ## Founder decisions
+- Launches are for individuals as well as communities. Write and design for both.
 - Fee split: **60% token holders, 20% feed, 20% deepen.**
 - The arbitrage bot and its contract were removed. They are in git at `563b19f`. Do not rebuild them.
 - Perps and the "Pi" name were dropped. Tokenized stock baskets moved to a separate chat.

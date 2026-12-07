@@ -1,14 +1,14 @@
 # Krater
 
-Krater is a launch kit for communities on [Elysium](https://elysium.kinetiq.xyz/docs/connecting-to-elysium), built on
-[Montra](https://montramarkets.xyz/docs). A community will be able to launch a token together with a basket that holds it, and
+Krater is a launch kit for individuals and communities on [Elysium](https://elysium.kinetiq.xyz/docs/connecting-to-elysium), built on
+[Montra](https://montramarkets.xyz/docs). Anyone will be able to launch a token together with a basket that holds it, and
 part of the token's trading fees will go back into that basket.
 
 > **Status: in development.** Nothing is deployed, there is no Krater token, and no outside auditor has reviewed the code.
 > Do not use it with real money.
 
 ## How it is meant to work
-1. **Launch.** A community launches a Montra token and a basket (a Montra Composite) that holds it.
+1. **Launch.** A person or a community launches a Montra token and a basket (a Montra Composite) that holds it.
 2. **Fill.** Montra keeps its part of the trading fees. The rest is split: 60% to token holders, 40% to a pot called the krater.
 3. **Erupt.** When the pot is full, it pays out slowly, over about a day or longer:
    - half buys the basket's tokens and adds them to the basket;

@@ -5,7 +5,7 @@
 
 ## Krater Eruption (building now)
 1. **Forge:** one form launches a HYPE-paired Montra token and a basket that holds it.
-2. **The krater:** a pot contract per community collects part of the token's trading fees. It has no owner and no withdraw.
+2. **The krater:** a pot contract per launched token collects part of the token's trading fees. It has no owner and no withdraw.
    Default split of the fees left after Montra's part: 60% token holders, 20% feed, 20% deepen (founder, 2026-12-06).
 3. **Eruption:** a full pot pays out slowly, about a day or longer. By default half of the pot buys basket tokens and sends them into the basket,
    and half becomes liquidity in the basket's pool that no one can remove. Slices wait when prices look wrong.
@@ -18,7 +18,7 @@ Not promised: earnings, a price, or that a krater ever fills. A feed pays whoeve
 | # | Product | What it does | Holds user funds? |
 |---|---|---|---|
 | 1 | Krater Markets (paused) | Hookless Uniswap v4 pools for Montra Composites, kept near share value by a mint/redeem arbitrage keeper that also harvests rewards | No (keeper uses team capital) |
-| 2 | Krater Forge (first, as Krater Eruption) | Community launch kit on Montra's factory: token plus basket, fee splits, the krater pot, builder code | The pot holds community fees; no one can withdraw them |
+| 2 | Krater Forge (first, as Krater Eruption) | Launch kit for individuals and communities on Montra's factory: token plus basket, fee splits, the krater pot, builder code | The pot holds trading fees; no one can withdraw them |
 | 3 | Krater Harvest | Reward auto-compounder: claims holder rewards inside a vault and reinvests | Yes |
 | 4 | Krater Index | Managed composites: periodically redeem the old recipe and mint a new one | Yes |
 | 5 | Krater Agents | AI-agent connector: read-only MCP plus capped, permissioned launches | No |

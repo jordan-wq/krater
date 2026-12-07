@@ -5,7 +5,7 @@ Design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
 **Nothing here is deployed or audited.** Mainnet actions need founder approval in chat, each time.
 
 ## Decision
-Build a launch kit where a community launches a Montra token and a basket holding it. Part of the token's trading fees
+Build a launch kit where a person or a community launches a Montra token and a basket holding it. Part of the token's trading fees
 fills a pot (the krater). A full pot pays out over about 23 hours or more: part buys basket tokens and sends them into
 the basket ("feed"), part becomes liquidity in the basket's own pool that no one can remove ("deepen").
 
@@ -107,7 +107,7 @@ Plan: `docs/superpowers/plans/2026-12-06-krater-pot.md`.
 - **Money can get stuck for good.** If a basket token is frozen or its pool dies, buying fails and no one can rescue the
   pot. That is the cost of no one having control.
 - Trust remains in WHYPE (an upgradeable proxy), Montra's contracts and Uniswap's PoolManager.
-- Buying the community's own token with its fees is a buyback: for the founder's lawyer.
+- Buying the launched token with its own fees is a buyback: for the founder's lawyer.
 - Montra builder pay may be void if the pot counts as ours (`docs/OPEN_QUESTIONS.md`, Montra 1).
 
 ## Internal review, 2026-12-06

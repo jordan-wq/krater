@@ -1,6 +1,6 @@
 # Krater contracts
 
-`KraterPot`: the community fee pot. Unaudited, not deployed, no deploy script.
+`KraterPot`: the fee pot, one per launched token. Unaudited, not deployed, no deploy script.
 Design and limits: `../docs/adr/0006-krater-eruption-direction.md`.
 
 ## KraterPot in short

@@ -1,6 +1,6 @@
 # Krater
 
-Krater turns Montra Composites (basket tokens on Elysium) into living index funds: fairly priced, auto-compounding and, later, rebalanced. It also offers a fair community launch kit. Mission and ethics come first: read `docs/MISSION.md`.
+Krater turns Montra Composites (basket tokens on Elysium) into living index funds: fairly priced, auto-compounding and, later, rebalanced. It also offers a fair launch kit for individuals and communities. Mission and ethics come first: read `docs/MISSION.md`.
 
 ## Read first
 1. `docs/HANDOFF.md` (where we are now, what is left, what waits on the founder)

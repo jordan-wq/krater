@@ -20,7 +20,7 @@ import {
 } from "./interfaces/IKrater.sol";
 
 /// @title KraterPot
-/// @notice Collects one community token's creator fees in HYPE and pays them out slowly: part buys the basket's tokens and
+/// @notice Collects one launched token's creator fees in HYPE and pays them out slowly: part buys the basket's tokens and
 ///         sends them into the basket (feed), part becomes liquidity in the basket's own pool (deepen).
 ///         Unaudited. See docs/adr/0006-krater-eruption-direction.md for the design and its limits.
 /// @dev No owner, upgrade, pause or withdraw, and no code that removes liquidity or redirects fees. HYPE leaves only to
