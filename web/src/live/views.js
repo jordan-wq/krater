@@ -6,12 +6,12 @@ import { amount, blockNo, esc, hype, isNum, num, readAt, shortAddr, shortWhen, u
 import { BASKET_IDS, isAddress } from './ids';
 import { tokenLogo, tokenName } from './tokens';
 
-const COLORS = ['#6EF2C4', '#E0683C', '#E2A84B', '#8C9690', '#F3ECE0', '#147A65', '#8B6B2E', '#DF6C62'];
+const COLORS = ['#6EF2C4', '#7DB7F0', '#E2A84B', '#8C9690', '#F3ECE0', '#147A65', '#8B6B2E', '#DF6C62'];
 const color = (i) => COLORS[i % COLORS.length];
 const list = (value) => (Array.isArray(value) ? value : []);
 
 const BTN = 'px-4 h-11 rounded-lg bg-obsidian border border-ash/30 hover:border-mint text-parchment text-sm font-medium';
-const PRIMARY = 'px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm';
+const PRIMARY = 'px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm';
 
 const button = (action, label, attrs = '', cls = BTN) =>
   `<button type="button" data-live-action="${action}" data-focus="${action}" ${attrs} class="${cls}">${label}</button>`;
@@ -166,7 +166,7 @@ function priceHistory(b, vm, history, url, range) {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="font-display text-xl font-normal text-parchment">Pool price, <em class="italic">in HYPE</em></h2>
         <div class="flex gap-1.5" role="group" aria-label="Chart period">
-          ${Object.entries(RANGES).map(([key, r]) => `<button type="button" data-live-action="range" data-focus="range-${key}" data-value="${key}" aria-pressed="${key === range}" class="px-3 h-9 rounded-lg text-xs font-medium ${key === range ? 'bg-terracotta text-obsidian font-semibold' : 'bg-basalt border border-ash/25 text-ash hover:text-parchment'}">${r.label}</button>`).join('')}
+          ${Object.entries(RANGES).map(([key, r]) => `<button type="button" data-live-action="range" data-focus="range-${key}" data-value="${key}" aria-pressed="${key === range}" class="px-3 h-9 rounded-lg text-xs font-medium ${key === range ? 'bg-accent text-obsidian font-semibold' : 'bg-basalt border border-ash/25 text-ash hover:text-parchment'}">${r.label}</button>`).join('')}
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -374,7 +374,7 @@ export function basketView(vm, url, { id, canUseMix, history, historyUrl, range 
         ${canUseMix(b) ? `
           <div class="shrink-0 lg:w-64 space-y-2">
             ${button('start-mix', 'Start a launch with this mix', `data-id="${esc(b.id)}"`, `${PRIMARY} w-full`)}
-            <p class="text-[11px] text-ash">Opens the launch design preview with the tokens a launch may use. Weights are not copied, and nothing is sent.</p>
+            <p class="text-[11px] text-ash">Open launches are coming soon. This opens the form with the tokens a launch may use. Weights are not copied, and nothing is sent.</p>
           </div>
         ` : ''}
       </section>
@@ -422,7 +422,7 @@ function stateBadge(state) {
   const known = Object.hasOwn(STATE_WORDS, state);
   const tone = state === 'waiting' || !known
     ? 'bg-amberMuted/15 border-amberMuted/45 text-amberMuted'
-    : state === 'erupting' ? 'bg-terracotta/20 border-terracotta/50 text-parchment' : 'bg-mint/10 border-mint/40 text-mint';
+    : state === 'erupting' ? 'bg-sky/20 border-sky/50 text-parchment' : 'bg-mint/10 border-mint/40 text-mint';
   return `<span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${tone}">${known ? STATE_WORDS[state] : 'State not read'}</span>`;
 }
 
@@ -446,7 +446,7 @@ function pot(item, vessel) {
 
 const noLaunchWords = (network) => (network === 'local-fork'
   ? 'No launcher is set up on this local test chain, so there are no launches.'
-  : 'Krater is not deployed yet, so there are no launches.');
+  : 'Open launches are coming soon. The first ones will show up here.');
 
 export function launchesView(vm, url, { vessel, paged, quiet }) {
   if (vm.phase === 'not-deployed') return `<div class="card-surface p-5"><p class="text-sm text-parchment">${noLaunchWords(vm.network)}</p></div>`;
@@ -676,7 +676,7 @@ export function recordersView(vm, url) {
   if (vm.phase === 'not-deployed') {
     const words = vm.network === 'local-fork'
       ? 'No launcher is set up on this local test chain, so there are no price readings to show.'
-      : 'Krater is not deployed yet, so there is no token list and there are no price readings to show.';
+      : 'Open launches are coming soon. The price readings they need will show up here.';
     return `<div class="card-surface p-5 sm:p-6"><p class="text-sm text-parchment">${words}</p></div>`;
   }
   const early = notReady(vm, url, 'the price readings');
@@ -713,7 +713,7 @@ export function statsView(baskets, launches) {
   const launchCell = launches.phase === 'ready'
     ? cell('Krater launches', Number(launches.data.total) || 0, note(launches))
     : launches.phase === 'not-deployed'
-      ? cell('Krater launches', 'None', launches.network === 'local-fork' ? 'No launcher on this test chain' : 'Krater is not deployed yet')
+      ? cell('Krater launches', 'None', launches.network === 'local-fork' ? 'No launcher on this test chain' : 'Open launches are coming soon')
       : cell('Krater launches', waiting(launches), 'From the launcher');
   const network = baskets.network || launches.network;
   return `

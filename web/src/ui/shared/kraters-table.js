@@ -67,7 +67,7 @@ export function renderLaunchesTableSection({ heading = 'Sample kraters', subtitl
           <!-- Tabs -->
           <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter by state">
             ${tabs.map(t => `
-              <button type="button" role="tab" aria-selected="${state.exploreTab === t.id}" data-explore-tab="${t.id}" class="px-3.5 h-11 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-1.5 ${state.exploreTab === t.id ? 'bg-terracotta text-obsidian font-semibold' : 'bg-basalt border border-ash/25 text-parchment hover:border-ash/50'}">
+              <button type="button" role="tab" aria-selected="${state.exploreTab === t.id}" data-explore-tab="${t.id}" class="px-3.5 h-11 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-1.5 ${state.exploreTab === t.id ? 'bg-accent text-obsidian font-semibold' : 'bg-basalt border border-ash/25 text-parchment hover:border-ash/50'}">
                 <span>${t.label}</span>
                 <span class="tnum text-xs opacity-75">${counts[t.id]}</span>
               </button>
@@ -113,7 +113,7 @@ export function renderLaunchesTableSection({ heading = 'Sample kraters', subtitl
               <h3 class="font-display text-lg font-normal text-parchment">No kraters match your filters</h3>
               <p class="text-sm text-ash">Try a different search term or reset your active tab.</p>
             </div>
-            <button type="button" id="explore-reset-btn" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">
+            <button type="button" id="explore-reset-btn" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">
               Reset filters
             </button>
           </div>

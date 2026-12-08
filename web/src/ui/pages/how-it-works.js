@@ -51,7 +51,7 @@ export function renderHowItWorksView() {
     { action: 'Change fee split or raise fee', creator: 'No', team: 'No', holders: 'No', anyone: 'No' },
     { action: 'Claim 60% holder fee share', creator: 'Only if holding', team: 'Only if holding', holders: 'Yes', anyone: 'No' },
     { action: 'Trigger eruption when vessel is full', creator: 'Yes', team: 'Yes', holders: 'Yes', anyone: 'Yes' },
-    { action: 'Pause, upgrade, or freeze Krater contracts', creator: 'No', team: 'No (ownerless)', holders: 'No', anyone: 'No' }
+    { action: 'Pause, upgrade, or freeze the launch contracts', creator: 'No', team: 'No (ownerless)', holders: 'No', anyone: 'No' }
   ];
 
   const glossary = [
@@ -62,7 +62,7 @@ export function renderHowItWorksView() {
     { term: 'Feed', def: 'Half of each eruption. Buys more tokens into the basket without creating new shares.' },
     { term: 'Deepen', def: 'The other half of each eruption. Adds permanent liquidity to the basket’s trading pool.' },
     { term: 'Locked liquidity', def: 'Pool liquidity held by the contract with no withdrawal function. Its HYPE value still moves with market prices.' },
-    { term: 'Price recorder', def: 'A wallet that records prices on-chain. Krater needs readings in at least 4 of the last 6 ten-minute periods. At least two independent recorders must run before Krater goes live.' },
+    { term: 'Price recorder', def: 'A wallet that records prices on-chain. Krater needs readings in at least 4 of the last 6 ten-minute periods. At least two independent recorders must run before open launches start.' },
     { term: 'Stock token', def: 'A third-party token tracking a stock or index (like EQTSLA or wSPYx). It is not the real stock, and its issuer can freeze it.' }
   ];
 
@@ -70,9 +70,9 @@ export function renderHowItWorksView() {
       <div class="space-y-14">
         <!-- Header -->
         <section class="max-w-2xl space-y-3">
-          <h1 class="font-display text-4xl sm:text-5xl font-normal text-parchment">How <em class="italic">Krater</em> works</h1>
+          <h1 class="font-display text-4xl sm:text-5xl font-normal text-parchment">How <em class="italic">open launches</em> work</h1>
           <p class="text-base text-parchment/80 leading-relaxed">
-            Click or step through each stage to watch the Vessel move from launch seed to 24-hour eruption.
+            <strong class="text-mint">Coming soon.</strong> Click or step through each stage to watch the Vessel move from launch seed to 24-hour eruption.
           </p>
         </section>
 
@@ -93,7 +93,7 @@ export function renderHowItWorksView() {
             </div>
             <div class="w-full flex gap-2">
               <button type="button" id="how-prev-btn" ${state.howStep === 0 ? 'disabled' : ''} class="flex-1 h-10 rounded-lg bg-obsidian border border-ash/30 text-xs font-medium text-parchment disabled:opacity-40">Previous</button>
-              <button type="button" id="how-next-btn" ${state.howStep === chapters.length - 1 ? 'disabled' : ''} class="flex-1 h-10 rounded-lg bg-terracotta text-obsidian font-semibold text-xs disabled:opacity-40">Next stage</button>
+              <button type="button" id="how-next-btn" ${state.howStep === chapters.length - 1 ? 'disabled' : ''} class="flex-1 h-10 rounded-lg bg-accent text-obsidian font-semibold text-xs disabled:opacity-40">Next stage</button>
             </div>
           </div>
 
@@ -102,7 +102,7 @@ export function renderHowItWorksView() {
             ${chapters.map((ch, idx) => `
               <button type="button" data-how-step="${idx}" class="w-full text-left card-surface-interactive p-5 sm:p-6 space-y-2 ${state.howStep === idx ? 'border-mint/55' : ''}">
                 <div class="flex items-baseline gap-3">
-                  <span class="font-display italic text-xl ${state.howStep === idx ? 'text-terracotta' : 'text-ash'}">${ch.num}</span>
+                  <span class="font-display italic text-xl ${state.howStep === idx ? 'text-accent' : 'text-ash'}">${ch.num}</span>
                   <h2 class="font-display text-2xl font-normal text-parchment">${ch.title}</h2>
                 </div>
                 <p class="text-sm text-parchment/85 leading-relaxed">${ch.body}</p>
@@ -117,7 +117,7 @@ export function renderHowItWorksView() {
         <section class="space-y-4" aria-labelledby="how-perms-heading">
           <div>
             <h2 id="how-perms-heading" class="font-display text-3xl sm:text-4xl font-normal text-parchment">Who can do <em class="italic">what</em></h2>
-            <p class="text-sm text-ash mt-1">Krater contracts have no owner key. Nobody can change the rules after launch.</p>
+            <p class="text-sm text-ash mt-1">For open launches. Their contracts have no owner key, and nobody can change the rules after a launch.</p>
           </div>
           <div class="card-surface overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[640px]">

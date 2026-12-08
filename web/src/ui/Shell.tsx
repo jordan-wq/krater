@@ -30,19 +30,19 @@ export function Shell() {
       {/* Home's own top bar. The parts marked site-chrome are hidden on Home (app/home.css) */}
       <div id="home-top" className="home"></div>
 
-      {/* Global Header (Crisp 56px editorial bar) */}
+      {/* Global Header (64px bar) */}
       <header className="site-chrome sticky top-0 z-40 glass-header">
-        <div className="max-w-site mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-site mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           {/* Brand + Nav grouped tightly left like Montra */}
-          <div className="flex items-center gap-5 min-w-0">
-            <button type="button" data-nav="home" className="flex items-center gap-2 touch-target pr-1 rounded-lg text-left group shrink-0" aria-label={`${SITE.name} home`}>
+          <div className="flex items-center gap-8 min-w-0">
+            <button type="button" data-nav="home" className="flex items-center gap-3 touch-target rounded-lg text-left group shrink-0" aria-label={`${SITE.name} home`}>
               <span id="header-logo-vessel" className="shrink-0 flex items-center"></span>
-              <span className="font-display font-normal text-xl tracking-tight text-parchment group-hover:text-mint transition-colors">{SITE.name}</span>
+              <span className="font-display font-normal text-[1.65rem] leading-none tracking-tight translate-y-[.09em] text-parchment group-hover:text-mint transition-colors">{SITE.name}</span>
             </button>
 
             {/* Desktop Navigation */}
-            <nav aria-label="Main navigation" className="hidden md:flex items-center gap-0.5">
-              {SITE.nav.map((item) => (
+            <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
+              {SITE.nav.filter(({ page }) => SITE.showWallet || page !== 'portfolio').map((item) => (
                 <button key={item.page} type="button" data-nav={item.page} className="nav-link px-3 h-11 rounded-md text-[13px] font-medium text-ash hover:text-parchment transition-colors">{item.label}</button>
               ))}
               {SHOW_DEV_TOOLS && (
@@ -60,9 +60,11 @@ export function Shell() {
               <span id="network-pill-dot" className="w-1.5 h-1.5 rounded-full bg-ash shrink-0" aria-hidden="true"></span>
               <span id="network-pill-label">Elysium</span>
             </button>
-            <button type="button" id="wallet-btn" className="inline-flex items-center justify-center px-3.5 h-9 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-xs transition-colors whitespace-nowrap">
-              Connect wallet
-            </button>
+            {SITE.showWallet && (
+              <button type="button" id="wallet-btn" className="inline-flex items-center justify-center px-3.5 h-9 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-xs transition-colors whitespace-nowrap">
+                Connect wallet
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -106,7 +108,7 @@ export function Shell() {
 
       {/* Mobile Bottom Tab Bar */}
       <nav aria-label="Mobile navigation" className="site-chrome md:hidden fixed bottom-0 inset-x-0 z-40 glass-header border-t border-parchment/15 border-b-0">
-        <div className="grid grid-cols-4 h-16">
+        <div className="grid grid-flow-col auto-cols-fr h-16">
           <button type="button" data-nav="explore" className="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium text-ash">
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.6"/>
@@ -120,13 +122,15 @@ export function Shell() {
             </svg>
             <span>Launch</span>
           </button>
-          <button type="button" data-nav="portfolio" className="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium text-ash">
-            <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <rect x="3" y="4.5" width="14" height="11" rx="2" stroke="currentColor" strokeWidth="1.6"/>
-              <path d="M12.5 10H17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-            </svg>
-            <span>Portfolio</span>
-          </button>
+          {SITE.showWallet && (
+            <button type="button" data-nav="portfolio" className="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium text-ash">
+              <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="3" y="4.5" width="14" height="11" rx="2" stroke="currentColor" strokeWidth="1.6"/>
+                <path d="M12.5 10H17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+              </svg>
+              <span>Portfolio</span>
+            </button>
+          )}
           <button type="button" data-nav="how-it-works" className="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium text-ash">
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M4 5.5C4 4.67 4.67 4 5.5 4H14.5C15.33 4 16 4.67 16 5.5V15.5L10 12.5L4 15.5V5.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>

@@ -9,8 +9,8 @@ export function renderDesignSystemView() {
     { name: 'Obsidian', hex: '#0C0F0E', role: 'Page background', textOn: '#F3ECE0', ratio: 'Base' },
     { name: 'Basalt', hex: '#1A201E', role: 'Cards & panels', textOn: '#F3ECE0', ratio: '14.1:1 text' },
     { name: 'Parchment', hex: '#F3ECE0', role: 'Main text', textOn: '#0C0F0E', ratio: '16.8:1 on Obsidian' },
-    { name: 'Terracotta', hex: '#E0683C', role: 'Primary buttons & vessel', textOn: '#0C0F0E', ratio: '6.3:1 dark text' },
-    { name: 'Elysian Mint', hex: '#6EF2C4', role: 'Gains, links, live states', textOn: '#0C0F0E', ratio: '14.2:1 on Obsidian' },
+    { name: 'Sky', hex: '#7DB7F0', role: 'Second color in charts', textOn: '#0C0F0E', ratio: 'Dark text' },
+    { name: 'Elysian Mint', hex: '#6EF2C4', role: 'Buttons, vessel, gains, links', textOn: '#0C0F0E', ratio: '14.2:1 on Obsidian' },
     { name: 'Ash', hex: '#8C9690', role: 'Borders & muted text', textOn: '#0C0F0E', ratio: '6.2:1 on Obsidian' },
     { name: 'Muted Amber', hex: '#E2A84B', role: 'Warnings & waiting state', textOn: '#0C0F0E', ratio: '9.5:1 on Obsidian' },
     { name: 'Muted Red', hex: '#DF6C62', role: 'Losses & negative gaps', textOn: '#0C0F0E', ratio: '5.7:1 on Obsidian' }
@@ -30,11 +30,11 @@ export function renderDesignSystemView() {
             </div>
             <h1 class="font-display text-4xl sm:text-5xl font-normal text-parchment leading-tight">Krater <em class="italic font-normal">Design System</em></h1>
             <p class="text-base text-ash leading-relaxed">
-              Smoked obsidian crystal glass meets painted Greek pottery. Frosted translucent panels with crisp specular edges, warm parchment type, terracotta clay for primary actions and the vessel, and tabular numbers for every figure.
+              Smoked obsidian crystal glass meets painted Greek pottery. Frosted translucent panels with crisp specular edges, warm parchment type, mint for primary actions and the vessel, and tabular numbers for every figure.
             </p>
           </div>
           <div class="flex flex-wrap gap-3 shrink-0">
-            <button type="button" data-nav="home" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm transition-colors">
+            <button type="button" data-nav="home" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm transition-colors">
               View Home page
             </button>
             <button type="button" data-nav="explore" class="px-5 h-11 rounded-lg bg-basalt border border-ash/30 hover:border-mint text-parchment hover:text-mint font-medium text-sm transition-colors">
@@ -108,7 +108,7 @@ export function renderDesignSystemView() {
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h2 id="ds-vessel-heading" class="font-display text-xl sm:text-2xl font-normal">3. The Vessel — 4 states &amp; 3 sizes</h2>
-              <p class="text-sm text-ash mt-1">A real SVG gauge with three rising bands (terracotta, parchment, mint). Always paired with text beside it.</p>
+              <p class="text-sm text-ash mt-1">A real SVG gauge with three rising bands (teal and mint). Always paired with text beside it.</p>
             </div>
             <div class="flex flex-wrap items-center gap-4 bg-basalt border border-ash/25 rounded-lg px-4 py-2.5">
               <label for="ds-fill-slider" class="text-xs text-ash flex items-center gap-2">
@@ -130,13 +130,13 @@ export function renderDesignSystemView() {
               <div class="space-y-1">
                 <div class="text-xs uppercase tracking-wider text-mint font-semibold">Official Logo</div>
                 <h3 class="font-display text-base font-normal text-parchment">Verbatim brand mark</h3>
-                <p class="text-xs text-ash leading-relaxed">Four stacked terracotta and mint bars inside curved volute handles with twin orbital rings.</p>
+                <p class="text-xs text-ash leading-relaxed">Four stacked mint bars inside curved volute handles with twin orbital rings.</p>
               </div>
             </div>
             <div class="flex items-center gap-4 bg-obsidian/70 rounded-xl p-4 border border-parchment/15">
               ${renderVesselSVG({ fillPct: state.dsFillPct, state: 'filling', size: 112 })}
               <div class="space-y-1">
-                <div class="text-xs uppercase tracking-wider text-terracotta font-semibold">Live Animated SVG</div>
+                <div class="text-xs uppercase tracking-wider text-accent font-semibold">Live Animated SVG</div>
                 <div class="tnum text-sm font-semibold text-parchment">${(state.dsFillPct / 10).toFixed(1)} of 10 HYPE</div>
                 <p class="text-xs text-ash leading-relaxed">Driven directly by live fill level, erupting streams, and orbiting light node.</p>
               </div>
@@ -222,7 +222,7 @@ export function renderDesignSystemView() {
             <div class="card-surface p-6 space-y-4">
               <div class="text-xs uppercase tracking-wider text-ash">Buttons (44px min height, clear action labels)</div>
               <div class="flex flex-wrap items-center gap-3">
-                <button type="button" data-nav="launch" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm transition-colors">
+                <button type="button" data-nav="launch" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm transition-colors">
                   Launch a token
                 </button>
                 <button type="button" data-nav="explore" class="px-5 h-11 rounded-lg bg-obsidian border border-ash/35 hover:border-mint text-parchment hover:text-mint font-medium text-sm transition-colors">

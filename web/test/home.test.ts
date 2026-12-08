@@ -170,17 +170,20 @@ describe('Home planned parts', () => {
 
   it('says nothing about KRATER, its fees or seasons when that is off', () => {
     for (const parts of [off, { ...all, krater: null }]) expect(page(parts)).not.toMatch(/KRATER|[Ss]eason|[Bb]urn|[Hh]olders|#hold|#fees/);
-    expect(page(off)).not.toMatch(/roadmap|launches-title|Planned/i);
+    expect(page(off)).not.toMatch(/roadmap|launches-title/i);
   });
 
-  it('marks what is planned and what is made up, and puts the warning beside it', () => {
+  it('puts the warning beside each KRATER part, marks made-up figures, and says open launches are coming soon', () => {
     const html = renderHomeView(all);
+    expect(html).not.toMatch(/Planned|In development/);
+    expect(krater.render()).not.toContain('would');
+    for (const id of ['hero', 'launches', 'roadmap']) expect(html.slice(html.indexOf(`<section id="${id}"`)).split('</section>')[0]!, id).toMatch(/coming&?.*soon/i);
+    for (const id of ['fees', 'seasons']) expect(html.slice(html.indexOf(`<section id="${id}"`)).split('</section>')[0]!, id).toContain('tag-sample');
     for (const id of ['hero', 'hold', 'fees', 'seasons', 'roadmap']) {
       const section = html.slice(html.indexOf(`<section id="${id}"`)).split('</section>')[0]!;
-      expect(section, id).toContain('Planned');
       if (id !== 'seasons') expect(section, id).toContain(krater.risk);
     }
-    expect(html).not.toMatch(/Season 1 is active|coming soon|guaranteed|risk-free|passive income|APY/i);
+    expect(html).not.toMatch(/guaranteed|risk-free|passive income|APY/i);
   });
 
   it('has no address or figure typed in by hand', () => {

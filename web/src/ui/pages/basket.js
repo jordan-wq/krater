@@ -13,7 +13,7 @@ export function renderFeaturedBasketView() {
           </button>
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="Switch featured basket">
             ${BASKET_IDS.map(item => `
-              <button type="button" data-open-basket="${item}" class="px-3 h-8 rounded-lg text-xs font-medium transition-colors ${item === id ? 'bg-terracotta text-obsidian font-semibold' : 'bg-basalt border border-ash/25 text-ash hover:text-parchment'}">${item.toUpperCase()}</button>
+              <button type="button" data-open-basket="${item}" class="px-3 h-8 rounded-lg text-xs font-medium transition-colors ${item === id ? 'bg-accent text-obsidian font-semibold' : 'bg-basalt border border-ash/25 text-ash hover:text-parchment'}">${item.toUpperCase()}</button>
             `).join('')}
           </div>
         </div>

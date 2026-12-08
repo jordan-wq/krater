@@ -18,7 +18,7 @@ function renderPortfolioView() {
           { id: 'empty', label: 'Connected (empty)' },
           { id: 'disconnected', label: 'Not connected' }
         ].map(m => `
-            <button type="button" data-portfolio-mode="${m.id}" class="px-3 h-8 rounded-lg text-xs font-medium ${mode === m.id ? 'bg-terracotta text-obsidian font-semibold' : 'bg-obsidian border border-ash/25 text-ash hover:text-parchment'}">${m.label}</button>
+            <button type="button" data-portfolio-mode="${m.id}" class="px-3 h-8 rounded-lg text-xs font-medium ${mode === m.id ? 'bg-accent text-obsidian font-semibold' : 'bg-obsidian border border-ash/25 text-ash hover:text-parchment'}">${m.label}</button>
           `).join('')}
         </div>
       </div>
@@ -35,7 +35,7 @@ function renderPortfolioView() {
               <h2 class="font-display text-2xl font-normal text-parchment">Connect a wallet to see your holdings</h2>
               <p class="text-sm text-ash">View token balances, claimable holder fees, basket share contents, and kraters you launched. No projected earnings are shown.</p>
             </div>
-            <button type="button" id="portfolio-connect-btn" class="px-6 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">
+            <button type="button" id="portfolio-connect-btn" class="px-6 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">
               Connect wallet
             </button>
           </div>
@@ -60,7 +60,7 @@ function renderPortfolioView() {
               <p class="text-sm text-ash">This wallet holds no Krater tokens, basket shares, or launched kraters on Elysium.</p>
             </div>
             <div class="flex flex-wrap justify-center gap-3">
-              <button type="button" data-nav="explore" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">Explore kraters</button>
+              <button type="button" data-nav="explore" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">Explore kraters</button>
               <button type="button" data-nav="launch" class="px-5 h-11 rounded-lg bg-obsidian border border-ash/30 hover:border-mint text-parchment text-sm font-medium">Launch a token</button>
             </div>
           </div>
@@ -90,7 +90,7 @@ function renderPortfolioView() {
             <h1 class="font-display text-4xl sm:text-5xl font-normal text-parchment">Your <em class="italic">portfolio</em></h1>
             <p class="text-xs text-ash mt-1 tnum">Wallet: ${state.walletAddress} · Actual balances only, no projected earnings</p>
           </div>
-          <button type="button" data-nav="launch" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm self-start sm:self-auto">
+          <button type="button" data-nav="launch" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm self-start sm:self-auto">
             Launch a token
           </button>
         </div>
@@ -144,7 +144,7 @@ function renderPortfolioView() {
                     <td class="py-3.5 px-3 text-right font-semibold ${h.claimable > 0 ? 'text-mint' : 'text-ash'}">${h.claimable.toFixed(2)} HYPE</td>
                     <td class="py-3.5 px-5 text-right">
                       ${h.claimable > 0
-                      ? `<button type="button" data-claim-reward="${h.id}" class="px-3.5 h-9 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-xs">Claim ${h.claimable.toFixed(2)} HYPE</button>`
+                      ? `<button type="button" data-claim-reward="${h.id}" class="px-3.5 h-9 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-xs">Claim ${h.claimable.toFixed(2)} HYPE</button>`
                       : `<span class="text-xs text-ash">Claimed</span>`
                     }
                     </td>

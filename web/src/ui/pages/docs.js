@@ -1,5 +1,7 @@
 // Docs, FAQ, Terms and Privacy: /docs, /terms, /privacy
+import { SITE } from '../../site';
 import { SHOW_DEV_TOOLS } from '../dev-only';
+import krater from '../planned/krater';
 import { state } from '../shared/state';
 import { esc } from '../shared/text';
 
@@ -19,7 +21,8 @@ export function renderDocsView() {
   ];
 
   const faqs = [
-    { q: 'Does Krater have its own protocol coin?', a: 'No. This version of Krater has no Krater token.' },
+    ...(krater ? krater.faq : []),
+    ...(SITE.openLaunches ? [] : [{ q: 'Can I launch my own token?', a: 'Soon. Open launches are coming: anyone will be able to launch a token with its own basket. There is no date yet, and an outside audit comes first. The answers about launches here describe how that will work.' }]),
     { q: 'Can the creator pull the locked liquidity?', a: 'No. Half of the launch seed locks into the basket pool in a contract with no function to take it out. A creator may still get part of the seed back by trading if nobody independent records prices. See Risks.' },
     { q: 'Why did my launch fail?', a: 'Most failed launches happen because fewer than 4 of the last 6 price periods were recorded, a token price moved past your limit, or a smart wallet was used instead of an EOA wallet. A failed launch spends only gas.' },
     { q: 'Are stock tokens real shares of Tesla, SpaceX, or Nvidia?', a: 'No. Stock tokens are third-party tokens that track stock prices. Their issuers can freeze or change them, and none of those companies endorse Krater.' },
@@ -31,8 +34,9 @@ export function renderDocsView() {
   const filteredFaqs = q ? faqs.filter(f => (f.q + ' ' + f.a).toLowerCase().includes(q)) : faqs;
 
   const contractsList = [
-    { name: 'KraterLauncher', addr: 'Not deployed' },
-    { name: 'KraterPot (one for each launch)', addr: 'Not deployed' }
+    ...(krater ? [krater.contract] : []),
+    { name: 'KraterLauncher', addr: 'Comes with open launches' },
+    { name: 'KraterPot (one for each launch)', addr: 'Comes with open launches' }
   ];
 
   let bodyHtml = '';
@@ -41,16 +45,19 @@ export function renderDocsView() {
         <div class="space-y-4">
           <h2 class="font-display text-3xl font-normal text-parchment">Krater <em class="italic">documentation</em></h2>
           <p class="text-sm text-parchment/85 leading-relaxed">
-            Krater is a launch kit on Elysium built on top of Montra. In one transaction, anyone can launch a token paired with a basket holding that token, HYPE, and optional stock tokens.
+            Krater shows what Montra baskets on Elysium hold, what they cost and how they have done.
+          </p>
+          <p class="text-sm text-parchment/85 leading-relaxed">
+            <strong class="text-mint">Open launches are coming soon.</strong> In one transaction, anyone will be able to launch a token paired with a basket holding that token, HYPE, and optional stock tokens.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div class="sharp-well p-4 space-y-1">
               <div class="text-xs text-ash">Audit status</div>
               <div class="text-base font-semibold text-amberMuted">Not audited</div>
-              <div class="text-xs text-ash">Contracts have no owner key and are currently in preview.</div>
+              <div class="text-xs text-ash">No outside firm has checked our contracts yet.</div>
             </div>
             <div class="sharp-well p-4 space-y-1">
-              <div class="text-xs text-ash">Protocol &amp; creator fee</div>
+              <div class="text-xs text-ash">Krater &amp; creator cut of open launches</div>
               <div class="text-base font-semibold text-mint tnum">0% / 0%</div>
               <div class="text-xs text-ash">Post-Montra fees split 60% holders, 20% Feed, 20% Deepen.</div>
             </div>
@@ -61,7 +68,7 @@ export function renderDocsView() {
     bodyHtml = `
         <div class="space-y-4">
           <h2 class="font-display text-3xl font-normal text-parchment">Contract <em class="italic">addresses</em></h2>
-          <p class="text-xs text-amberMuted">Nothing is deployed yet. Addresses will be listed here after deployment.</p>
+          <p class="text-xs text-ash">Only trust addresses shown here. Anything else is not ours.</p>
           <div class="divide-y divide-ash/15">
             ${contractsList.map(c => `
               <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -69,7 +76,7 @@ export function renderDocsView() {
                   <div class="text-sm font-medium text-parchment">${c.name}</div>
                   <div class="tnum text-xs text-ash">${c.addr}</div>
                 </div>
-                <button type="button" data-copy="${c.addr}" data-copy-label="${c.name} copied." class="px-3 h-9 rounded-lg bg-obsidian border border-ash/25 hover:border-mint text-xs font-medium text-parchment self-start sm:self-auto">Copy</button>
+                ${c.addr.startsWith('0x') ? `<button type="button" data-copy="${c.addr}" data-copy-label="${c.name} copied." class="px-3 h-9 rounded-lg bg-obsidian border border-ash/25 hover:border-mint text-xs font-medium text-parchment self-start sm:self-auto">Copy</button>` : ''}
               </div>
             `).join('')}
           </div>
@@ -89,7 +96,7 @@ export function renderDocsView() {
     bodyHtml = `
         <div class="space-y-4">
           <h2 class="font-display text-3xl font-normal text-parchment">Fee <em class="italic">table</em></h2>
-          <p class="text-sm text-ash">Split per 100 HYPE traded, for each fee tier. Whoever triggers a payout gets a tip of 0.5% of what it spends, at most 0.005 HYPE. Trading basket shares costs a separate 0.30% pool fee.</p>
+          <p class="text-sm text-ash">For tokens started through open launches, coming soon. Split per 100 HYPE traded, for each fee tier. Whoever triggers a payout gets a tip of 0.5% of what it spends, at most 0.005 HYPE. Trading basket shares costs a separate 0.30% pool fee.</p>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse tnum min-w-[520px]">
               <thead>
@@ -111,7 +118,7 @@ export function renderDocsView() {
                       <td class="py-3 px-3 text-right text-ash">${m.toFixed(2)} HYPE</td>
                       <td class="py-3 px-3 text-right text-mint font-medium">${(rest * 0.6).toFixed(2)} HYPE</td>
                       <td class="py-3 px-3 text-right text-parchment">${(rest * 0.2).toFixed(2)} HYPE</td>
-                      <td class="py-3 pl-3 text-right text-terracotta">${(rest * 0.2).toFixed(2)} HYPE</td>
+                      <td class="py-3 pl-3 text-right text-sky">${(rest * 0.2).toFixed(2)} HYPE</td>
                     </tr>
                   `;
               }).join('')}
@@ -202,7 +209,7 @@ export function renderDocsView() {
             `).join('')}
             ${SHOW_DEV_TOOLS ? `
             <div class="pt-2 mt-2 border-t border-ash/15">
-              <button type="button" data-nav="404" class="w-full text-left px-3.5 h-10 rounded-lg text-xs text-ash hover:text-terracotta transition-colors">
+              <button type="button" data-nav="404" class="w-full text-left px-3.5 h-10 rounded-lg text-xs text-ash hover:text-sky transition-colors">
                 Preview 404 page →
               </button>
             </div>

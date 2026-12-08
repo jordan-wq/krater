@@ -104,7 +104,7 @@ function renderKraterChartSection(k) {
   });
 
   const gradId = nextUid('chart-grad');
-  const primaryStroke = mode === 'basket' ? '#6EF2C4' : '#E0683C';
+  const primaryStroke = mode === 'basket' ? '#6EF2C4' : '#7DB7F0';
 
   return `
       <section class="card-surface p-5 sm:p-6 space-y-5" aria-labelledby="krater-chart-heading">
@@ -132,8 +132,8 @@ function renderKraterChartSection(k) {
           <div class="flex flex-wrap items-center gap-2">
             <!-- Mode toggle -->
             <div class="inline-flex rounded-lg bg-obsidian/80 border border-ash/25 p-1" role="group" aria-label="Chart series">
-              <button type="button" data-chart-mode="basket" class="px-3 h-8 rounded-lg text-xs font-medium transition-colors ${mode === 'basket' ? 'bg-terracotta text-obsidian font-semibold' : 'text-ash hover:text-parchment'}">Basket vs value</button>
-              <button type="button" data-chart-mode="token" class="px-3 h-8 rounded-lg text-xs font-medium transition-colors ${mode === 'token' ? 'bg-terracotta text-obsidian font-semibold' : 'text-ash hover:text-parchment'}">${k.symbol} token</button>
+              <button type="button" data-chart-mode="basket" class="px-3 h-8 rounded-lg text-xs font-medium transition-colors ${mode === 'basket' ? 'bg-accent text-obsidian font-semibold' : 'text-ash hover:text-parchment'}">Basket vs value</button>
+              <button type="button" data-chart-mode="token" class="px-3 h-8 rounded-lg text-xs font-medium transition-colors ${mode === 'token' ? 'bg-accent text-obsidian font-semibold' : 'text-ash hover:text-parchment'}">${k.symbol} token</button>
             </div>
 
             <!-- Range tabs -->
@@ -189,7 +189,7 @@ function renderKraterChartSection(k) {
                     <td class="py-2 px-3 text-right text-mint font-medium">${r.pool.toFixed(3)}</td>
                     <td class="py-2 px-3 text-right text-parchment">${r.val.toFixed(3)}</td>
                     <td class="py-2 px-3 text-right">${renderGapText(r.gap)}</td>
-                    <td class="py-2 px-4 text-right text-terracotta">${r.tok.toFixed(4)}</td>
+                    <td class="py-2 px-4 text-right text-sky">${r.tok.toFixed(4)}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -204,7 +204,7 @@ function renderKraterChartSection(k) {
                   <span class="inline-flex items-center gap-1.5 text-mint"><span class="w-3 h-0.5 bg-mint inline-block"></span>Pool price</span>
                   <span class="inline-flex items-center gap-1.5 text-parchment/80"><span class="w-3 h-0.5 border-t border-dashed border-parchment inline-block"></span>Real basket value</span>
                 ` : `
-                  <span class="inline-flex items-center gap-1.5 text-terracotta"><span class="w-3 h-0.5 bg-terracotta inline-block"></span>${k.symbol} spot price</span>
+                  <span class="inline-flex items-center gap-1.5 text-sky"><span class="w-3 h-0.5 bg-sky inline-block"></span>${k.symbol} spot price</span>
                 `}
               </div>
               <div id="krater-chart-readout" class="tnum text-xs text-parchment bg-basalt/90 px-2.5 py-1 rounded-md border border-ash/25">
@@ -337,7 +337,7 @@ function renderTradeFeedPanel(k) {
                   </div>
                   <div class="text-right shrink-0">
                     <div class="text-parchment">${t.price}</div>
-                    <div class="text-[11px] ${t.toKrater > 0 ? 'text-terracotta font-medium' : 'text-ash'}">
+                    <div class="text-[11px] ${t.toKrater > 0 ? 'text-sky font-medium' : 'text-ash'}">
                       ${t.toKrater > 0 ? `+${t.toKrater.toFixed(3)} to krater` : 'Basket trade'}
                     </div>
                   </div>
@@ -402,7 +402,7 @@ function renderKraterPageView() {
               { id: 'erupting', label: 'Erupting' },
               { id: 'waiting', label: 'Waiting' }
             ].map(opt => `
-                <button type="button" data-krater-preview="${opt.id}" class="px-3 h-8 rounded-lg text-xs font-medium capitalize transition-colors ${state.kraterPreviewState === opt.id ? 'bg-terracotta text-obsidian font-semibold' : 'text-ash hover:text-parchment'}">
+                <button type="button" data-krater-preview="${opt.id}" class="px-3 h-8 rounded-lg text-xs font-medium capitalize transition-colors ${state.kraterPreviewState === opt.id ? 'bg-accent text-obsidian font-semibold' : 'text-ash hover:text-parchment'}">
                   ${opt.label}
                 </button>
               `).join('')}
@@ -415,7 +415,7 @@ function renderKraterPageView() {
         <section class="card-surface p-5 sm:p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div class="flex items-start gap-4 min-w-0 max-w-2xl">
             <div class="w-14 h-14 rounded-xl bg-obsidian border border-ash/30 flex items-center justify-center shrink-0">
-              <span class="font-display font-normal text-lg text-terracotta">${k.symbol.slice(0, 2)}</span>
+              <span class="font-display font-normal text-lg text-sky">${k.symbol.slice(0, 2)}</span>
             </div>
             <div class="min-w-0 space-y-2">
               <div class="flex flex-wrap items-center gap-2">
@@ -439,7 +439,7 @@ function renderKraterPageView() {
 
           <!-- Main Actions -->
           <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 lg:w-64">
-            <button type="button" data-external="Montra token market" class="w-full h-11 px-4 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm transition-colors">
+            <button type="button" data-external="Montra token market" class="w-full h-11 px-4 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm transition-colors">
               Trade token on Montra
             </button>
             <button type="button" data-external="Montra basket market" class="w-full h-11 px-4 rounded-lg bg-obsidian border border-ash/35 hover:border-mint text-parchment hover:text-mint font-medium text-sm transition-colors">
@@ -538,11 +538,11 @@ function renderKraterPageView() {
                   </div>
                   <div>
                     <div class="flex justify-between text-xs mb-1">
-                      <span class="text-terracotta font-medium">Deepen (50%) — adds locked liquidity to pool</span>
+                      <span class="text-sky font-medium">Deepen (50%) — adds locked liquidity to pool</span>
                       <span class="tnum text-parchment">${effectiveState === 'erupting' ? `${deepenPaid.toFixed(2)} / ${(k.fillTarget / 2).toFixed(2)} HYPE` : `0.00 / ${(k.fillTarget / 2).toFixed(2)} HYPE`}</span>
                     </div>
                     <div class="h-2.5 rounded-sm bg-obsidian border border-ash/20 overflow-hidden">
-                      <div class="h-full bg-terracotta" style="width:${effectiveState === 'erupting' ? eruptPct : 0}%;"></div>
+                      <div class="h-full bg-sky" style="width:${effectiveState === 'erupting' ? eruptPct : 0}%;"></div>
                     </div>
                   </div>
                 </div>
@@ -577,12 +577,12 @@ function renderKraterPageView() {
                   <div class="w-full h-3 rounded-sm bg-obsidian flex overflow-hidden gap-px border border-ash/20" role="img" aria-label="60% holders, 20% feed, 20% deepen">
                     <div class="bg-mint h-full" style="width:60%;" title="60% Holders"></div>
                     <div class="bg-parchment h-full" style="width:20%;" title="20% Feed"></div>
-                    <div class="bg-terracotta h-full" style="width:20%;" title="20% Deepen"></div>
+                    <div class="bg-sky h-full" style="width:20%;" title="20% Deepen"></div>
                   </div>
                   <div class="flex justify-between text-xs tnum">
                     <span class="text-mint font-medium">60% holders</span>
                     <span class="text-parchment font-medium">20% feed</span>
-                    <span class="text-terracotta font-medium">20% deepen</span>
+                    <span class="text-sky font-medium">20% deepen</span>
                   </div>
                 </div>
                 <div class="text-[11px] text-ash">Creator fee: 0% · Krater fee: 0%</div>
@@ -655,13 +655,13 @@ function renderKraterPageView() {
             <div class="card-surface p-6 space-y-4">
               <h2 class="font-display text-lg font-normal">Who holds ${k.basketSymbol} shares</h2>
               <div class="w-full h-3.5 rounded-sm bg-obsidian flex overflow-hidden gap-px border border-ash/20" role="img" aria-label="Locked pool ${d.lockedPct}%, Creator ${d.creatorPct}%, Others ${d.othersPct}%">
-                <div class="bg-terracotta h-full" style="width:${d.lockedPct}%;" title="Locked pool ${d.lockedPct}%"></div>
+                <div class="bg-sky h-full" style="width:${d.lockedPct}%;" title="Locked pool ${d.lockedPct}%"></div>
                 <div class="bg-amberMuted h-full" style="width:${d.creatorPct}%;" title="Creator ${d.creatorPct}%"></div>
                 <div class="bg-mint h-full" style="width:${d.othersPct}%;" title="Others ${d.othersPct}%"></div>
               </div>
               <div class="grid grid-cols-3 gap-2 text-xs tnum">
                 <div>
-                  <div class="text-terracotta font-semibold">${d.lockedPct}%</div>
+                  <div class="text-sky font-semibold">${d.lockedPct}%</div>
                   <div class="text-ash">Locked pool</div>
                 </div>
                 <div>
@@ -703,7 +703,7 @@ function renderKraterPageView() {
             { id: 'holders', label: 'Holders' },
             { id: 'contracts', label: 'Contracts' }
           ].map(t => `
-              <button type="button" role="tab" aria-selected="${state.kraterTab === t.id}" data-krater-tab="${t.id}" class="px-4 h-11 text-sm font-medium border-b-2 transition-colors ${state.kraterTab === t.id ? 'border-terracotta text-parchment font-semibold' : 'border-transparent text-ash hover:text-parchment'}">
+              <button type="button" role="tab" aria-selected="${state.kraterTab === t.id}" data-krater-tab="${t.id}" class="px-4 h-11 text-sm font-medium border-b-2 transition-colors ${state.kraterTab === t.id ? 'border-accent text-parchment font-semibold' : 'border-transparent text-ash hover:text-parchment'}">
                 ${t.label}
               </button>
             `).join('')}
@@ -728,7 +728,7 @@ function renderKraterPageView() {
                       <td class="py-3 pr-4 text-parchment">${h.date}</td>
                       <td class="py-3 px-3 text-right font-semibold">${h.total}</td>
                       <td class="py-3 px-3 text-right text-mint">${h.feed}</td>
-                      <td class="py-3 px-3 text-right text-terracotta">${h.deepen}</td>
+                      <td class="py-3 px-3 text-right text-sky">${h.deepen}</td>
                       <td class="py-3 px-3 text-ash">${h.duration}</td>
                       <td class="py-3 pl-3 text-right">
                         <button type="button" data-copy="${h.tx}" data-copy-label="Transaction hash copied." class="text-mint hover:underline text-xs">${h.tx}</button>

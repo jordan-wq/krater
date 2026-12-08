@@ -18,7 +18,7 @@ export const KRATERS = [
     feePct: 2,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'OLIVE', pct: 30, color: '#E0683C' },
+      { sym: 'OLIVE', pct: 30, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 40, color: '#8C9690' },
       { sym: 'EQTSLA', pct: 10, color: '#F3ECE0' },
       { sym: 'wQQQx', pct: 20, color: '#6EF2C4' }
@@ -49,7 +49,7 @@ export const KRATERS = [
     feePct: 2,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'MRBL', pct: 25, color: '#E0683C' },
+      { sym: 'MRBL', pct: 25, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 25, color: '#8C9690' },
       { sym: 'wNVDAx', pct: 25, color: '#6EF2C4' },
       { sym: 'wSPYx', pct: 25, color: '#F3ECE0' }
@@ -80,7 +80,7 @@ export const KRATERS = [
     feePct: 2,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'AGORA', pct: 20, color: '#E0683C' },
+      { sym: 'AGORA', pct: 20, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 30, color: '#8C9690' },
       { sym: 'EQSPCX', pct: 25, color: '#6EF2C4' },
       { sym: 'EQTSLA', pct: 25, color: '#F3ECE0' }
@@ -111,7 +111,7 @@ export const KRATERS = [
     feePct: 3,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'AMPH', pct: 35, color: '#E0683C' },
+      { sym: 'AMPH', pct: 35, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 35, color: '#8C9690' },
       { sym: 'wSPYx', pct: 30, color: '#F3ECE0' }
     ],
@@ -141,7 +141,7 @@ export const KRATERS = [
     feePct: 2,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'FROG', pct: 45, color: '#E0683C' },
+      { sym: 'FROG', pct: 45, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 55, color: '#8C9690' }
     ],
     valuePerShare: 0.64,
@@ -170,7 +170,7 @@ export const KRATERS = [
     feePct: 1,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'DIAL', pct: 25, color: '#E0683C' },
+      { sym: 'DIAL', pct: 25, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 35, color: '#8C9690' },
       { sym: 'wSPYx', pct: 20, color: '#F3ECE0' },
       { sym: 'KNTQ', pct: 20, color: '#6EF2C4' }
@@ -201,7 +201,7 @@ export const KRATERS = [
     feePct: 2,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'KILN', pct: 50, color: '#E0683C' },
+      { sym: 'KILN', pct: 50, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 20, color: '#8C9690' },
       { sym: 'wQQQx', pct: 30, color: '#6EF2C4' }
     ],
@@ -231,7 +231,7 @@ export const KRATERS = [
     feePct: 2,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'PEB', pct: 40, color: '#E0683C' },
+      { sym: 'PEB', pct: 40, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 60, color: '#8C9690' }
     ],
     valuePerShare: 1.01,
@@ -260,7 +260,7 @@ export const KRATERS = [
     feePct: 5,
     feeLabel: '60% holders · 40% krater',
     weights: [
-      { sym: 'LONGR', pct: 50, color: '#E0683C' },
+      { sym: 'LONGR', pct: 50, color: '#7DB7F0' },
       { sym: 'HYPE', pct: 50, color: '#8C9690' }
     ],
     valuePerShare: 0.31,
