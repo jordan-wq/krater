@@ -18,7 +18,6 @@ const launchAbi = parseAbi([
   "struct Launch { string name; string symbol; string metadataURI; Profile profile; uint256 configId; uint256 supply; bytes32 salt; address[] feeRecipients; uint16[] feeShares; uint256 firstBuyAmount; uint256 firstBuyMinOut; Permit permit; }",
   "function launch(Launch p) payable returns (address token, bytes32 poolId)",
   "function launchFee() view returns (uint256)",
-  "function HOLDERS() view returns (address)",
 ]);
 export const tokenAbi = parseAbi([
   "function balanceOf(address) view returns (uint256)",
@@ -47,17 +46,23 @@ export async function setup(which: number, price: bigint, firstBuy: bigint) {
   const get = (k: string) => c.readContract({ address: REGISTRY, abi: registryAbi, functionName: "get", args: [stringToHex(k, { size: 32 })] });
   const [launches, factory] = [await get("factory"), await get("compositeFactory")];
 
-  const art = JSON.parse(readFileSync(fileURLToPath(new URL("../../contracts/out/KraterPour.sol/KraterPour.json", import.meta.url)), "utf8")) as { abi: Abi; bytecode: { object: Hex } };
-  const pour = (await send(team, undefined, encodeDeployData({ abi: art.abi, bytecode: art.bytecode.object, args: [admin, operator, factory, REGISTRY, 3600n, 3600n, 10n ** 16n, 10_000n * 10n ** 18n] }))).contractAddress!;
-  const fillerArt = JSON.parse(readFileSync(fileURLToPath(new URL("../../contracts/out/PourFiller.sol/PourFiller.json", import.meta.url)), "utf8")) as typeof art;
-  const filler = (await send(team, undefined, encodeDeployData({ abi: fillerArt.abi, bytecode: fillerArt.bytecode.object, args: [pour] }))).contractAddress!;
+  const artifact = (name: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../../contracts/out/${name}.sol/${name}.json`, import.meta.url)), "utf8")) as { abi: Abi; bytecode: { object: Hex } };
+  const deploy = async (name: string, args: unknown[]) => {
+    const a = artifact(name);
+    return (await send(team, undefined, encodeDeployData({ abi: a.abi, bytecode: a.bytecode.object, args }))).contractAddress!;
+  };
+  const art = artifact("KraterPour");
+  const pour = await deploy("KraterPour", [admin, operator, factory, REGISTRY, 3600n, 1500n, 10n ** 16n, 10_000n * 10n ** 18n]);
+  const filler = await deploy("PourFiller", [pour]);
+  const burner = await deploy("KraterBurn", [pour, 25n * 10n ** 16n]);
+  const gasTank = await deploy("KraterGas", [pour, 5n * 10n ** 9n, 10n ** 18n]);
   const call = (from: Address, functionName: string, args: unknown[]) => send(from, pour, encodeFunctionData({ abi: art.abi, functionName, args }));
 
   // Config 1: paired with HYPE, 2% fee (checked by the Foundry fork tests).
   const p = {
     name: "Stand-in", symbol: "STANDIN", metadataURI: "", profile: { logo: "", description: "", socials: { telegram: "", twitter: "", discord: "", website: "", extra: "" } },
     configId: 1n, supply: 0n, salt: `0x${Date.now().toString(16).padStart(64, "0")}` as Hex,
-    feeRecipients: [await c.readContract({ address: launches, abi: launchAbi, functionName: "HOLDERS" }), pour], feeShares: [5000, 5000],
+    feeRecipients: [pour, burner, team, gasTank], feeShares: [8000, 1000, 900, 100],
     firstBuyAmount: firstBuy, firstBuyMinOut: 0n, permit: { deadline: 0n, v: 0, r: zeroHash, s: zeroHash },
   };
   const cfg = parseAbi(["function getConfig(uint256) view returns ((uint256 moduleSetId, address quote, uint256 baseSupply, int24 tickSpacing, int24 startTick, uint24 graduationTicks, uint24 lpLineTicks, uint24 totalFeePips, uint24 totalFeeMinPips, uint24 protocolFeePips, uint24 lpFeePips, uint24 earlyBuyFeeStartPips, uint32 earlyBuyFeeWindow, address liquidityPolicy, bool liquiditySealed, uint32 streamDuration, uint16 pushBountyBps, uint128 pushFloor, bool enabled, bool exists))"]);
@@ -68,10 +73,10 @@ export async function setup(which: number, price: bigint, firstBuy: bigint) {
   const [token, poolId] = sim.result;
 
   const hook = await c.readContract({ address: token, abi: tokenAbi, functionName: "hook" });
-  await call(admin, "wire", [hook, poolId, token]);
+  await call(admin, "wire", [hook, poolId, token, burner, gasTank]);
   const snapshot = JSON.parse(readFileSync(fileURLToPath(new URL("../../deployments/composites.elysium-99901.snapshot.json", import.meta.url)), "utf8")) as { composites: { composite: Address }[] };
   const basket = snapshot.composites[which]!.composite;
   await call(admin, "proposeBasket", [basket, price]);
   const move = (from: Address, to: Address, amount: bigint) => send(from, token, encodeFunctionData({ abi: tokenAbi, functionName: "transfer", args: [to, amount] }));
-  return { c, send, call, move, team, admin, operator, x, y, small, pour, filler, token, basket, fromBlock: launched.blockNumber };
+  return { c, send, call, move, team, admin, operator, x, y, small, pour, filler, burner, gasTank, token, basket, fromBlock: launched.blockNumber };
 }

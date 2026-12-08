@@ -6,15 +6,15 @@ The build stops if `allowSearchEngines` is on while `showKrater` is on and `krat
 
 ## True on chain
 - [ ] KRATER is launched on Montra, and its address, read from Montra's registry, is in `kraterAddress` in `web/src/site.js`.
-- [ ] The fee split is decided and live. The site says 80% basket shares, 10% buy back and burn, 9% team, 1% gas. `KraterPour` is built for 35/35/10/20.
-- [ ] Buying back and burning KRATER works. **Not built today.**
-- [ ] Shares are sent to holders with gas paid from the 1%. **Not built today.**
-- [ ] Season 1's basket is chosen and public, and the bot runs for real.
+- [ ] The fee split is live: 80% basket shares, 10% buy back and burn, 9% team, 1% gas. Decided on 2026-12-08, and `KraterPour` accepts no other. It is set when KRATER launches on Montra.
+- [ ] Buying back and burning KRATER works live. Built and tested on a fork (`KraterBurn`), **not deployed**.
+- [ ] Shares are sent to holders with gas paid from the 1%. Built and tested on a fork (`KraterGas`), **not deployed**.
+- [ ] Season 1's basket is chosen and public, and the bot runs for real, on a server that is always on. The site says buying happens every 25 minutes; GitHub's hourly timer cannot do that.
 - [ ] The rules on the site match the contract: 10,000 KRATER on average, 12 hours to check a list, 7 public days for a new basket, 3 public days for a new bot, team wallets left out.
 
 ## Allowed
 - [ ] The lawyer has answered about KRATER, its fees, the buy back, and these words. Terms and Privacy are no longer drafts.
-- [ ] `KraterPour` has had its outside audit. The site promises one before any contract of ours holds people's tokens, and `docs/EXECUTION_PLAN.md` (E6) asks for it. Then update every "not audited" line to what the audit really covered.
+- [ ] `KraterPour`, `KraterBurn`, `KraterGas` and `PourFiller` have had their outside audit. The site promises one before any contract of ours holds people's tokens, and `docs/EXECUTION_PLAN.md` (E6) asks for it. Then update every "not audited" line to what the audit really covered.
 
 ## On the site
 - [ ] Every page read once more, line by line, against what is live.

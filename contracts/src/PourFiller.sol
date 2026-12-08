@@ -5,9 +5,9 @@ import {IERC20Minimal, IMontraRegistryGet, IMontraZap, PoolKey} from "./interfac
 import {KraterPour} from "./KraterPour.sol";
 
 /// @title PourFiller
-/// @notice Makes basket shares with the caller's HYPE and sells them to a running KraterPour round, in one transaction. The
+/// @notice Makes basket shares with the caller's HYPE and sells them to KraterPour's running sale, in one transaction. The
 ///         caller gets back at least what they sent plus `minGain`, or nothing happens. Anyone can use it.
-///         Unaudited. Why: docs/adr/0007-krater-pour.md.
+///         Unaudited. Why: docs/adr/0007-krater-pour.md and 0008-split-and-fast-buying.md.
 /// @dev It has no owner and is meant to hold nothing between calls: whatever is left in it goes to the next caller.
 contract PourFiller {
     uint256 private constant ONE = 1e18;
@@ -29,11 +29,11 @@ contract PourFiller {
         pour_.minBudget(); // a wrong address fails here
     }
 
-    /// @notice Montra's zap gives back HYPE it did not need, and the round pays in HYPE.
+    /// @notice Montra's zap gives back HYPE it did not need, and the sale pays in HYPE.
     receive() external payable {}
 
-    /// @param id The running round.
-    /// @param shares Most shares to make. Fewer if the round needs fewer by now.
+    /// @param id The running sale.
+    /// @param shares Most shares to make. Fewer if the sale needs fewer by now.
     /// @param routes For each of the basket's assets, the pools from HYPE to it. Empty for wrapped HYPE.
     /// @param maxSpend For each asset, the most HYPE to spend on it.
     /// @param minGain HYPE the caller must end up with on top of what they sent, for example what the gas costs.
@@ -74,9 +74,8 @@ contract PourFiller {
     function _wanted(uint256 id, uint256 shares) private view returns (address, uint256) {
         uint256 price = pour.priceOf(id);
         if (price == 0) revert NotOnSale();
-        KraterPour.Round memory r = pour.round(id);
-        uint256 wanted = (uint256(r.left) * ONE + price - 1) / price;
-        return (r.basket, shares < wanted ? shares : wanted);
+        uint256 wanted = (uint256(pour.sale().left) * ONE + price - 1) / price;
+        return (pour.basket(), shares < wanted ? shares : wanted);
     }
 
     function _sell(uint256 id, address basket, uint256 shares) private returns (uint256 paid) {

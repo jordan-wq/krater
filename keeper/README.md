@@ -31,9 +31,10 @@ mistakes, not a proof against hostile code in a dependency.
   value, mint cost, pool gap, health flags. `src/cli.ts` the `snapshot` command.
 
 - `src/holders.ts` and `src/holders-cli.ts` make the list of KRATER holders for `KraterPour`, or make an old one again and compare it
-  with the chain (`../docs/adr/0007-krater-pour.md`). They post nothing.
-- `src/pour-bot.ts` is the KRATER bot in practice mode: it prints what it would send (open, fill, send, push HYPE). It has no
-  key and cannot send. `.github/workflows/pour-bot.yml` runs it hourly once `KRATER_POUR` is set.
+  with the chain (`../docs/adr/0007-krater-pour.md`, "The list"). They post nothing.
+- `src/pour-bot.ts` is the KRATER bot in practice mode: it prints what it would send (start a sale, fill it, burn, post the daily
+  list, send shares). It has no key and cannot send. `.github/workflows/pour-bot.yml` runs it hourly once `KRATER_POUR` is set. That
+  is too slow for sales of 25 minutes: a live bot needs a server that always runs (`../docs/adr/0008-split-and-fast-buying.md`).
 
 ## Commands
 ```
