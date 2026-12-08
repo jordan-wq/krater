@@ -47,7 +47,7 @@ describe("read-only guarantees", () => {
     expect(pkg.peerDependencies).toBeUndefined();
   });
   it("the transport refuses every method outside the named read list, before any network use", async () => {
-    expect([...READ_METHODS].sort()).toEqual(["eth_blockNumber", "eth_call", "eth_chainId", "eth_estimateGas", "eth_gasPrice", "eth_getBlockByNumber", "eth_getCode", "eth_getStorageAt"]);
+    expect([...READ_METHODS].sort()).toEqual(["eth_blockNumber", "eth_call", "eth_chainId", "eth_estimateGas", "eth_gasPrice", "eth_getBlockByNumber", "eth_getCode", "eth_getLogs", "eth_getStorageAt"]);
     const url = "http://127.0.0.1:1"; // nothing listens here
     const client = createPublicClient({ chain: elysiumMainnet(url), transport: readOnlyTransport(url, { retryCount: 0 }) });
     for (const method of ["eth_sendRawTransaction", "eth_sendTransaction", "eth_sign", "anvil_setCode", "anvil_impersonateAccount", "eth_accounts"]) {

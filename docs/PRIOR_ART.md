@@ -15,6 +15,13 @@ Mostly from READMEs and project sites, not code review. Nothing here is audited.
 
 Not read (rate-limited): montra-strategy, cerberus, Stakepool, Gate, moontra, EYLMM, MontraID. None of the read repos call Composites, `claimRewards` or harvest: get those ABIs from Montra.
 
+## Arca (arcaindex.xyz, read 2026-12-07)
+Closest to the KRATER season plan. Everything here is what its own site says; nothing was checked on chain.
+- ARCA trades on Montra. Creator fees are claimed each round (about hourly): 90% buys ten tokenized US stocks on Solana, 9% buys back and burns ARCA, 1% gas.
+- Receipt tokens for the stocks are minted on Elysium and sent to top holders by balance and time held. Receipts can be sent back for HYPE. 6 rounds and about $6,400 delivered at that time.
+- Difference from our design: a dev wallet claims the fees and the stocks sit in a Solana vault. Ours has a contract nobody can withdraw from in place of the wallet, and a Montra basket that people can redeem themselves. Ours is not deployed.
+- Same aim as ours: people only hold and are sent assets. So our differences are who holds the money, how the buying price is set and what can be checked (ADR 0007).
+
 ## Patterns to reuse
 - Resolve contracts by name from the registry at startup; check chain id 99901 and that the registry has code; allow only `isKnownHook` pools; read configs from chain.
 - Builder code as ERC-8021 suffix.

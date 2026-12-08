@@ -4,7 +4,7 @@
 // Read in two parts. The slow part (about 30 requests a basket, every ten minutes) finds what a share holds, whether it
 // can be moved, how to sell it, and the pool depth. The fast part (prices.ts, every 3 seconds while someone is looking)
 // asks only for prices, all at one block, and every page uses that one answer.
-import { zeroAddress, type Hex } from 'viem';
+import { zeroAddress, type Address, type Hex } from 'viem';
 import { stateViewAbi } from '../../../keeper/src/abis.js';
 import { TIERS } from '../../../keeper/src/pricing/onchain.js';
 import { poolId, sortedKey } from '../../../keeper/src/pricing/poolmath.js';
@@ -39,7 +39,7 @@ const SHARE = 10n ** 18n;
 
 /** The slow part of one basket. Plain JSON, because copies of the server share it. */
 export interface Detail {
-  basket: Omit<Basket, 'checked' | 'checkedOld'>;
+  basket: Omit<Basket, 'checked' | 'checkedOld' | 'poolId'>;
   recipe: Recipe;
 }
 
@@ -151,14 +151,16 @@ export async function basketsAnswer(deps: Deps = defaultDeps): Promise<Envelope<
   if (!prices.data) {
     // No prices yet, but the slow part came with its own. Shown as old, with the time of the oldest one.
     const read = known.map(([, d]) => d.checked).reduce((a, b) => (BigInt(b.block) < BigInt(a.block) ? b : a));
-    prices = { ...prices, state: 'stale', read, data: Object.fromEntries(known.map(([id, d]) => [id, d])) };
+    prices = { ...prices, state: 'stale', read, data: { baskets: Object.fromEntries(known), hypeUsd: null, contracts: null } };
   }
   const items = BASKET_IDS.map((id): BasketEntry => {
     const d = details.get(id);
-    const priced = prices.data?.[id];
+    const priced = prices.data?.baskets[id];
     // A basket whose slow part has just arrived gets its prices with the next read.
     if (!priced || !d?.data) return { id, basket: null, pending: !d || !!d.data, error: d?.error ?? null };
-    return { id, basket: { ...priced.basket, checked: priced.checked, checkedOld: d.state === 'stale' }, pending: false, error: null };
+    // `pool` is only set when Montra's site lists exactly this pool.
+    const pool = priced.basket.pool && poolId(sortedKey(zeroAddress, priced.basket.address as Address, 3000, 60));
+    return { id, basket: { ...priced.basket, poolId: pool, checked: priced.checked, checkedOld: d.state === 'stale' }, pending: false, error: null };
   });
-  return { ...prices, data: { items } };
+  return { ...prices, data: { items, hypeUsd: prices.data?.hypeUsd ?? null, contracts: prices.data?.contracts ?? null } };
 }

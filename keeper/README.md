@@ -6,7 +6,7 @@ approval in chat. Review findings and what was done about them: `../docs/adr/000
 
 What backs "read-only": a test greps `src/` and `scripts/` for signing and send identifiers, allows imports only from
 `viem` and three `node:` modules, and pins the dependency list; the RPC transport refuses every method outside
-`eth_chainId`, `eth_blockNumber`, `eth_getCode`, `eth_call`, `eth_getBlockByNumber`, `eth_getStorageAt`. CCIP-Read is off. These are guards against
+`eth_chainId`, `eth_blockNumber`, `eth_getCode`, `eth_call`, `eth_getBlockByNumber`, `eth_getStorageAt`, `eth_getLogs`, `eth_estimateGas`, `eth_gasPrice`. CCIP-Read is off. These are guards against
 mistakes, not a proof against hostile code in a dependency.
 
 ## Layout
@@ -30,6 +30,11 @@ mistakes, not a proof against hostile code in a dependency.
 - `src/snapshot.ts` validates the composite list and checks factory and `isComposite` on chain. `src/value.ts` share
   value, mint cost, pool gap, health flags. `src/cli.ts` the `snapshot` command.
 
+- `src/holders.ts` and `src/holders-cli.ts` make the list of KRATER holders for `KraterPour`, or make an old one again and compare it
+  with the chain (`../docs/adr/0007-krater-pour.md`). They post nothing.
+- `src/pour-bot.ts` is the KRATER bot in practice mode: it prints what it would send (open, fill, send, push HYPE). It has no
+  key and cannot send. `.github/workflows/pour-bot.yml` runs it hourly once `KRATER_POUR` is set.
+
 ## Commands
 ```
 npm run typecheck
@@ -37,6 +42,14 @@ npm test                                  # unit and property tests; fork tests 
 ELYSIUM_FORK=true ELYSIUM_FORK_URL=http://127.0.0.1:8546 ELYSIUM_FORK_MUT_URL=http://127.0.0.1:8547 npm test
 ELYSIUM_FORK_URL=http://127.0.0.1:8546 npx tsx src/cli.ts snapshot --target fork [--composite N] [--sizes 0.01,0.1,1]
 ```
+`npx tsx src/holders-cli.ts --target fork|rpc --pour 0x... --from-block N [--round N] [--exclude 0x..,0x..] [--step 10000] [--out file]` makes or checks a
+holder list. `--from-block` must be at or before the block KRATER was launched in. `--step` is the most blocks
+asked for at once; it asks for fewer when a node refuses. Holders under the contract's `minHolding` are left out.
+
+`npx tsx src/pour-bot.ts --target fork|rpc --pour 0x... --from-block N [--exclude 0x..] [--filler 0x..] [--bot 0x..] [--max-buy 5] [--max-day 10]
+[--max-gas-gwei 5] [--trust round:root] [--cache file] [--wait minutes]` plans once. Exit code 2 means someone should look, 3 means a
+wrong list can still be cancelled.
+
 The target has no default: pass `--target fork|rpc` or set `KEEPER_TARGET`.
 
 ## Running the forks

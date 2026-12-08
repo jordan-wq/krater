@@ -1,6 +1,8 @@
 // HTML for the figures read from the chain. Rules: a missing figure is said to be missing, never filled in,
 // and every string from the API goes through esc().
-import { amount, blockNo, esc, hype, isNum, num, readAt, shortAddr, when } from './html';
+import { chart, chartModel, RANGES, sparkline } from './chart';
+import { recent } from './home-data';
+import { amount, blockNo, esc, hype, isNum, num, readAt, shortAddr, shortWhen, usd, when } from './html';
 import { BASKET_IDS, isAddress } from './ids';
 
 const COLORS = ['#6EF2C4', '#E0683C', '#E2A84B', '#8C9690', '#F3ECE0', '#147A65', '#8B6B2E', '#DF6C62'];
@@ -108,7 +110,116 @@ function gap(pct) {
 const poolPrice = (pool) => (pool ? hype(pool.priceHype) : 'No pool listed');
 const poolDepth = (pool) => (pool ? hype(pool.depthHype) : 'No pool listed');
 
-function figures(item, cls) {
+// ------------------------------------------------------------------ dollars and history
+
+const dollars = (n, hypeUsd, cls = 'text-xs text-ash') => {
+  const text = usd(n, hypeUsd);
+  return text && `<div class="tnum ${cls}">${text}</div>`;
+};
+
+const DOLLAR_NOTE = 'Dollars use the price of HYPE in one HYPE/USDC pool on Elysium. They are an estimate.';
+
+/** The pool price now against 24 hours ago, both in HYPE. */
+export function change(price, dayAgo) {
+  if (!isNum(price) || !isNum(dayAgo) || dayAgo <= 0) return null;
+  const pct = (price / dayAgo - 1) * 100;
+  const shown = pct.toFixed(1);
+  const flat = Number(shown) === 0;
+  return { text: `${!flat && pct > 0 ? '+' : ''}${flat ? '0.0' : shown}%`, tone: flat ? 'text-ash' : pct > 0 ? 'text-mint' : 'text-redMuted' };
+}
+
+/** Under the pool price on a card: the change and a small line. Nothing when there is no history to show. */
+function cardHistory(b, vm, history) {
+  const h = recent(vm, history) ? history.data[b.id] : null;
+  if (!h || !b.pool) return '';
+  const c = change(b.pool.priceHype, h.dayAgoHype);
+  const m = chartModel(h, b.pool.priceHype, vm.read.time, 'day');
+  return `
+    <div class="pt-2 border-t border-ash/15 text-xs space-y-1">
+      <div class="flex justify-between gap-2">
+        <span class="text-ash">24h change, in HYPE</span>
+        <span class="tnum font-semibold ${c ? c.tone : 'text-ash'}">${c ? c.text : 'Pool is too new'}</span>
+      </div>
+      ${m ? sparkline(m) : ''}
+      <div class="flex justify-between gap-2">
+        <span class="text-ash">24h volume</span>
+        <span class="tnum text-parchment">${hype(h.volume24hHype)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function priceHistory(b, vm, history, url, range) {
+  const early = notReady(history, url, 'trades and price history');
+  if (early !== null) return early;
+  const h = history.data;
+  // An old reading is drawn up to its own time, without the live price.
+  const live = recent(vm, history);
+  const price = live ? b.pool?.priceHype : null;
+  const m = chartModel(h, price, live ? vm.read.time : history.read.time, range);
+  const c = change(price, h.dayAgoHype);
+  const fact = (label, value) => `<div class="min-w-0"><div class="text-xs text-ash">${label}</div><div class="tnum font-semibold text-parchment live-text">${value}</div></div>`;
+  return `
+    <section class="card-surface p-4 sm:p-6 space-y-4 min-w-0">
+      ${oldNotice(history, url)}
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display text-xl font-normal text-parchment">Pool price, <em class="italic">in HYPE</em></h2>
+        <div class="flex gap-1.5" role="group" aria-label="Chart period">
+          ${Object.entries(RANGES).map(([key, r]) => `<button type="button" data-live-action="range" data-focus="range-${key}" data-value="${key}" aria-pressed="${key === range}" class="px-3 h-9 rounded-lg text-xs font-medium ${key === range ? 'bg-terracotta text-obsidian font-semibold' : 'bg-basalt border border-ash/25 text-ash hover:text-parchment'}">${r.label}</button>`).join('')}
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        ${fact('24h change, in HYPE', c ? `<span class="${c.tone}">${c.text}</span>` : live ? 'No price from 24h ago' : 'Not shown: old reading')}
+        ${fact('24h volume', `${hype(h.volume24hHype)}${live && usd(h.volume24hHype, vm.data.hypeUsd) ? `<span class="font-normal text-xs text-ash"> ${usd(h.volume24hHype, vm.data.hypeUsd)}</span>` : ''}`)}
+        ${fact('24h pool trades', Number(h.trades24h).toLocaleString('en-US'))}
+      </div>
+      ${m ? chart(b.id, m, range) : `<p class="text-sm text-ash">No pool trades found in the last ${RANGES[range].label}.</p>`}
+      <p class="text-[11px] text-ash">The price after each trade in this basket's own pool; a long history is shown with fewer points.${m?.late ? ' The line starts at the first trade found in this period.' : ''} Past prices say nothing about future ones.</p>
+      ${stamp(history)}
+    </section>
+  `;
+}
+
+const TRADES = {
+  buy: ['Bought', 'bg-mint'], sell: ['Sold', 'bg-redMuted'], mint: ['Minted', 'bg-ash'], redeem: ['Redeemed', 'bg-ash'],
+};
+
+function activityList(history) {
+  if (history.phase !== 'ready') return '';
+  const rows = list(history.data.activity).filter((a) => Object.hasOwn(TRADES, a.kind));
+  const shares = (n) => (isNum(n) ? n.toLocaleString('en-US', { maximumSignificantDigits: 5 }) : 'Not read');
+  return `
+    <section class="card-surface p-4 sm:p-6 space-y-3 min-w-0">
+      <h2 class="font-display text-xl font-normal text-parchment">Activity</h2>
+      ${rows.length === 0 ? '<p class="text-sm text-ash">No trades, mints or redeems found in the last 7 days.</p>' : `
+        <div class="overflow-auto max-h-96 pr-2" style="color-scheme:dark;scrollbar-width:thin" tabindex="0" role="region" aria-label="Newest activity" data-focus="activity">
+          <table class="w-full text-left border-collapse tnum text-xs">
+            <thead>
+              <tr class="border-b border-ash/20 text-ash">
+                <th class="py-2 pr-2">Time</th><th class="py-2 px-2">What</th><th class="py-2 px-2 text-right">Shares</th><th class="py-2 px-2 text-right">HYPE</th><th class="py-2 pl-2 text-right" aria-label="Transaction id">Tx id</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ash/15">
+              ${rows.map((a) => `
+                <tr>
+                  <td class="py-2 pr-2 text-ash sm:whitespace-nowrap">${esc(shortWhen(a.time))}</td>
+                  <td class="py-2 px-2 text-parchment whitespace-nowrap"><span class="inline-block w-2 h-2 rounded-full mr-1.5 ${TRADES[a.kind][1]}"></span>${TRADES[a.kind][0]}</td>
+                  <td class="py-2 px-2 text-right">${shares(a.shares)}</td>
+                  <td class="py-2 px-2 text-right">${isNum(a.hype) ? num(a.hype) : '<span class="text-ash">none</span>'}</td>
+                  <td class="py-2 pl-2 text-right">${/^0x[0-9a-f]{64}$/i.test(a.tx) ? `<button type="button" data-live-action="copy" data-focus="tx-${a.tx}-${Number(a.logIndex)}" data-value="${a.tx}" data-label="Transaction id copied." aria-label="Copy transaction id ${shortAddr(a.tx)}" class="text-mint hover:underline py-1">Copy</button>` : ''}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-ash">The newest ${rows.length}, from the last 7 days. Bought and sold: shares traded for HYPE in the pool. Minted: tokens put in for new shares. Redeemed: shares given back for the tokens. One transaction can do both, so it can appear twice.</p>
+      `}
+      ${stamp(history)}
+    </section>
+  `;
+}
+
+function figures(item, cls, hypeUsd) {
   const cell = (label, value, extra = '') => `
     <div class="min-w-0">
       <div class="text-ash">${label}</div>
@@ -118,8 +229,8 @@ function figures(item, cls) {
   `;
   return `
     <div class="grid ${cls} gap-2 pt-2 border-t border-ash/15 text-xs">
-      ${cell('Value now / share', shareValue(item))}
-      ${cell('Pool price', poolPrice(item.pool), `<div>${gap(item.gapPct)}</div>`)}
+      ${cell('Value now / share', shareValue(item), dollars(item.valueHype, hypeUsd))}
+      ${cell('Pool price', poolPrice(item.pool), `${dollars(item.pool?.priceHype, hypeUsd)}<div>${gap(item.gapPct)}</div>`)}
       ${cell('Pool depth (+2%)', poolDepth(item.pool))}
     </div>
     ${item.pool?.reason ? `<p class="text-[11px] text-amberMuted live-text">${esc(item.pool.reason)}</p>` : ''}
@@ -148,7 +259,7 @@ function address(label, value) {
 
 // ------------------------------------------------------------------ baskets
 
-function basketCard(b, vm, quiet) {
+function basketCard(b, vm, quiet, history) {
   return `
     <article class="card-surface-interactive p-4 flex flex-col gap-3 min-w-0">
       <div class="min-w-0">
@@ -160,7 +271,8 @@ function basketCard(b, vm, quiet) {
         ${mix(b.holdings)}
       </div>
       <div class="mt-auto space-y-2">
-        ${figures(b, 'grid-cols-1')}
+        ${figures(b, 'grid-cols-1', vm.data.hypeUsd)}
+        ${cardHistory(b, vm, history)}
         ${warnings(b.warnings)}
         ${quiet ? '' : stamp(vm)}
         ${quiet && !b.checkedOld ? '' : checkedStamp(b)}
@@ -180,15 +292,16 @@ const basketGap = (item) => `
   </article>
 `;
 
-export function basketsView(vm, url, { quiet } = {}) {
+export function basketsView(vm, url, { quiet, history } = {}) {
   const early = notReady(vm, url, 'the baskets');
   if (early !== null) return early;
   return `
     <div class="space-y-3">
       ${oldNotice(vm, url)}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        ${list(vm.data.items).map((i) => (i.basket ? basketCard(i.basket, vm, quiet) : basketGap(i))).join('')}
+        ${list(vm.data.items).map((i) => (i.basket ? basketCard(i.basket, vm, quiet, history) : basketGap(i))).join('')}
       </div>
+      ${isNum(vm.data.hypeUsd) ? `<p class="text-[11px] text-ash">${DOLLAR_NOTE}</p>` : ''}
     </div>
   `;
 }
@@ -230,7 +343,7 @@ function holdingsTable(rows) {
   `;
 }
 
-export function basketView(vm, url, { id, canUseMix }) {
+export function basketView(vm, url, { id, canUseMix, history, historyUrl, range }) {
   const early = notReady(vm, url, 'this basket');
   if (early !== null) return early;
   const item = list(vm.data.items).find((i) => i.id === id);
@@ -265,11 +378,14 @@ export function basketView(vm, url, { id, canUseMix }) {
       </section>
 
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-6 border-b border-ash/20 pb-6">
-        ${metric('Value now, per share', shareValue(b), isNum(b.valueHype) ? 'What selling the tokens would bring, after fees' : 'Not every token has a price')}
-        ${metric('Pool price', poolPrice(b.pool), gap(b.gapPct))}
+        ${metric('Value now, per share', shareValue(b), isNum(b.valueHype) ? `${dollars(b.valueHype, vm.data.hypeUsd, 'text-sm text-parchment')}What selling the tokens would bring, after fees` : 'Not every token has a price')}
+        ${metric('Pool price', poolPrice(b.pool), `${dollars(b.pool?.priceHype, vm.data.hypeUsd, 'text-sm text-parchment')}${gap(b.gapPct)}`)}
         ${metric('Pool depth', poolDepth(b.pool), 'HYPE that moves the pool price up 2%')}
       </section>
       ${b.pool?.reason ? `<p class="text-xs text-amberMuted live-text">${esc(b.pool.reason)}</p>` : ''}
+      ${isNum(vm.data.hypeUsd) ? `<p class="text-[11px] text-ash">${DOLLAR_NOTE}</p>` : ''}
+
+      ${priceHistory(b, vm, history, historyUrl, range)}
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section class="lg:col-span-7 card-surface p-4 sm:p-6 space-y-4 min-w-0">
@@ -280,10 +396,7 @@ export function basketView(vm, url, { id, canUseMix }) {
         </section>
 
         <div class="lg:col-span-5 space-y-6">
-          <section class="card-surface p-5 sm:p-6 space-y-2">
-            <h2 class="font-display text-xl font-normal text-parchment">History and volume</h2>
-            <p class="text-sm text-ash">Price history, 24h volume, basket age and holder counts are not available yet, so none are shown.</p>
-          </section>
+          ${activityList(history)}
           <section class="card-surface p-5 sm:p-6 border-amberMuted/45 space-y-3">
             <div class="text-xs font-semibold text-amberMuted uppercase tracking-wider">Basket risks</div>
             <ul class="space-y-2.5 text-sm text-parchment/90 list-disc pl-5">

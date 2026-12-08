@@ -25,7 +25,7 @@ export function renderExploreView() {
         <section aria-labelledby="explore-featured-heading" class="space-y-3">
           <div>
             <h2 id="explore-featured-heading" class="font-display text-2xl sm:text-3xl font-normal text-parchment">Featured baskets</h2>
-            <p class="text-xs text-ash mt-1">Montra baskets read from the chain. Not Krater launches, and not advice. Price history and volume are not available yet.</p>
+            <p class="text-xs text-ash mt-1">Montra baskets read from the chain. Not Krater launches, and not advice.</p>
           </div>
           <div data-live="baskets"></div>
         </section>

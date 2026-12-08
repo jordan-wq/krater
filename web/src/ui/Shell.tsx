@@ -12,7 +12,7 @@ export function Shell() {
   return (
     <>
       {/* Site-wide thin banner */}
-      <div className="glass-banner text-center px-4 py-2 text-xs sm:text-sm text-parchment/90">
+      <div className="site-chrome glass-banner text-center px-4 py-2 text-xs sm:text-sm text-parchment/90">
         <span className="inline-flex items-center gap-2 justify-center">
           <svg className="w-4 h-4 text-amberMuted shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M10 2.5L18 16.5H2L10 2.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
@@ -27,8 +27,11 @@ export function Shell() {
         {SITE.testChainBanner}
       </div>
 
+      {/* Home's own top bar. The parts marked site-chrome are hidden on Home (app/home.css) */}
+      <div id="home-top" className="home"></div>
+
       {/* Global Header (Crisp 56px editorial bar) */}
-      <header className="sticky top-0 z-40 glass-header">
+      <header className="site-chrome sticky top-0 z-40 glass-header">
         <div className="max-w-site mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           {/* Brand + Nav grouped tightly left like Montra */}
           <div className="flex items-center gap-5 min-w-0">
@@ -65,7 +68,7 @@ export function Shell() {
       </header>
 
       {/* Scrolling basket prices, filled by src/live */}
-      <div id="top-ticker-bar" className="top-ticker-bar h-9 flex items-center" aria-label="Basket pool prices">
+      <div id="top-ticker-bar" className="site-chrome top-ticker-bar h-9 flex items-center" aria-label="Basket pool prices">
         <div id="top-ticker-track" className="top-ticker-track px-4 text-xs tnum"></div>
       </div>
 
@@ -74,8 +77,11 @@ export function Shell() {
         {/* Rendered dynamically by JS */}
       </main>
 
+      {/* Home's own footer */}
+      <div id="home-bottom" className="home"></div>
+
       {/* Global Footer */}
-      <footer className="border-t border-parchment/15 bg-obsidian/65 backdrop-blur-md mt-12">
+      <footer className="site-chrome border-t border-parchment/15 bg-obsidian/65 backdrop-blur-md mt-12">
         <div className="max-w-site mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
@@ -97,7 +103,7 @@ export function Shell() {
       </footer>
 
       {/* Mobile Bottom Tab Bar */}
-      <nav aria-label="Mobile navigation" className="md:hidden fixed bottom-0 inset-x-0 z-40 glass-header border-t border-parchment/15 border-b-0">
+      <nav aria-label="Mobile navigation" className="site-chrome md:hidden fixed bottom-0 inset-x-0 z-40 glass-header border-t border-parchment/15 border-b-0">
         <div className="grid grid-cols-4 h-16">
           <button type="button" data-nav="explore" className="mobile-nav-btn flex flex-col items-center justify-center gap-1 text-xs font-medium text-ash">
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="none" aria-hidden="true">

@@ -51,7 +51,26 @@ interface IMontraRegistry {
     function isKnownHook(address hook) external view returns (bool);
 }
 
+interface IMontraRegistryGet {
+    function get(bytes32 key) external view returns (address);
+}
+
+/// @dev Montra's CompositeZapV3, written from the ABI its composites site uses (2026-12-07). Address from the registry.
+interface IMontraZap {
+    struct Buy {
+        address composite;
+        uint256 shares;
+        PoolKey[][] routes;
+        uint256[] maxSpend;
+        address to;
+        uint256 deadline;
+    }
+
+    function zapIn(Buy calldata b) external payable returns (uint256[] memory spent);
+}
+
 interface IERC20Minimal {
+    function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
 }
 

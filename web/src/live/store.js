@@ -5,6 +5,10 @@ import { SITE } from '../site';
 const POLL_MS = Math.max(10, SITE.refreshSeconds) * 1000;
 /** Basket prices. Every basket figure on every page comes from this one address. */
 export const BASKETS = '/api/baskets';
+/** Trades, charts and 24-hour figures: every basket here, one basket under its id. */
+export const HISTORY = '/api/history';
+/** Every basket with its newest trades too. */
+export const HISTORY_ACTIVITY = `${HISTORY}?activity=1`;
 const PRICE_MS = Math.max(1, SITE.priceSeconds) * 1000;
 const TICK_MS = 1_000;
 // The server answers with its last read while a new one runs, so ask again sooner after an old answer, and after
@@ -19,6 +23,7 @@ const unread = (view) => Array.isArray(view.data?.items) && view.data.items.some
 
 function waitMs({ url, view }) {
   if (url === BASKETS) return view.phase === 'ready' ? PRICE_MS : SOON_MS;
+  if (url.startsWith(HISTORY)) return SOON_MS;
   return view.old || view.phase === 'missing' || unread(view) ? SOON_MS : POLL_MS;
 }
 

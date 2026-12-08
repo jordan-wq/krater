@@ -33,7 +33,7 @@ function fake(o: Opts = {}): Chain {
   return {
     config: { network: 'local-fork', parallel: 3 },
     queue: <T>(read: () => Promise<T>) => read(),
-    resolved: { stateView: '0x1', addresses: { quoter: '0x2', compositeFactory: '0x8263E6DA770ee872c48A57E934Fc633f519205ab' } },
+    resolved: { registry: '0x3', stateView: '0x1', addresses: { poolManager: '0x4', quoter: '0x2', compositeFactory: '0x8263E6DA770ee872c48A57E934Fc633f519205ab' } },
     sitePools: new Map(),
     reader: {
       head: () => answer({ number: 100n, timestamp: 5n }),
@@ -162,23 +162,23 @@ describe('one price feed', () => {
   it('adds up new sale prices and takes depth from the slow part', async () => {
     const { read, data } = await priced(async () => [3n * E18, 0n]);
     expect(read.block).toBe('100');
-    const { basket } = data.elon!;
+    const { basket } = data.baskets.elon!;
     expect(basket.valueHype).toBe(6);
     expect(basket.holdings.map((h) => h.weightPct)).toEqual([50, 50]);
     expect(basket.gapPct).toBeCloseTo((basket.pool!.priceHype! / 6 - 1) * 100, 9);
     expect(basket.pool!.depthHype).toBeGreaterThan(0);
-    expect(data.elon!.checked).toEqual(checked);
+    expect(data.baskets.elon!.checked).toEqual(checked);
   });
 
   it('shows no total when a sale no longer fills, and throws when the node does not answer', async () => {
-    const { basket } = (await priced(async () => { throw Object.assign(new Error('execution reverted'), { code: 3 }); })).data.elon!;
+    const { basket } = (await priced(async () => { throw Object.assign(new Error('execution reverted'), { code: 3 }); })).data.baskets.elon!;
     expect(basket).toMatchObject({ valueHype: null, gapPct: null });
     expect(basket.holdings[0]).toMatchObject({ valueHype: null, weightPct: null });
     expect(basket.holdings[0]!.reason).toMatch('could not fill');
     await expect(priced(() => Promise.reject(down()))).rejects.toThrow();
   });
 
-  const config = { network: 'local-fork', parallel: 3, launchers: [], cacheSeconds: { prices: 3, baskets: 600 } };
+  const config = { network: 'local-fork', parallel: 3, launchers: [], cacheSeconds: { prices: 3, history: 15, baskets: 600 } };
   const deps = (c: Chain, now: () => number = Date.now) => ({ config: () => config, chain: async () => c, cached: makeCache(now) }) as unknown as Deps;
 
   it('shows the baskets that are ready and does not wait for a slow or broken one', async () => {
@@ -199,6 +199,8 @@ describe('one price feed', () => {
       ['elon', true, false], ['megacap', false, true], ['compute', false, false], ['bedrock', true, false],
     ]);
     expect(a.data!.items[2]!.error).toMatch('fetch failed');
+    expect(a.data!.contracts).toEqual({ registry: '0x3', poolManager: '0x4' });
+    expect(a.data!.items[0]!.basket!.poolId).toBe(c.sitePools.get(BASKET_INFOS[0]!.address.toLowerCase()));
   });
 
   it('shows the last saved reading, marked old, while a new server has no prices yet', async () => {

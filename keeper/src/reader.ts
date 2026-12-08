@@ -12,6 +12,8 @@ export const READ_METHODS: ReadonlySet<string> = new Set([
   "eth_call",
   "eth_getBlockByNumber",
   "eth_getStorageAt",
+  // Read-only: the holder list is made from Transfer events.
+  "eth_getLogs",
   // Read-only: both are needed to cost a simulated route. Neither can change state.
   "eth_estimateGas",
   "eth_gasPrice",

@@ -22,12 +22,13 @@ export interface Config {
   /** Calls in flight at once while reading. Raise it for a faster (paid) node. */
   parallel: number;
   /**
-   * How long one answer is shared before it is read again. `prices` is every basket price, at one block; `baskets` is
+   * How long one answer is shared before it is read again. `prices` is every basket price, at one block; `history` is
+   * basket trades, the chart and the 24-hour figures; `baskets` is
    * the slow part (what a basket holds, its checks and its pool depth). `index` is the list of launches and pot events, which is
    * cheap; `launches` is the figures of one launch, which are not, and which are also re-read as soon as the index shows
    * something new for that launch.
    */
-  cacheSeconds: { prices: number; baskets: number; index: number; launches: number; recorders: number };
+  cacheSeconds: { prices: number; history: number; baskets: number; index: number; launches: number; recorders: number };
   /**
    * Every KraterLauncher whose launches are shown, oldest first. The LAST one is the current one. A new token list
    * means a new launcher: add it here and keep the old ones, or their launches disappear from the site.
@@ -37,6 +38,9 @@ export interface Config {
   /** Where the event index is saved. */
   dataDir: string;
 }
+
+/** USDC on Elysium, 6 decimals. From Kinetiq's contract-addresses page (docs/ELYSIUM_BRIEF.md). */
+export const USDC: Address = '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65';
 
 /** PLACEHOLDER: below this many HYPE for a 2% price move, a pool is called thin. */
 export const THIN_POOL_HYPE = 25;
@@ -85,6 +89,7 @@ export function readConfig(env: Env = process.env): Config {
     cacheSeconds: {
       // The defaults fit the hourly ceiling above with six launches on the Home page. Lower them with a paid node.
       prices: whole(env, 'KRATER_CACHE_PRICES_SECONDS', 3, 1),
+      history: whole(env, 'KRATER_CACHE_HISTORY_SECONDS', 15, 5),
       baskets: whole(env, 'KRATER_CACHE_BASKETS_SECONDS', 600, 5),
       index: whole(env, 'KRATER_CACHE_INDEX_SECONDS', 30, 5),
       launches: whole(env, 'KRATER_CACHE_LAUNCHES_SECONDS', 240, 5),

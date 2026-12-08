@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+keeper/.transfers.json
 node_modules/
 out/
 cache/

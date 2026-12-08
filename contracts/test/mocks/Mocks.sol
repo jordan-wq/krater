@@ -234,6 +234,12 @@ contract MockFactory {
 }
 
 contract MockRegistry {
+    mapping(bytes32 => address) public get;
+
+    function setAddress(bytes32 key, address a) external {
+        get[key] = a;
+    }
+
     mapping(address => bool) public isKnownHook;
 
     function set(address h, bool ok) external {

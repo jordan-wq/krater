@@ -11,15 +11,20 @@ import { bindBasket, renderFeaturedBasketView } from './pages/basket';
 import { bindDesignSystem, renderDesignSystemView } from './pages/design-system';
 import { bindDocs, renderDocsView } from './pages/docs';
 import { renderExploreView } from './pages/explore';
-import { bindHome, renderHomeView } from './pages/home';
+import { mountHome, renderHomeBottom, renderHomeTop, renderHomeView } from './pages/home';
 import { bindHowItWorks, renderHowItWorksView } from './pages/how-it-works';
 import { bindKrater, renderKraterPage } from './pages/krater';
+import { bindLaunchHome, renderLaunchHomeView } from './pages/launch-home';
 import { bindLaunch, mixTokens, renderLaunchView, startMix } from './pages/launch-form';
 import { render404View } from './pages/not-found';
 import { renderLaunchPageView } from './pages/launch-detail';
 import { bindPortfolio, renderPortfolioPage } from './pages/portfolio';
 import { renderRisksView } from './pages/risks';
 import { renderNetworkStatusView } from './pages/status';
+// next.config.ts replaces these three with planned/off.js when they are switched off in src/site.js.
+import krater from './planned/krater';
+import launches from './planned/launches';
+import roadmap from './planned/roadmap';
 import { KRATERS } from './sample-data';
 import { bindKratersTable } from './shared/kraters-table';
 import { bindCopyAndExternal, bindKraterLinks, bindPageLinks } from './shared/links';
@@ -35,6 +40,13 @@ export function mountPreview() {
   const stopPopups = startPopups(listen);
 
   const mainEl = document.getElementById('app-main');
+  const homeTop = document.getElementById('home-top');
+  const homeBottom = document.getElementById('home-bottom');
+  const homeParts = { krater, roadmap, launches };
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Home while it is on screen. It has its own top bar, scenes and timers.
+  let home = null;
+  let drawnPath = '';
   const walletBtn = document.getElementById('wallet-btn');
   const networkPillBtn = document.getElementById('network-pill-btn');
 
@@ -56,11 +68,19 @@ export function mountPreview() {
   }
 
   function renderApp() {
+    home?.stop();
+    home = null;
+    drawnPath = window.location.pathname;
     document.body.classList.toggle('force-reduced-motion', state.dsReducedMotion);
     if (SHOW_DEV_TOOLS && state.route === 'design-system') {
       mainEl.innerHTML = renderDesignSystemView();
     } else if (state.route === 'home') {
-      mainEl.innerHTML = renderHomeView();
+      homeTop.innerHTML = renderHomeTop(homeParts);
+      mainEl.innerHTML = renderHomeView(homeParts);
+      homeBottom.innerHTML = renderHomeBottom(homeParts);
+      home = mountHome({ top: homeTop, main: mainEl, bottom: homeBottom, parts: homeParts, moving: SITE.homeMotion && !calm.matches && !state.dsReducedMotion, navigate });
+    } else if (state.route === 'launch-home') {
+      mainEl.innerHTML = renderLaunchHomeView();
     } else if (state.route === 'explore') {
       mainEl.innerHTML = renderExploreView();
     } else if (state.route === 'krater') {
@@ -134,7 +154,7 @@ export function mountPreview() {
   function bindViewEvents() {
     const app = { mainEl, renderApp, navigate, updateNavHighlights };
     bindDesignSystem(app);
-    bindHome(app);
+    bindLaunchHome(app);
     bindKratersTable(app);
     bindKraterLinks(app);
     bindKrater(app);
@@ -207,7 +227,13 @@ export function mountPreview() {
     }
   });
 
-  window.addEventListener('popstate', () => { readPath(); renderApp(); }, { signal });
+  // Moving between the sections of one page also lands here, and must not draw the page again.
+  window.addEventListener('popstate', () => {
+    if (window.location.pathname === drawnPath) return;
+    readPath();
+    renderApp();
+  }, { signal });
+  listen(calm, 'change', () => { if (home) renderApp(); });
 
   const live = createLive({
     mainEl,
@@ -221,13 +247,17 @@ export function mountPreview() {
       copy: copyText,
       navigate,
     },
+    onPaint: () => home?.painted(),
   });
 
   // Initial render
   readPath();
   renderApp();
+  // The page is drawn after the browser looked for the section in the address.
+  if (home && window.location.hash.length > 1) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
 
   return () => {
+    home?.stop();
     stopPopups();
     listeners.abort();
   };

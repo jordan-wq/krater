@@ -22,6 +22,7 @@ export const SITE = {
     { page: 'risks', label: 'Risks' },
     { page: 'status', label: 'Network status' },
     { page: 'docs', label: 'Docs' },
+    { page: 'launch-home', label: 'Launch preview' },
     { external: 'GitHub' },
     { external: 'X' },
     { page: 'terms', label: 'Terms' },
@@ -33,7 +34,17 @@ export const SITE = {
   // Full https:// addresses. While one is empty, its button only says the link is not live yet.
   links: { GitHub: '', X: '' },
 
-  // true: the made-up kraters on Home and Explore disappear as soon as one real launch exists.
+  // Parts of the Home page. One that is false is not in the files sent to visitors at all (web/README.md, "Planned parts").
+  // showKrater and showRoadmap must be false before the site is public, until the lawyer has answered.
+  showKrater: true,
+  showRoadmap: true,
+  showLaunches: true,
+  // false: Home is a still page. Visitors who ask their device for less motion always get that.
+  homeMotion: true,
+  // The block explorer's address (https://..., no / at the end). While empty, Home shows addresses to copy, without links.
+  explorer: '',
+
+  // true: the made-up kraters on the launch page and Explore disappear as soon as one real launch exists.
   hideSamplesOnceLaunchesExist: true,
 
   // How often an open page asks for new basket prices, and for everything else. Nothing is asked while the tab is hidden.

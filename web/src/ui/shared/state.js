@@ -2,13 +2,13 @@
 import { SHOW_DEV_TOOLS } from '../dev-only';
 
 const initialState = () => ({
-  route: 'home', // Opens on Home with bespoke obsidian-crystal hero backdrop
+  route: 'home',
   walletConnected: false,
   walletAddress: '0x7a3F...91eC',
   // Design System interactive controls
   dsFillPct: 64,
   dsReducedMotion: false,
-  // Home interactive controls
+  // Launch page (launch-home.js) controls
   homeHeroState: 'filling',
   homeFeeTier: 2,
   homeFlowAsTable: false,
