@@ -22,7 +22,6 @@ export const SITE = {
     { page: 'risks', label: 'Risks' },
     { page: 'status', label: 'Network status' },
     { page: 'docs', label: 'Docs' },
-    { page: 'launch-home', label: 'Launch preview' },
     { external: 'GitHub' },
     { external: 'X' },
     { page: 'terms', label: 'Terms' },
@@ -44,7 +43,7 @@ export const SITE = {
   // The block explorer's address (https://..., no / at the end). While empty, Home shows addresses to copy, without links.
   explorer: '',
 
-  // true: the made-up kraters on the launch page and Explore disappear as soon as one real launch exists.
+  // true: the made-up kraters on Explore disappear as soon as one real launch exists.
   hideSamplesOnceLaunchesExist: true,
 
   // How often an open page asks for new basket prices, and for everything else. Nothing is asked while the tab is hidden.

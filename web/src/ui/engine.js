@@ -14,7 +14,6 @@ import { renderExploreView } from './pages/explore';
 import { mountHome, renderHomeBottom, renderHomeTop, renderHomeView } from './pages/home';
 import { bindHowItWorks, renderHowItWorksView } from './pages/how-it-works';
 import { bindKrater, renderKraterPage } from './pages/krater';
-import { bindLaunchHome, renderLaunchHomeView } from './pages/launch-home';
 import { bindLaunch, mixTokens, renderLaunchView, startMix } from './pages/launch-form';
 import { render404View } from './pages/not-found';
 import { renderLaunchPageView } from './pages/launch-detail';
@@ -79,8 +78,6 @@ export function mountPreview() {
       mainEl.innerHTML = renderHomeView(homeParts);
       homeBottom.innerHTML = renderHomeBottom(homeParts);
       home = mountHome({ top: homeTop, main: mainEl, bottom: homeBottom, parts: homeParts, moving: SITE.homeMotion && !calm.matches && !state.dsReducedMotion, navigate });
-    } else if (state.route === 'launch-home') {
-      mainEl.innerHTML = renderLaunchHomeView();
     } else if (state.route === 'explore') {
       mainEl.innerHTML = renderExploreView();
     } else if (state.route === 'krater') {
@@ -154,7 +151,6 @@ export function mountPreview() {
   function bindViewEvents() {
     const app = { mainEl, renderApp, navigate, updateNavHighlights };
     bindDesignSystem(app);
-    bindLaunchHome(app);
     bindKratersTable(app);
     bindKraterLinks(app);
     bindKrater(app);

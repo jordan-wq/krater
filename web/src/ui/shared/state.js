@@ -8,11 +8,6 @@ const initialState = () => ({
   // Design System interactive controls
   dsFillPct: 64,
   dsReducedMotion: false,
-  // Launch page (launch-home.js) controls
-  homeHeroState: 'filling',
-  homeFeeTier: 2,
-  homeFlowAsTable: false,
-  trendingPaused: false,
   // Explore controls
   exploreTab: 'all',
   exploreSearch: '',

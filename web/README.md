@@ -23,13 +23,13 @@ The page shows when each part was read. A frozen token or a changed amount can t
 
 ## How launches reach the page
 
-Set `KRATER_LAUNCHERS` once and restart. After that nothing needs doing: the server finds new launches and pot events on chain, and open pages ask again every 45 seconds, so a new launch or a pot event shows within about a minute and a half. Prices and values of a launch are read again every 4 minutes on the default settings. The made-up kraters on Explore and the launch preview (`/launch-home`) hide as soon as one real launch exists (`src/site.js`). Not wired yet: launching from the site (no wallet), "closest to erupting" with real launches, search and filters over real launches, and the portfolio.
+Set `KRATER_LAUNCHERS` once and restart. After that nothing needs doing: the server finds new launches and pot events on chain, and open pages ask again every 45 seconds, so a new launch or a pot event shows within about a minute and a half. Prices and values of a launch are read again every 4 minutes on the default settings. The made-up kraters on Explore hide as soon as one real launch exists (`src/site.js`). Not wired yet: launching from the site (no wallet), "closest to erupting" with real launches, search and filters over real launches, and the portfolio.
 
 Block numbers and read times are left off the Home page while the reading is fresh; basket and launch pages show them, and an old reading says so everywhere.
 
 ## The Home page
 
-Home is the founder's page of 2026-12-07. Its own top bar, scenes and timers start when Home opens and stop when you leave. The Home page before it, about launching, is kept at `/launch-home` ("Launch preview" in the bottom links) for when launches open.
+Home is the founder's page of 2026-12-07. Its own top bar, scenes and timers start when Home opens and stop when you leave. The first site, with its Home page about launching, is archived in git as the tag `archive/first-site`. To see that page: `git show archive/first-site:web/src/ui/pages/home.js`.
 
 - **Live:** the HYPE price, baskets tracked, 24-hour volume and trades, the basket tabs, chart, weights, value and warnings, "What just happened" and the addresses in "Check it yourself". From `/api/baskets`, `/api/history?activity=1` and, for 7 days, `/api/history/[id]`.
 - **Example, marked Sample:** the fee round with the slider, and the seasons.
@@ -58,8 +58,7 @@ A public site must also not keep older versions open: earlier Vercel deployments
 | Which Montra baskets are shown, and their order | `src/featured.json` (`id` is the basket symbol in small letters, `index` its number in Montra's factory; a new one must be in `deployments/composites.elysium-99901.snapshot.json`) |
 | Colours and fonts | `tailwind.config.ts` and the top of `app/globals.css` |
 | Home page | `src/ui/pages/home.js`; KRATER, roadmap and launch parts in `src/ui/planned/`; live figures `src/live/home-views.js` (how they are drawn) and `home-data.js` (how they are worked out); looks `app/home.css`; moving water `src/ui/shared/scene.js` |
-| Launch preview (the Home page before) | `src/ui/pages/launch-home.js` |
-| Explore page | `src/ui/pages/explore.js`; its list of made-up kraters is `src/ui/shared/kraters-table.js` (also shown on the launch preview) |
+| Explore page | `src/ui/pages/explore.js`; its list of made-up kraters is `src/ui/shared/kraters-table.js` |
 | Launch form | `src/ui/pages/launch-form.js` |
 | Portfolio, How it works, Risks | `src/ui/pages/portfolio.js`, `how-it-works.js`, `risks.js` |
 | Docs, FAQ, Terms, Privacy | `src/ui/pages/docs.js` |
