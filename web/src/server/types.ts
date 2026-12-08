@@ -52,6 +52,8 @@ export interface BasketList {
   items: BasketEntry[];
   /** USDC for one HYPE at the same block, from one pool. Null when it was not read or that pool is too small. */
   hypeUsd: number | null;
+  /** Montra's registry and the contract that holds every pool, both checked when the server started reading. Null until then. */
+  contracts: { registry: string; poolManager: string } | null;
 }
 
 export interface Activity {
@@ -93,6 +95,8 @@ export interface Basket {
   valueHype: number | null;
   /** Null when the basket has no listed pool. */
   pool: PoolFigures | null;
+  /** The pool the price comes from. Pools share one contract, so a pool has an id and no address. */
+  poolId: string | null;
   /** (pool price - value) / value, in percent. */
   gapPct: number | null;
   warnings: string[];

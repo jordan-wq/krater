@@ -23,9 +23,32 @@ The page shows when each part was read. A frozen token or a changed amount can t
 
 ## How launches reach the page
 
-Set `KRATER_LAUNCHERS` once and restart. After that nothing needs doing: the server finds new launches and pot events on chain, and open pages ask again every 45 seconds, so a new launch or a pot event shows within about a minute and a half. Prices and values of a launch are read again every 4 minutes on the default settings. The made-up kraters on Home and Explore hide as soon as one real launch exists (`src/site.js`). Not wired yet: launching from the site (no wallet), "closest to erupting" with real launches, search and filters over real launches, and the portfolio.
+Set `KRATER_LAUNCHERS` once and restart. After that nothing needs doing: the server finds new launches and pot events on chain, and open pages ask again every 45 seconds, so a new launch or a pot event shows within about a minute and a half. Prices and values of a launch are read again every 4 minutes on the default settings. The made-up kraters on Explore and the launch preview (`/launch-home`) hide as soon as one real launch exists (`src/site.js`). Not wired yet: launching from the site (no wallet), "closest to erupting" with real launches, search and filters over real launches, and the portfolio.
 
-Block numbers and read times are left off the Home page; basket and launch pages show them, and an old reading says so everywhere.
+Block numbers and read times are left off the Home page while the reading is fresh; basket and launch pages show them, and an old reading says so everywhere.
+
+## The Home page
+
+Home is the founder's page of 2026-12-07. Its own top bar, scenes and timers start when Home opens and stop when you leave. The Home page before it, about launching, is kept at `/launch-home` ("Launch preview" in the bottom links) for when launches open.
+
+- **Live:** the HYPE price, baskets tracked, 24-hour volume and trades, the basket tabs, chart, weights, value and warnings, "What just happened" and the addresses in "Check it yourself". From `/api/baskets`, `/api/history?activity=1` and, for 7 days, `/api/history/[id]`.
+- **Example, marked Sample:** the fee round with the slider, and the seasons.
+- A figure that cannot be read says so. It is never shown as 0.
+- The addresses come from the server, which checked them against Montra's registry. Explorer links appear only when `explorer` in `src/site.js` is set; we have no explorer address we could check yet, so there are none.
+
+Settings in `src/site.js`: `showKrater`, `showRoadmap`, `showLaunches` (next section), `homeMotion` (`false` makes the page stand still; visitors who ask their device for less motion always get that) and `explorer`.
+
+### Planned parts
+
+KRATER, the roadmap and launches are only planned. Their words and code are three files in `src/ui/planned/`: `krater.js` (headline, holding, fees, seasons, what people must trust), `roadmap.js` and `launches.js`.
+
+**To leave them out of the site, not just hide them:** set `showKrater`, `showRoadmap` and `showLaunches` to `false` in `src/site.js` and build again. `next.config.ts` then puts an empty file in their place, so the text is not in the files visitors download. Their menu links go too, and the headline becomes "See what is inside."
+
+**Set `showKrater` and `showRoadmap` to `false` before the site is public, until the lawyer has answered.** Then check the result from `web/` after the build; this should print nothing:
+
+`grep -rlE "KRATER|Season 1|Buy back" .next/static .next/server/app`
+
+A public site must also not keep older versions open: earlier Vercel deployments still contain the text and must stay behind the login.
 
 ## Change things
 
@@ -34,8 +57,9 @@ Block numbers and read times are left off the Home page; basket and launch pages
 | Name in the top bar, top banner, menu, bottom links, GitHub and X addresses, refresh speed, launches per page | `src/site.js` |
 | Which Montra baskets are shown, and their order | `src/featured.json` (`id` is the basket symbol in small letters, `index` its number in Montra's factory; a new one must be in `deployments/composites.elysium-99901.snapshot.json`) |
 | Colours and fonts | `tailwind.config.ts` and the top of `app/globals.css` |
-| Home page | `src/ui/pages/home.js` |
-| Explore page | `src/ui/pages/explore.js`; its list of made-up kraters is `src/ui/shared/kraters-table.js` (also shown on Home) |
+| Home page | `src/ui/pages/home.js`; KRATER, roadmap and launch parts in `src/ui/planned/`; live figures `src/live/home-views.js` (how they are drawn) and `home-data.js` (how they are worked out); looks `app/home.css`; moving water `src/ui/shared/scene.js` |
+| Launch preview (the Home page before) | `src/ui/pages/launch-home.js` |
+| Explore page | `src/ui/pages/explore.js`; its list of made-up kraters is `src/ui/shared/kraters-table.js` (also shown on the launch preview) |
 | Launch form | `src/ui/pages/launch-form.js` |
 | Portfolio, How it works, Risks | `src/ui/pages/portfolio.js`, `how-it-works.js`, `risks.js` |
 | Docs, FAQ, Terms, Privacy | `src/ui/pages/docs.js` |
@@ -89,8 +113,8 @@ All answer `{ state, network, read: { block, time }, error, data }`. `state` is 
 
 | Address | Gives |
 |---|---|
-| `/api/baskets`, `/api/baskets/[id]` | What one share holds, its value, pool price, gap, pool depth, warnings. Prices are from the block in `read`, the rest from `checked`. A basket still being read is an entry with `pending` |
-| `/api/history` | For each basket: pool price 24 hours ago, 24-hour volume and trades, and the last day's prices |
+| `/api/baskets`, `/api/baskets/[id]` | What one share holds, its value, pool price, gap, pool depth, warnings. Prices are from the block in `read`, the rest from `checked`. A basket still being read is an entry with `pending`. Also the pool's id (`poolId`), and in the list the checked addresses of Montra's registry and Uniswap's pool contract (`contracts`) |
+| `/api/history` | For each basket: pool price 24 hours ago, 24-hour volume and trades, and the last day's prices. With `?activity=1` also each basket's newest 40 trades, mints and redeems |
 | `/api/history/[id]` | The same for one basket, with 7 days of prices and the newest 40 trades, mints and redeems |
 | `/api/launches?offset=&limit=` | Launches made by the configured launchers. Each has its own block and time, and one that cannot be read is an empty entry with a reason |
 | `/api/launches/[basket]` | One launch: pot, state, reserves, eruption history, creator's holding, warnings |

@@ -4,7 +4,7 @@ import { SHOW_DEV_TOOLS } from '../../src/ui/dev-only';
 import { KRATERS } from '../../src/ui/sample-data';
 
 const PAGES = [
-  'explore', 'launch', 'portfolio', 'how-it-works', 'risks', 'status', 'docs', 'terms', 'privacy',
+  'explore', 'launch', 'launch-home', 'portfolio', 'how-it-works', 'risks', 'status', 'docs', 'terms', 'privacy',
   ...(SHOW_DEV_TOOLS ? ['design-system'] : []),
 ];
 

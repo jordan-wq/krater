@@ -7,6 +7,8 @@ const POLL_MS = Math.max(10, SITE.refreshSeconds) * 1000;
 export const BASKETS = '/api/baskets';
 /** Trades, charts and 24-hour figures: every basket here, one basket under its id. */
 export const HISTORY = '/api/history';
+/** Every basket with its newest trades too. */
+export const HISTORY_ACTIVITY = `${HISTORY}?activity=1`;
 const PRICE_MS = Math.max(1, SITE.priceSeconds) * 1000;
 const TICK_MS = 1_000;
 // The server answers with its last read while a new one runs, so ask again sooner after an old answer, and after

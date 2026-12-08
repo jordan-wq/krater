@@ -5,18 +5,23 @@ import { blockNo, esc, when } from './html';
 import { BASKET_IDS, isAddress } from './ids';
 import { patch } from './patch';
 import { RANGES, watchCharts } from './chart';
-import { BASKETS, createStore, HISTORY } from './store';
+import { KINDS } from './home-data';
+import { homeActivityView, homeBasketsView, homeCheckView, homeNumbersView } from './home-views';
+import { BASKETS, createStore, HISTORY, HISTORY_ACTIVITY } from './store';
 import { basketsView, basketView, launchesView, launchView, networkName, recordersView, statsView, tickerView } from './views';
 
 const HOME_LIMIT = SITE.launchesOnHome;
 const PAGE_LIMIT = SITE.launchesPerPage;
 
-export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
+/** `onPaint` runs after each redraw (Home starts its animations there). */
+export function createLive({ mainEl, signal, vessel, canUseMix, actions, onPaint }) {
   const drawn = new WeakMap();
   const baskets = new Map();
   let offset = 0;
   let network = null;
   let range = 'day';
+  // What is chosen on Home. `held` keeps the trades that were on screen when Pause was pressed.
+  const home = { basket: BASKET_IDS[0], kind: 'all', held: null, known: null };
   const redrawReadout = watchCharts(mainEl, signal);
 
   const store = createStore((entry) => {
@@ -35,11 +40,25 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
     if (live === 'launches') return [launchesUrl(variant)];
     if (live === 'launch') return isAddress(id) ? [`/api/launches/${id}`] : [];
     if (live === 'recorders') return ['/api/recorders'];
+    if (live === 'home-numbers' || live === 'home-activity') return [BASKETS, HISTORY_ACTIVITY];
+    if (live === 'home-baskets') return [BASKETS, HISTORY_ACTIVITY, `${HISTORY}/${home.basket}`];
+    if (live === 'home-check') return [BASKETS];
     return [];
   }
 
+  function homeActivity(vm, history) {
+    const shown = home.held ?? history;
+    const html = homeActivityView(vm, shown, { kind: home.kind, paused: !!home.held, known: home.known, url: HISTORY_ACTIVITY });
+    if (shown.phase === 'ready') home.known = new Set(Object.values(shown.data).flatMap((h) => h.activity ?? []).map((a) => `${a.tx}-${a.logIndex}`));
+    return html;
+  }
+
   function render({ live: type, variant, id }, views, url) {
-    const [vm, second] = views;
+    const [vm, second, third] = views;
+    if (type === 'home-numbers') return homeNumbersView(vm, second);
+    if (type === 'home-baskets') return homeBasketsView(vm, second, third, { id: home.basket, range, urls: urlsFor({ dataset: { live: type } }) });
+    if (type === 'home-activity') return homeActivity(vm, second);
+    if (type === 'home-check') return homeCheckView(vm, { id: home.basket });
     if (type === 'stats') return statsView(vm, second);
     if (type === 'baskets') return basketsView(vm, url, { quiet: variant === 'home', history: second });
     if (type === 'basket') {
@@ -99,9 +118,10 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
       const urls = urlsFor(slot);
       if (urls.length === 0) continue;
       const views = urls.map((url) => store.view(url));
-      replace(slot, JSON.stringify([slot.dataset.id, range, urls, views]), () => safely(urls[0], () => render(slot.dataset, views, urls[0])));
+      replace(slot, JSON.stringify([slot.dataset.id, range, home.basket, home.kind, !!home.held, urls, views]), () => safely(urls[0], () => render(slot.dataset, views, urls[0])));
     }
     redrawReadout();
+    onPaint?.();
     hideStandIns();
     paintChrome();
   }
@@ -118,6 +138,12 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
 
   /** Call after each page draw. */
   function attach() {
+    home.held = null;
+    home.known = null;
+    want();
+  }
+
+  function want() {
     store.want([BASKETS, ...[...mainEl.querySelectorAll('[data-live]')].flatMap(urlsFor)]);
     paint();
   }
@@ -135,10 +161,34 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions }) {
     else if (liveAction === 'range' && Object.hasOwn(RANGES, value)) {
       range = value;
       paint();
+    } else if (liveAction === 'home-basket' && BASKET_IDS.includes(id)) {
+      home.basket = id;
+      want();
+    } else if (liveAction === 'home-kind' && (value === 'all' || Object.hasOwn(KINDS, value))) {
+      home.kind = value;
+      home.known = null;
+      paint();
+    } else if (liveAction === 'home-pause') {
+      const now = store.view(HISTORY_ACTIVITY);
+      home.held = home.held || now.phase !== 'ready' ? null : now;
+      paint();
     } else if (liveAction === 'page') {
       offset = Math.max(0, Number(el.dataset.offset) || 0);
       attach();
     }
+  }, { signal });
+
+  // Arrow keys move between the basket tabs on Home.
+  mainEl.addEventListener('keydown', (event) => {
+    const tab = event.target.closest?.('[data-live-action="home-basket"]');
+    if (!tab) return;
+    const at = BASKET_IDS.indexOf(tab.dataset.id);
+    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: BASKET_IDS.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    home.basket = BASKET_IDS.at(to % BASKET_IDS.length);
+    want();
+    mainEl.querySelector(`#tab-${home.basket}`)?.focus({ preventScroll: true });
   }, { signal });
 
   document.getElementById('top-ticker-bar')?.addEventListener('click', (event) => {

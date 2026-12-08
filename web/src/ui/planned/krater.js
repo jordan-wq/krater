@@ -1,0 +1,239 @@
+// Home: everything about the planned KRATER token. On or off: `showKrater` in src/site.js.
+// KRATER does not exist. Keep every word about it in this file, so that switching it off removes all of them.
+// No buy button, no address, no date. How it would work: docs/adr/0007-krater-pour.md.
+import { PLANNED, SAMPLE } from '../shared/tags';
+
+const num = (n, digits = 2) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const risk = 'Less trading means less, and it can be nothing. Basket shares can lose value.';
+
+// ------------------------------------------------------------------ hold
+
+const step = (n, title, body) => `
+  <article class="panel flow-node" role="listitem">
+    <div class="flow-top"><span class="flow-step-num">0${n}</span>${PLANNED}</div>
+    <h3>${title}</h3>
+    ${body}
+  </article>`;
+
+const hold = () => `
+  <section id="hold" class="wrap section" aria-labelledby="hold-title">
+    <div class="head">
+      <h2 id="hold-title">You hold. That is all you&nbsp;do.</h2>
+      <p>${PLANNED} Holders of KRATER would be sent composite basket shares automatically, with gas covered from the round. No staking, no swapping, no claiming of shares.</p>
+    </div>
+    <div class="flow-grid" role="list" aria-label="How holding KRATER would work">
+      ${step(1, 'Trades pay a fee', '<p>KRATER would trade on Montra. Every buy or sell would pay a fee, and those fees arrive in HYPE. No trades, no fees.</p>')}
+      ${step(2, 'Fees fill &amp; 12h check', '<p>Fees add up for a round. A public list records who held KRATER, how much and for how long. Anyone gets 12 hours to check it.</p>')}
+      ${step(3, 'Buys composites &amp; burns', `
+        <div class="flow-branches">
+          <div class="flow-branch flow-branch-shares"><strong class="c-shares">80% → Composite buys</strong><div>Would buy Season 1 basket shares for qualifying holders.</div></div>
+          <div class="flow-branch flow-branch-hype"><strong class="c-hype">10% → Buy back &amp; burn</strong><div>Would buy KRATER from its pool and burn it. 9% team, 1% gas.</div></div>
+        </div>`)}
+      ${step(4, 'Lands in your wallet', '<p>The 1% gas slice would pay to batch-send shares straight to holders. If not enough shares can be bought, the part left over would go to KRATER holders in HYPE instead.</p>')}
+    </div>
+    <p class="risk flow-risk">${risk} The plan so far: shares only for wallets that held at least 10,000 KRATER on average over the round.</p>
+  </section>
+`;
+
+// ------------------------------------------------------------------ fees
+
+// The split on the founder's page of 2026-12-07. ADR 0007 still has an older one (docs/HANDOFF.md, "Waiting on the founder").
+const SPLIT = [
+  { id: 'composites', pct: 80, title: 'Composite buys', color: '#6EF2C4',
+    text: 'Would buy shares of the Season 1 composite basket and send them to qualifying holders. If not enough shares can be bought, the HYPE left over would go to KRATER holders instead.' },
+  { id: 'burn', pct: 10, title: 'Buy back & burn', color: '#E0683C',
+    text: 'Would buy KRATER from its Montra pool and burn it, so fewer exist. That is no promise about the price. This part is not built yet.' },
+  { id: 'team', pct: 9, title: 'Team', color: '#8C9690',
+    text: 'Would pay for building, outside audits, and running Krater. Team wallets would be left out of composite share payouts.' },
+  { id: 'gas', pct: 1, title: 'Gas', color: '#E2A84B',
+    text: 'Would cover the gas for sending composite shares straight to holder wallets without claiming. This part is not built yet.' },
+];
+const ROUND = { start: 2, max: 10 };
+/** A round needs this much HYPE (ADR 0007). */
+const LEAST = 0.1;
+const esc = (s) => s.replace('&', '&amp;');
+const part = (pct) => `<span data-amount="${pct}">${num((ROUND.start * pct) / 100)} HYPE</span>`;
+
+const fees = () => `
+  <section id="fees" class="wrap section fees" aria-labelledby="fees-title">
+    <div class="panel fee-instrument">
+      <div class="fee-top"><span class="label">Planned fee split</span>${SAMPLE}</div>
+      <div class="fee-stack">
+        ${SPLIT.map((p, i) => `
+          <button type="button" class="fee-bar${i === 0 ? ' on' : ''}" data-part="${p.id}" aria-pressed="${i === 0}" style="--c:${p.color};--w:${p.pct}%">
+            <span class="f-pct">${p.pct}%</span><span class="f-name">${esc(p.title)}</span><span class="f-val">${part(p.pct)}</span>
+          </button>`).join('')}
+      </div>
+      <p class="caption">Select any bar to inspect how that share works.</p>
+    </div>
+    <div class="fees-text">
+      <h2 id="fees-title">Where the fees would&nbsp;go.</h2>
+      <p>${PLANNED} Montra takes its part up front. The rest would be split four ways, and the split is set when KRATER launches.</p>
+      <ul class="parts">${SPLIT.map((p, i) => `
+        <li style="--c:${p.color}"><button type="button" data-part="${p.id}" aria-expanded="${i === 0}" aria-controls="part-${p.id}">
+          <span class="pct">${p.pct}%</span><span class="p-title">${esc(p.title)}</span><span class="amount">${part(p.pct)}</span></button>
+          <div class="part-text" id="part-${p.id}"${i === 0 ? '' : ' data-closed'}><p>${p.text}</p></div></li>`).join('')}
+      </ul>
+      <div class="round">
+        <label for="round-size">An example round ${SAMPLE} <output id="round-out" for="round-size">${num(ROUND.start, 1)} HYPE of fees</output></label>
+        <input id="round-size" type="range" min="0" max="${ROUND.max}" step="0.1" value="${ROUND.start}" aria-describedby="round-note" />
+        <p id="round-note" aria-live="polite">This is an example, not a forecast.</p>
+      </div>
+      <p class="risk">${risk}</p>
+    </div>
+  </section>
+`;
+
+function bindFees(sec) {
+  const buttons = [...sec.querySelectorAll('[data-part]')];
+  const pick = (id) => {
+    for (const b of buttons) {
+      const on = b.dataset.part === id;
+      if (b.classList.contains('fee-bar')) {
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on);
+      } else {
+        b.setAttribute('aria-expanded', on);
+        sec.querySelector(`#part-${b.dataset.part}`).toggleAttribute('data-closed', !on);
+      }
+    }
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => pick(b.dataset.part)));
+
+  const range = sec.querySelector('#round-size');
+  const out = sec.querySelector('#round-out');
+  const note = sec.querySelector('#round-note');
+  const update = () => {
+    const v = Number(range.value);
+    range.style.setProperty('--fill', `${(v / ROUND.max) * 100}%`);
+    out.textContent = `${num(v, 1)} HYPE of fees`;
+    range.setAttribute('aria-valuetext', out.textContent);
+    sec.querySelectorAll('[data-amount]').forEach((a) => { a.textContent = `${num((v * a.dataset.amount) / 100)} HYPE`; });
+    note.textContent = v === 0 ? 'No trading, so there is nothing to split.'
+      : (v * SPLIT[0].pct) / 100 < LEAST ? `Too little for composite buys yet. That part waits until it reaches ${LEAST} HYPE.`
+      : 'This is an example, not a forecast.';
+  };
+  range.addEventListener('input', update);
+  update();
+}
+
+// ------------------------------------------------------------------ seasons
+
+const SEASONS = [
+  { name: 'Example season A', inside: [['Token A', 45], ['Token B', 35], ['Token C', 20]] },
+  { name: 'Example season B', inside: [['Token D', 40], ['Token B', 25], ['Token E', 35]] },
+];
+const COLORS = { 'Token A': '#E0683C', 'Token B': '#6EF2C4', 'Token C': '#F3ECE0', 'Token D': '#E2A84B', 'Token E': '#2E8F76' };
+const CHOICES = [
+  ['keep', 'Keep', 'Your old shares stay yours. Each one still holds the same tokens.'],
+  ['cash', 'Cash out', 'Sell the shares, or redeem them for the tokens inside. Fees and price moves apply.'],
+  ['convert', 'Convert', 'Cash out and buy the new basket in one go. You pay fees on the way out and on the way in.'],
+];
+const layers = (inside) => inside.map(([n, w]) => `<div class="chamber-layer" style="height:${w}%;background:${COLORS[n]}"></div>`).join('');
+const tokens = (inside) => inside.map(([n, w]) => `<li><i style="background:${COLORS[n]}"></i>${n} <span>${w}%</span></li>`).join('');
+
+const seasons = () => `
+  <section id="seasons" class="wrap section seasons" aria-labelledby="seasons-title">
+    <div class="seasons-intro">
+      <h2 id="seasons-title">The rules stay.<br>The basket changes.</h2>
+      <p>${PLANNED} Season 1 is not chosen yet, and nothing has started. After it, a new basket would take over about every three months, and each new one would be public for 7 days before it is used.</p>
+      <button class="btn" type="button" id="season-swap">Change the season</button>
+    </div>
+    <fieldset class="choices"><legend>What would you do with your old shares?</legend>
+      ${CHOICES.map(([id, label, text], i) => `<label><input type="radio" name="season-choice" value="${id}"${i === 0 ? ' checked' : ''}><span class="c-label">${label}</span><span class="c-text">${text}</span></label>`).join('')}
+    </fieldset>
+    <div class="seasons-chambers">
+      <figure class="panel chamber-card cup-now">
+        <div class="chamber-head"><span class="label">Basket in use</span>${SAMPLE}</div>
+        <div class="chamber-glass"><div class="chamber-liquid">${layers(SEASONS[0].inside)}</div></div>
+        <figcaption class="chamber-meta"><strong id="season-name">${SEASONS[0].name}</strong><ul id="season-list">${tokens(SEASONS[0].inside)}</ul></figcaption>
+      </figure>
+      <figure class="panel chamber-card cup-old drained">
+        <div class="chamber-head"><span class="label">Old shares</span>${SAMPLE}</div>
+        <div class="chamber-glass"><div class="chamber-liquid">${layers(SEASONS[0].inside)}</div></div>
+        <figcaption class="chamber-meta"><strong>Your old shares</strong><p id="old-state" aria-live="polite">None yet. Change the season to see them.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+`;
+
+const OLD_WORDS = { keep: 'Still the same tokens as before.', cash: 'Gone. You have what they sold for, or the tokens.', convert: 'Now shares of the new basket, less fees.' };
+
+function bindSeasons(sec, moving) {
+  const now = sec.querySelector('.cup-now');
+  const old = sec.querySelector('.cup-old');
+  const text = sec.querySelector('#old-state');
+  const timers = new Set();
+  const later = (fn, ms) => {
+    if (!moving) return fn();
+    const t = setTimeout(() => { timers.delete(t); fn(); }, ms);
+    timers.add(t);
+  };
+  let at = 0;
+  let busy = false;
+  let changed = false;
+  const fill = (cup, inside) => { cup.querySelector('.chamber-liquid').innerHTML = layers(inside); };
+  const choice = () => sec.querySelector('input:checked').value;
+  const apply = () => {
+    if (!changed) return;
+    const picked = choice();
+    old.classList.toggle('drained', picked !== 'keep');
+    if (picked === 'keep') fill(old, SEASONS[1 - at].inside);
+    if (picked === 'convert') later(() => {
+      if (choice() !== 'convert' || busy) return;
+      fill(old, SEASONS[at].inside);
+      old.classList.remove('drained');
+    }, 750);
+    text.textContent = OLD_WORDS[picked];
+  };
+  sec.querySelectorAll('input').forEach((r) => r.addEventListener('change', () => { if (!busy) apply(); }));
+  sec.querySelector('#season-swap').addEventListener('click', () => {
+    if (busy) return;
+    busy = true;
+    const before = SEASONS[at];
+    at = 1 - at;
+    const after = SEASONS[at];
+    now.classList.add('drained');
+    old.classList.add('drained');
+    later(() => {
+      changed = true;
+      fill(old, before.inside);
+      fill(now, after.inside);
+      sec.querySelector('#season-name').textContent = after.name;
+      sec.querySelector('#season-list').innerHTML = tokens(after.inside);
+      text.textContent = OLD_WORDS.keep;
+      void now.getBoundingClientRect();
+      now.classList.remove('drained');
+      old.classList.remove('drained');
+    }, 750);
+    later(() => { busy = false; if (choice() !== 'keep') apply(); }, 1550);
+  });
+  return () => timers.forEach(clearTimeout);
+}
+
+// ------------------------------------------------------------------ for home.js and roadmap.js
+
+export default {
+  nav: [['hold', 'Just hold'], ['fees', 'Fees'], ['seasons', 'Seasons']],
+  notice: 'KRATER is planned and in development.',
+  title: ['Just hold.', 'The basket <em>comes</em> to you.'],
+  heroTag: '<span class="tag tag-planned tag-large">Planned · In development</span>',
+  heroText: 'KRATER is in development and does not exist yet. The plan: 80% of its trading fees after Montra’s part would buy composite basket shares for holders, and 10% would buy back and burn KRATER.',
+  risk,
+  render: () => hold() + fees() + seasons(),
+  roadmap: [
+    ['Next · Season 1', 'KRATER &amp; Season 1 basket', 'In development. Once live, trading fees would buy Season 1 basket shares for holders of KRATER. The basket is not chosen yet.'],
+    ['Then · Season 2', 'Next three-month basket', 'About every three months a new basket would take over. After Season 1, each new basket would be public for 7 days before it starts.'],
+  ],
+  checkRow: '<div><dt>KRATER</dt><dd>The planned token, in development.</dd><dd class="addr">There is no address yet. Anything sold as KRATER today is not ours.</dd></div>',
+  trust: `
+    <div class="trust"><h3>What you would have to trust ${PLANNED}</h3>
+      <p><b>The list.</b> For basket shares, our bot writes the list of who held KRATER. The contract cannot tell a right list from a wrong one, and a wrong one could send shares to the wrong wallets. So every list would be public for 12 hours before anything is bought. We can cancel a wrong one in that time, and we want other people to check it too.</p>
+      <p><b>Us.</b> The team’s admin wallet could name a new bot after 3 public days, and so a list that pays itself. Everyone could see it, but the contract would not stop it. The admin also picks each basket and its first price.</p>
+      <p><b>The code.</b> It cannot be changed once it runs, so a mistake would stay. It has had no outside audit.</p></div>`,
+  /** Returns what to call when leaving the page. */
+  bind(root, moving) {
+    bindFees(root.querySelector('#fees'));
+    return bindSeasons(root.querySelector('#seasons'), moving);
+  },
+};

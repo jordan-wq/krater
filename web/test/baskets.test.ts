@@ -33,7 +33,7 @@ function fake(o: Opts = {}): Chain {
   return {
     config: { network: 'local-fork', parallel: 3 },
     queue: <T>(read: () => Promise<T>) => read(),
-    resolved: { stateView: '0x1', addresses: { quoter: '0x2', compositeFactory: '0x8263E6DA770ee872c48A57E934Fc633f519205ab' } },
+    resolved: { registry: '0x3', stateView: '0x1', addresses: { poolManager: '0x4', quoter: '0x2', compositeFactory: '0x8263E6DA770ee872c48A57E934Fc633f519205ab' } },
     sitePools: new Map(),
     reader: {
       head: () => answer({ number: 100n, timestamp: 5n }),
@@ -199,6 +199,8 @@ describe('one price feed', () => {
       ['elon', true, false], ['megacap', false, true], ['compute', false, false], ['bedrock', true, false],
     ]);
     expect(a.data!.items[2]!.error).toMatch('fetch failed');
+    expect(a.data!.contracts).toEqual({ registry: '0x3', poolManager: '0x4' });
+    expect(a.data!.items[0]!.basket!.poolId).toBe(c.sitePools.get(BASKET_INFOS[0]!.address.toLowerCase()));
   });
 
   it('shows the last saved reading, marked old, while a new server has no prices yet', async () => {

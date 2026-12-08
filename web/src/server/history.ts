@@ -155,11 +155,11 @@ function all(deps: Deps): Promise<Envelope<Record<string, BasketHistory>>> | Env
   }, { wait: true, fromStart: true });
 }
 
-/** For the cards: every basket, with the last day's points only and without the list of trades. */
-export async function historyAnswer(deps: Deps = defaultDeps): Promise<Envelope<Record<string, HistorySummary>>> {
+/** Every basket with the last day's points only. The lists of trades come along only when asked for: Home shows them, the cards do not. */
+export async function historyAnswer(deps: Deps = defaultDeps, withActivity = false): Promise<Envelope<Record<string, HistorySummary & { activity?: Activity[] }>>> {
   const e = await all(deps);
-  const data = e.data && Object.fromEntries(Object.entries(e.data as Record<string, BasketHistory>).map(([id, { activity: _, ...h }]) =>
-    [id, { ...h, points: thin(h.points.filter(([time]) => time > e.read!.time - DAY), SUMMARY_POINTS) }]));
+  const data = e.data && Object.fromEntries(Object.entries(e.data as Record<string, BasketHistory>).map(([id, { activity, ...h }]) =>
+    [id, { ...h, ...(withActivity && { activity }), points: thin(h.points.filter(([time]) => time > e.read!.time - DAY), SUMMARY_POINTS) }]));
   return { ...e, data };
 }
 

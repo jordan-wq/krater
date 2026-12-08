@@ -6,6 +6,7 @@ export const RANGES = { day: { label: '24 hours', seconds: 86_400 }, week: { lab
 
 /** What is on screen now, by basket, for the readout. */
 const shown = new Map();
+export const remember = (id, model) => shown.set(id, model);
 
 /** Points from the first known price in the range up to now. `price` is the live pool price. */
 export function chartModel(history, price, now, range) {
@@ -35,11 +36,11 @@ export function chartModel(history, price, now, range) {
   };
 }
 
-const path = (m) => m.points.map(([t, v], i) => (i === 0 ? `M${m.x(t).toFixed(2)} ${m.y(v).toFixed(2)}` : `H${m.x(t).toFixed(2)}V${m.y(v).toFixed(2)}`)).join('');
+export const linePath = (m) => m.points.map(([t, v], i) => (i === 0 ? `M${m.x(t).toFixed(2)} ${m.y(v).toFixed(2)}` : `H${m.x(t).toFixed(2)}V${m.y(v).toFixed(2)}`)).join('');
 
 const svg = (m, color) => `
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
-    <path d="${path(m)}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+    <path d="${linePath(m)}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
   </svg>
 `;
 
@@ -49,7 +50,7 @@ const LINE = '#6EF2C4';
 export const sparkline = (m) => `<div class="relative h-9 w-full py-1" aria-hidden="true">${svg(m, LINE)}</div>`;
 
 export function chart(id, m, range) {
-  shown.set(id, m);
+  remember(id, m);
   const words = `Pool price over ${RANGES[range].label}, in HYPE. Lowest ${num(m.low)}, highest ${num(m.high)}, latest ${num(m.points.at(-1)[1])}. Use the left and right arrow keys to read single points.`;
   return `
     <div class="flex gap-2 text-[11px] text-ash tnum">

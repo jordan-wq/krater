@@ -59,6 +59,7 @@ describe('basket history', () => {
     expect(data!.dayAgoHype).toBeCloseTo(1.0001 ** -18_000, 6);
     const all = await historyAnswer(deps);
     expect(all.data!.elon).not.toHaveProperty('activity');
+    expect((await historyAnswer(deps, true)).data!.elon!.activity).toEqual(data!.activity);
     expect(all.data!.megacap).toEqual({ dayAgoHype: null, volume24hHype: 0, trades24h: 0, points: [] });
   });
 
@@ -111,7 +112,7 @@ describe('basket history', () => {
 
 describe('dollars', () => {
   const usd = async (sqrt: bigint, liquidity: bigint) => (await loadPrices({
-    config: { network: 'local-fork' }, resolved: { stateView: '0x1' },
+    config: { network: 'local-fork' }, resolved: { registry: '0x3', stateView: '0x1', addresses: { poolManager: '0x4' } },
     reader: { head: async () => ({ number: 1n, timestamp: 1n }), read: async ({ functionName }: { functionName: string }) => (functionName === 'getSlot0' ? [sqrt] : liquidity) },
   } as unknown as Chain, new Map())).data.hypeUsd;
   // 58 USDC (6 decimals) for one HYPE (18 decimals).

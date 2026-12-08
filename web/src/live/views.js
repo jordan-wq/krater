@@ -1,6 +1,7 @@
 // HTML for the figures read from the chain. Rules: a missing figure is said to be missing, never filled in,
 // and every string from the API goes through esc().
 import { chart, chartModel, RANGES, sparkline } from './chart';
+import { recent } from './home-data';
 import { amount, blockNo, esc, hype, isNum, num, readAt, shortAddr, shortWhen, usd, when } from './html';
 import { BASKET_IDS, isAddress } from './ids';
 
@@ -118,12 +119,8 @@ const dollars = (n, hypeUsd, cls = 'text-xs text-ash') => {
 
 const DOLLAR_NOTE = 'Dollars use the price of HYPE in one HYPE/USDC pool on Elysium. They are an estimate.';
 
-/** 24-hour figures are left out when the trades were read long before the prices. */
-const MAX_LAG_SEC = 900;
-const recent = (vm, history) => history?.phase === 'ready' && vm.network === history.network && vm.read.time - history.read.time <= MAX_LAG_SEC;
-
 /** The pool price now against 24 hours ago, both in HYPE. */
-function change(price, dayAgo) {
+export function change(price, dayAgo) {
   if (!isNum(price) || !isNum(dayAgo) || dayAgo <= 0) return null;
   const pct = (price / dayAgo - 1) * 100;
   const shown = pct.toFixed(1);

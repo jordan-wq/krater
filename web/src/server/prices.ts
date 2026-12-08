@@ -10,7 +10,7 @@ import type { Fresh } from './cache';
 import { USDC } from './config';
 import { pin, type Chain } from './chain';
 import type { Detail } from './baskets';
-import type { Basket, Holding, PoolFigures, ReadPoint } from './types';
+import type { BasketList, Holding, PoolFigures, ReadPoint } from './types';
 import { hype } from './valuation';
 
 const SHARE = 10n ** 18n;
@@ -122,8 +122,9 @@ async function usdPerHype(c: Chain, block: bigint): Promise<number | null> {
 }
 
 export interface Priced {
-  baskets: Record<string, { basket: Omit<Basket, 'checked' | 'checkedOld'>; checked: ReadPoint }>;
+  baskets: Record<string, { basket: Detail['basket']; checked: ReadPoint }>;
   hypeUsd: number | null;
+  contracts: BasketList['contracts'];
 }
 
 /** Prices of all the baskets given, at one new block. */
@@ -133,5 +134,5 @@ export async function loadPrices(c: Chain, details: ReadonlyMap<string, Detail &
     usdPerHype(c, block),
     Promise.all([...details].map(async ([id, d]) => [id, { basket: await reprice(c, d, block), checked: d.checked }] as const)),
   ]);
-  return { read, data: { baskets: Object.fromEntries(entries), hypeUsd } };
+  return { read, data: { baskets: Object.fromEntries(entries), hypeUsd, contracts: { registry: c.resolved.registry, poolManager: c.resolved.addresses.poolManager } } };
 }

@@ -389,7 +389,7 @@ function renderKraterPageView() {
           <div class="flex items-center gap-3 text-xs text-ash">
             <button type="button" id="krater-back-btn" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-basalt border border-ash/25 hover:border-mint text-parchment hover:text-mint font-medium transition-colors">
               <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>Back to ${state.kraterPrevRoute === 'home' ? 'Home' : 'Explore'}</span>
+              <span>Back to ${{ home: 'Home', 'launch-home': 'the launch page' }[state.kraterPrevRoute] || 'Explore'}</span>
             </button>
             <span class="hidden sm:inline text-parchment font-medium">${k.name} (${k.symbol})</span>
           </div>
