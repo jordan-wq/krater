@@ -2,7 +2,7 @@
 // Both pools are inside Uniswap's own PoolManager. The token's pool runs extra code (a hook, by Nest) that we have not
 // reviewed, so its quote counts only when it is close to the price Uniswap's contract keeps for that pool.
 //
-// Where the pools come from: Montra's site names them for these tokens (deployments/montra-site-pools.2026-12-08.json),
+// Where the pools come from: Montra's site names them for these tokens (read on 2026-12-08),
 // and we found the same ones in the PoolManager's Initialize events on 2026-12-08. EQNVDA is the exception: the site
 // names no pool for it. Its pool was made the same way, and its hook has exactly the same code as the other six.
 // An id is the hash of everything in the key, so a wrong key cannot pass the check below.
@@ -58,6 +58,12 @@ export const LISTED: readonly Listed[] = [
     token: '0x5ceff5c7316067b81b537a9ae011d6882f0a558a',
     id: '0xf07e9062c064d8631f8e2eb89a5070b0775e13a4ad859f6692c77ccecc1fb082',
     hook: '0x005a4e0cbf74c3f02f112143b3d04f175833bde3',
+  },
+  {
+    symbol: 'EQAAPL',
+    token: '0x60f8bf68d4b85cb9079fe68742edad328d35f004',
+    id: '0x4fbad8735628d7cc0017f1bc0c7ab465af51499722bcfa7adddc653f7a088a99',
+    hook: '0x50a5dfee4383d0d5a4dad45077f1f5f412c13de3',
   },
 ];
 

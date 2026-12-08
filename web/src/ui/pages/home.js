@@ -65,7 +65,7 @@ const baskets = `
       <p>Baskets are made on Montra. Each share holds a set of tokens, and its price tends to move with them. Pick one and look inside.</p></div>
     <div data-live="home-baskets"></div>
     <p class="foot-note">Read from the chain. Changes and charts are in HYPE. Dollar figures are about right, not exact: they use the price of HYPE in one HYPE/USDC pool. The value inside is what selling the tokens would bring now, after fees, and the pool price can be above or below it. Past prices say nothing about future ones.</p>
-    <p class="foot-note">Stock tokens are not the stocks, and their issuers can freeze them. No company or person named here endorses Montra or Krater.</p>
+    <p class="foot-note">Stock tokens are not the stocks, and their issuers can freeze them. Krater does not represent the companies whose names and logos are shown, and none of them endorses Montra or Krater.</p>
   </section>
 `;
 
@@ -221,8 +221,9 @@ export function mountHome({ top, main, bottom, parts, moving, navigate }) {
       });
     }
     // The line and the weights draw themselves once for each basket and period.
-    const chart = explorer.querySelector('.chart');
-    const now = chart ? `${chart.dataset.chart} ${explorer.querySelector('[data-value][aria-pressed=true]')?.dataset.value}` : '';
+    // A basket without trades has no line, but its weights must still appear.
+    const shown = explorer.querySelector('.chart, .chart-empty:not([role=status])') && explorer.querySelector('[role=tab][aria-selected=true]');
+    const now = shown ? `${shown.dataset.id} ${explorer.querySelector('[data-value][aria-pressed=true]')?.dataset.value}` : '';
     if (explorerSeen && now && now !== drawn) {
       drawn = now;
       explorer.classList.remove('wait', 'draw');

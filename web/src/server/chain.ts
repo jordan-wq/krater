@@ -8,8 +8,7 @@ import { makeGuard, makeReader, readOnlyClient, readOnlyTransport, type Reader }
 import { resolveRegistry, type Resolved } from '../../../keeper/src/registry.js';
 import { parseSitePools, type SitePools } from '../../../keeper/src/sitepools.js';
 import { ValueCalculator } from '../../../keeper/src/value.js';
-import sitePoolsFile from '../../../deployments/montra-site-pools.2026-12-06.json';
-import laterPoolsFile from '../../../deployments/montra-site-pools.2026-12-08.json';
+import featured from '../featured.json';
 import { readConfig, type Config } from './config';
 import { hasMulticall3, sharingReader } from './sharing-reader';
 import type { ReadPoint } from './types';
@@ -118,7 +117,7 @@ export async function connect(config: Config = readConfig()): Promise<Record<Lan
     resolveRegistry(first, { concurrency: 2 * config.parallel }),
     hasMulticall3(first),
   ]);
-  const sitePools = parseSitePools(JSON.stringify({ compositePools: [...sitePoolsFile.compositePools, ...laterPoolsFile.compositePools] }));
+  const sitePools = parseSitePools(JSON.stringify({ compositePools: (featured as { composite: string; poolId: string | null }[]).filter((f) => f.poolId !== null) }));
 
   const lane = (name: Lane): Chain => {
     // The public RPC answers 429 to bursts: back off up to 4 s.

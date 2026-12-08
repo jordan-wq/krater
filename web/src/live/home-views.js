@@ -1,5 +1,6 @@
 // The live parts of Home: figures, basket explorer, activity and addresses. What to show is worked out in home-data.js.
 // Same rules as views.js: a missing figure is said to be missing, and every string from the API goes through esc().
+import featured from '../featured.json';
 import { SITE } from '../site';
 import { chartModel, linePath, RANGES, remember } from './chart';
 import { activityOf, ago, homeNumbers, insideOf, KINDS, recent } from './home-data';
@@ -27,15 +28,12 @@ export const homeNumbersView = (vm, history) => homeNumbers(vm, history).map((f)
 
 // ------------------------------------------------------------------ baskets
 
-// Words about the featured baskets. Shown only while a basket holds exactly these tokens.
-const ABOUT = {
-  elon: ['EQTSLA EQSPCX', 'Two tokens tied to companies run by Elon Musk.'],
-  megacap: ['wNVDAx wSPYx wQQQx', 'One large chip maker and two stock market funds.'],
-  compute: ['wNVDAx EQSPCX EQANT EQMU', 'Four tokens around chips, AI and space.'],
-  bedrock: ['MONTRA WHYPE KNTQ', 'Three tokens the chain itself runs on.'],
-  aib: ['EQNVDA EQMSFT EQGOOG EQMETA EQAMZN EQMU EQANT', 'Seven tokens around AI. Made by someone outside Montra, and very small.'],
-};
 const same = (a, b) => [...a].sort().join(' ') === [...b].sort().join(' ');
+/** Our own words about a basket. Shown only while it holds the tokens they were written for. */
+const aboutOf = (b, rows) => {
+  const f = featured.find((x) => x.id === b.id);
+  return f && same(f.assets.map((a) => a.symbol), rows.map((r) => r.symbol)) ? f.about : '';
+};
 
 const priceText = (n) => (n < 0.01 ? num(n) : fixed(n, 4));
 
@@ -44,7 +42,7 @@ const tokenValue = (n, hypeUsd) => usd(n, hypeUsd).replace('about ', '') || `${n
 
 function inside(b, hypeUsd) {
   const m = insideOf(b);
-  const about = Object.hasOwn(ABOUT, b.id) && same(ABOUT[b.id][0].split(' '), m.rows.map((r) => r.symbol)) ? ABOUT[b.id][1] : null;
+  const about = aboutOf(b, m.rows);
   const none = {
     unpriced: '<p><strong>No total.</strong> Some tokens have no usable price.</p><p>Weights need a price for each token, so they are left out too.</p>',
     unsure: '<p><strong>No total.</strong> The tokens have prices, but the basket did not pass every check just now.</p>',
@@ -52,7 +50,7 @@ function inside(b, hypeUsd) {
   };
   return `
     <h3>Inside one ${esc(b.symbol)} share</h3>
-    ${about ? `<p class="about">${about}</p>` : '<p class="about"></p>'}
+    <p class="about">${esc(about)}</p>
     <ul class="inside">${m.rows.map((t) => `
       <li${t.weight === null ? ' class="no-weight"' : ''}>
         ${tokenLogo(t)}

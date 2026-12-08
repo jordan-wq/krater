@@ -1,5 +1,5 @@
-// The featured Montra baskets. Which composites exist and what they hold comes from the snapshot file, which is
-// not trusted: the factory, membership, assets and decimals are all checked on chain at the block being read.
+// The featured Montra baskets. Which ones, and what they hold, comes from ../featured.json (`npm run baskets`),
+// which is not trusted: the factory, membership, assets and decimals are all checked on chain at the block being read.
 //
 // Read in two parts. The slow part (about 30 requests a basket, every ten minutes) finds what a share holds, whether it
 // can be moved, how to sell it, and the pool depth. The fast part (prices.ts, every 3 seconds while someone is looking)
@@ -22,18 +22,11 @@ import { cleanText } from './text';
 import type { Basket, BasketEntry, BasketList, Envelope, PoolFigures } from './types';
 import { describe } from './valuation';
 
-/** Page id and the composite's index in the factory, in the order shown. To change the list, edit ../featured.json. */
-const FEATURED: readonly (readonly [string, number])[] = featured.map((f) => [f.id, f.index] as const);
+const snapshot = parseSnapshot({ ...snapshotFile, composites: featured });
 
-export const BASKET_IDS: readonly string[] = FEATURED.map(([id]) => id);
-
-const snapshot = parseSnapshot(snapshotFile);
-
-export const BASKET_INFOS: readonly CompositeInfo[] = FEATURED.map(([id, index]) => {
-  const info = snapshot.composites.find((c) => c.index === index);
-  if (!info || info.symbol.toLowerCase() !== id) throw new Error(`snapshot entry ${index} is not ${id}`);
-  return info;
-});
+/** In the order shown. */
+export const BASKET_INFOS: readonly CompositeInfo[] = snapshot.composites;
+export const BASKET_IDS: readonly string[] = featured.map((f) => f.id);
 
 const SHARE = 10n ** 18n;
 
@@ -110,7 +103,7 @@ export async function loadDetail(c: Chain, info: CompositeInfo): Promise<Fresh<D
   return c.queue(async () => {
     const { rejected } = await verifySnapshot(c.reader, { ...snapshot, composites: [info] }, c.resolved.addresses.compositeFactory, block);
     if (rejected.length) throw new Error(`${cleanText(info.symbol)} is not a basket of Montra's factory`);
-    return { read, data: await one(c, FEATURED.find(([, index]) => index === info.index)![0], info, block) };
+    return { read, data: await one(c, featured.find((f) => f.index === info.index)!.id, info, block) };
   });
 }
 
@@ -132,7 +125,7 @@ export async function basketsAnswer(deps: Deps = defaultDeps): Promise<Envelope<
   const reads = BASKET_INFOS.map(async (info, i) => {
     const id = BASKET_IDS[i]!;
     const load = async () => loadDetail(await deps.chain('baskets'), info);
-    const d = await deps.cached(`basket:${id}`, config.cacheSeconds.baskets * 1000, config.network, load, { share: true });
+    const d = await deps.cached(`basket:${id}:${info.address.toLowerCase()}`, config.cacheSeconds.baskets * 1000, config.network, load, { share: true });
     details.set(id, d);
     if (!d.data) throw new Error('not read');
   });

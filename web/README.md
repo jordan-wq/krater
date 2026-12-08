@@ -50,13 +50,29 @@ KRATER, the roadmap and launches are only planned. Their words and code are thre
 
 A public site must also not keep older versions open: earlier Vercel deployments still contain the text and must stay behind the login.
 
+## Change the baskets
+
+In a terminal, in the `web` folder:
+
+```
+npm run baskets                                  show the list
+npm run baskets add <link of its Montra page>    add one
+npm run baskets remove aib                       take one away
+npm run baskets order compute elon               put these first
+npm run baskets about aib "Seven AI tokens."     change the short text
+```
+
+It saves the list in `src/featured.json`. Look at it with `npm run dev`, then commit and merge to `main`: the site changes a few minutes later. No other file needs an edit, and the tests do not depend on the list.
+
+`add` reads the basket from the chain, checks that Montra's factory made it, adds its pool if Montra's site lists it, and fetches missing logos from Montra's site (only Montra's own, and no SVG with a script or outside link). Two baskets can have the same symbol, so use the link and not the name. A token with no pool we can read shows "No usable price", and its basket has no total: look at the page before you merge. Each basket makes the first load slower and uses more of the node's plan.
+
 ## Change things
 
 | To change | Edit |
 |---|---|
 | Name in the top bar, top banner, menu, bottom links, GitHub and X addresses, refresh speed, launches per page | `src/site.js` |
-| Which Montra baskets are shown, and their order | `src/featured.json` (`id` is the basket symbol in small letters, `index` its number in Montra's factory; a new one must be in `deployments/composites.elysium-99901.snapshot.json`, and its pool in a `deployments/montra-site-pools...` file, or it shows no pool price). A short text about it: `ABOUT` in `src/live/home-views.js` |
-| Token names and logos | `src/tokens.json`, by token address, and the pictures in `public/brand/tokens`. A token that is not there gets its first letter. Open a new SVG and check that it has no script before adding it |
+| Which Montra baskets are shown, their order and the short text | `npm run baskets`, see "Change the baskets" below |
+| Token names and logos | `src/tokens.json`, by token address, and the pictures in `public/brand/tokens`. `npm run baskets add` fills these in. A token that is not there gets its first letter |
 | Tokens sold through USDC | `LISTED` in `src/server/usdc-pools.ts`. Their pools run code by others, so a quote counts only when it is at most 5% under the pool's own price and not above it |
 | Colours and fonts | `tailwind.config.ts` and the top of `app/globals.css` |
 | Home page | `src/ui/pages/home.js`; KRATER, roadmap and launch parts in `src/ui/planned/`; live figures `src/live/home-views.js` (how they are drawn) and `home-data.js` (how they are worked out); looks `app/home.css`; moving water `src/ui/shared/scene.js` |

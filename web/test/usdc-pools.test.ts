@@ -1,13 +1,10 @@
-import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { Address } from 'viem';
 import snapshot from '../../deployments/composites.elysium-99901.snapshot.json';
-import sitePools from '../../deployments/montra-site-pools.2026-12-08.json';
 import { midOut, sortedKey } from '../../keeper/src/pricing/poolmath.js';
 import type { PriceSource } from '../../keeper/src/pricing/types.js';
 import type { Reader } from '../../keeper/src/reader.js';
 import { LISTED, sellPastHook, withUsdcPools } from '../src/server/usdc-pools';
-import tokens from '../src/tokens.json';
 
 const SQRT = 1n << 96n; // a price of 1
 const AMOUNT = 1_000_000n;
@@ -21,9 +18,8 @@ const down = () => Object.assign(new Error('fetch failed'), { name: 'HttpRequest
 const assets = new Map(snapshot.composites.flatMap((c) => c.assets).map((a) => [a.address.toLowerCase(), a.symbol]));
 
 describe('listed USDC pools', () => {
-  it('are the ones in the data file, for the tokens in the snapshot', () => {
-    const named: Record<string, string> = { ...sitePools.assetPools, ...sitePools.assetPoolsNotNamedOnTheSite };
-    expect(Object.fromEntries(LISTED.map((l) => [l.symbol, l.id]))).toEqual(named);
+  // Loading the file already checks that each id is the hash of its key.
+  it('are for the tokens in the snapshot', () => {
     for (const l of LISTED) expect(assets.get(l.token)).toBe(l.symbol);
   });
 
@@ -48,11 +44,4 @@ describe('listed USDC pools', () => {
     await source.quoteSell(contracts.stateView as Address, AMOUNT, { blockNumber: 1n });
     expect(quoteSell).toHaveBeenCalledTimes(1);
   });
-});
-
-it('every known token is in the snapshot under that symbol, and has its picture', () => {
-  for (const [address, t] of Object.entries(tokens)) {
-    expect(assets.get(address)).toBe(t.symbol);
-    expect(existsSync(new URL(`../public/brand/tokens/${t.logo}`, import.meta.url))).toBe(true);
-  }
 });

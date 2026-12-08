@@ -27,7 +27,7 @@
 
 ### Montra website check (2026-12-06)
 - The site shows a pool for only 4 composites (COMPUTE, ELON, MEGACAP, BEDROCK) and "No pool" for the rest, although empty v4 pools exist for others. This replaces the earlier "19 of 27 have a pool" as the working view. Pool ids: `deployments/montra-site-pools.2026-12-06.json`.
-- The site shows each asset's price route. EQANT and EQMU go through Ramses CL and Nest pools, which the keeper and executor do not support. The website does show their prices since 2026-12-08: the Nest pools are inside Uniswap's own PoolManager (`web/src/server/usdc-pools.ts`). Open: who can change Nest's hook code, and may we show the companies' logos (lawyer). Founder decision: whether to add venues whose addresses are not in the registry, Kinetiq or Uniswap lists.
+- The site shows each asset's price route. EQANT and EQMU go through Ramses CL and Nest pools, which the keeper and executor do not support. The website does show their prices since 2026-12-08: the Nest pools are inside Uniswap's own PoolManager (`web/src/server/usdc-pools.ts`). Open: who can change Nest's hook code. Founder decision: whether to add venues whose addresses are not in the registry, Kinetiq or Uniswap lists.
 - Other contracts already mint-and-sell and buy-and-redeem atomically on these pools (seen in the activity list; 2 transactions checked on chain).
 
 ## For Kinetiq

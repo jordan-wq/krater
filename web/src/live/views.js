@@ -405,7 +405,7 @@ export function basketView(vm, url, { id, canUseMix, history, historyUrl, range 
               <li><strong class="text-parchment">Stock tokens are not the stocks.</strong> Their issuers can freeze, pause, or change them without notice.</li>
               <li><strong class="text-parchment">No krater attached.</strong> Trading this basket does not feed its holdings or deepen its pool automatically.</li>
               <li>Pool price can drift above or below what the tokens would sell for.</li>
-              <li>No company or person named in a stock token endorses Montra or Krater.</li>
+              <li>Krater does not represent the companies whose names and logos are shown, and none of them endorses Montra or Krater.</li>
             </ul>
           </section>
         </div>
