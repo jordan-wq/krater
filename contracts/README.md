@@ -3,6 +3,8 @@
 - `KraterPot`: the fee pot, one per launched token. Design and limits: `../docs/adr/0006-krater-eruption-direction.md`.
 - `KraterLauncher`: makes the token, basket, locked pool and pot in one transaction. Design, review and limits:
   `../docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
+- `KraterPour`: buys basket shares with part of KRATER's fees and sends them to the people who held KRATER. Design, limits and
+  what must be trusted: `../docs/adr/0007-krater-pour.md`.
 
 Unaudited, not deployed, no deploy script.
 
@@ -30,6 +32,21 @@ To size a call, simulate `erupt` with `eth_call` and lower `shares` until it sto
 
 Baskets with listed tokens need readings in at least 4 of the last 6 full 10-minute periods. Set `minOut` values from an `eth_call`
 of the launch. The launcher has only fork tests: without `ELYSIUM_FORK=true` they are skipped.
+
+## KraterPour in short
+| Call | Who | What |
+|---|---|---|
+| `wire` | the admin, once | connects it to KRATER, right after the launch |
+| `lowerMinHolding` | the admin | lets smaller holders in from the next list on. It can never go up again |
+| `proposeOperator`, `useNextOperator` | the admin, then anyone after 3 days | the next operator. Zero removes it at once |
+| `proposeBasket`, `useNextBasket` | the admin, then anyone after 7 days | the next season's basket and its first price |
+| `collect` | anyone | brings waiting fees in |
+| `open` | the operator, a plain wallet | posts a holder list, collects, and sets all waiting HYPE aside for it. Needs `minBudget` |
+| `cancel` | the admin, before the sale | drops a wrong list |
+| `sell(id, shares)` | anyone, during the sale | sells basket shares to the round at `priceOf(id)` |
+| `settle`, `send`, `giveIdle` | anyone (`giveIdle`: plain wallets only) | ends a sale, sends holders their shares, gives HYPE to holders after 14 idle days |
+
+The list comes from `../keeper/src/holders-cli.ts`.
 
 ## Build and test
 ```

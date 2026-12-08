@@ -25,7 +25,7 @@ Only with the lawyer's OK.
 
 > **KRATER:** part of each trade's fee goes to people who hold KRATER, paid in HYPE by Montra's reward system. Less trading means less, and it can be nothing.
 >
-> **Receipts (planned):** swap KRATER for a receipt. Half of what it earns is paid in HYPE and half in shares of the season basket. Swap back at any time. Basket shares can lose value.
+> **Basket shares (planned):** people who hold KRATER are sent shares of the season basket, bought with part of the fees, by how much and how long they held. There is nothing to swap or claim. Basket shares can lose value.
 >
 > **Open launches (planned):** a small part of the fees of tokens launched on Krater goes to KRATER holders.
 

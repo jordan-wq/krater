@@ -52,6 +52,7 @@ interface IMontraRegistry {
 }
 
 interface IERC20Minimal {
+    function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
 }
 

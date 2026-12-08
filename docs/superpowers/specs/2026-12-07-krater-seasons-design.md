@@ -7,29 +7,14 @@ Do not use this text on the site or in posts.
 
 **Order (founder, 2026-12-07): KRATER and its first season basket come first. Launches for everyone come later.** "Holders" below always says of which token.
 
-## Half in HYPE, half in shares, with receipts (founder, 2026-12-07)
-**The idea:** swap KRATER for receipts, one for one. Receipt holders get half of their fees as HYPE and half as season basket shares, without doing anything more. This is the edge.
+## Holders only hold (founder, 2026-12-07)
+**The idea:** people do nothing but hold KRATER. Half of their part of the fees is paid in HYPE and half arrives as season basket shares in their wallet. This is the edge, and it must work on launch day.
 
-1. A holder puts in KRATER and gets the same number of receipt tokens. Giving receipts back returns the KRATER, at any time.
-2. Montra pays HYPE for the KRATER inside, as it does for any holder that claims.
-3. The contract keeps half as HYPE for receipt holders, and buys season shares with the other half, in small parts with price limits.
-4. Both halves are counted on chain, by how many receipts and for how long. Anyone can trigger sending them to a holder's wallet, so a bot can do it. No list, and no one on the team decides who gets what.
+Built and tested locally: the contract `KraterPour` and a tool that makes the list of holders. How it works, what can go wrong and what people must trust: `docs/adr/0007-krater-pour.md`.
 
-Plain KRATER keeps earning all of its part in HYPE, with a button to turn it into shares. The site can offer "buy and get the receipt" as one action.
+**Split (founder, 2026-12-07):** 35% HYPE for holders, 35% basket shares for holders, 10% basket pool, 20% team. Below, "70% holders" means both halves together.
 
-**KRATER's fee split** stays 70% holders (Montra's rewards), 10% basket pool, 20% team. That uses 3 of Montra's 4 slots, and the 70% never passes through a team wallet. Receipts can be added after KRATER launches, because the contract is a holder like any other.
-
-**Rules:** no owner, pause or withdrawal by the team. Getting KRATER back never depends on a bot, a price, the basket or Montra's rewards. New rewards are spread over time, so a last-second deposit earns almost nothing. If shares cannot be made, that half is paid in HYPE. A transfer of receipts settles both sides first.
-
-**Open design points**
-- Who may point it at the next season's basket. It may only affect future fees, after a public waiting period, and only to a real Montra composite. This is the one power someone needs.
-- What happens to earned shares of an old season (suggested: they stay the holder's).
-- Receipts held by pools or other contracts that cannot collect.
-- How to buy shares on chain without being pushed to a bad price. `KraterPot` has readings and limits to learn from.
-
-**Risks to tell people:** the contract holds people's KRATER, so a bug could lose it. Receipts traded elsewhere can have a different price from KRATER. People who buy plain KRATER do not get the shares half until they swap.
-
-**Rejected:** a weekly list of holders made by the team. It needs no deposit, but people must trust the list, it takes the last fee slot, and it must be ready on launch day. A contract cannot make that list alone, because anyone can push a holder's HYPE and set Montra's running count to zero (fork test).
+**Looked at and dropped:** receipts (swap KRATER for a token that a contract pays). They need no list, but people would have to swap first and leave their KRATER in a contract.
 
 ## What the first launch needs
 1. **Fork test** of claim and convert: done, see "Results of the first test".
@@ -39,13 +24,15 @@ Plain KRATER keeps earning all of its part in HYPE, with a button to turn it int
 5. **The site:** wallet connection, KRATER page, season basket page, claim and convert buttons, risks. The current pages are about launching tokens and need to say that this comes later.
 6. **Checks:** review of everything that builds a transaction, and the founder's approval for each mainnet action.
 
-Not needed for this step: the pot, the launcher, the recorder jobs and the receipt contract, which comes after its outside audit.
+7. **`KraterPour` and its bot**, with an outside audit. It is named as a fee recipient when KRATER launches, so it must be deployed first.
+
+Not needed for this step: the pot, the launcher and the recorder jobs.
 To decide: KRATER must be in its own basket for shares to grow from its rewards, so the basket can only be made once KRATER exists.
 
 ## How it works
 1. KRATER launches on Montra. Each trade pays a fee. After Montra's part, some of it goes to KRATER holders in HYPE, by how much and how long they hold (Montra's own holder rewards).
 2. Krater makes a basket on Montra: the **season basket**.
-3. A holder presses "Claim as basket shares". Their HYPE buys the basket's tokens and becomes new shares in their own wallet. They can also take plain HYPE.
+3. Holders get HYPE and basket shares sent to them. Anyone who wants more shares can turn their HYPE into them with a button.
 4. When a season ends, a new basket is made. Shares of the old one stay valid, and the holder chooses:
    - **Keep:** still backed by the same tokens.
    - **Cash out:** sell, or redeem for the tokens inside.
@@ -58,12 +45,12 @@ To decide: KRATER must be in its own basket for shares to grow from its rewards,
 ## Versions
 | | Version 1: KRATER only | Version 2: launches open |
 |---|---|---|
-| Holders get shares by | A claim button. With receipts: half sent by itself | The same |
+| Holders get shares by | Holding: half of their part is sent as shares | The same |
 | Paid from | KRATER's own trades | Also 10% of the fees of tokens launched on Krater |
-| New contracts | None to launch. The receipt contract when it is audited | A small forwarder that passes the 10% to KRATER, and the new split in the launcher |
-| A contract holds people's KRATER | Only for those who choose receipts | The same |
+| New contracts | `KraterPour` | A small forwarder that passes the 10% to KRATER, and the new split in the launcher |
+| A contract holds people's KRATER | No | No |
 
-**The 10% from other launches** reaches all KRATER holders, receipts included: HYPE sent to a Montra token is paid to its holders (fork test).
+**The 10% from other launches** reaches all KRATER holders as HYPE, or as shares if it is sent to `KraterPour`: HYPE sent to a Montra token is paid to its holders (fork test).
 
 Launches keep the split they were made with. Launches made before version 2 never pay the 10%.
 
@@ -140,7 +127,7 @@ At a 2% fee and 70% holders, 10% pool, 20% team. Dollars at $58.30 per HYPE. Vol
 1. Does paying KRATER holders from fees, in HYPE or basket shares, make KRATER a security or similar, and where?
 2. Does it matter whether the money comes from KRATER's own trades or from other launches?
 3. Does choosing and changing the baskets make Krater a fund manager? Does a vote or a fixed rule change that?
-4. Is swapping KRATER for a receipt that is paid HYPE and shares treated differently from the claim button? Is the receipt itself a security?
+4. We choose who is paid by a published rule (how much KRATER, how long). Does that, or cancelling a wrong list, give the team duties or risks?
 5. Baskets with stock tokens: who may not be offered them, and must the site block them?
 6. What may we say in public, and when?
 7. Does sending basket shares to holders automatically differ from a button they press? Who may not be sent shares of baskets with stock tokens?
@@ -167,5 +154,5 @@ Not tested: several real wallets over days, tokens with thinner pools, a price m
 ## For the founder to decide
 1. Only KRATER holders earn season shares. (Assumed; a launched token's holders keep their own rewards.)
 2. When launches open: 15% for creators? This changes "no fees for the creator or for Krater in the first version".
-3. KRATER's own fees: 70% holders, 10% basket pool and 20% team?
+3. Decided 2026-12-07: KRATER's own fees go 70% to holders (half as HYPE, half as basket shares), 10% to the basket pool, 20% to the team.
 4. What happens to the old season's liquidity, and whether the team makes a first buy of KRATER.

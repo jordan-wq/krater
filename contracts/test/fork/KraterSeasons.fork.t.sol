@@ -60,10 +60,8 @@ contract Forwarder {
     }
 }
 
-/// @notice Step S1 of the KRATER and season baskets idea (docs/superpowers/specs/2026-12-07-krater-seasons-design.md):
-///         hold, earn HYPE, claim it as basket shares, cash out, convert. A stand-in token plays KRATER. No Krater contract
-///         is used: this checks Montra's live contracts at the fork block, from ordinary wallets.
-contract KraterSeasonsForkTest is ForkBase {
+/// @dev A stand-in token that plays KRATER, season baskets and ordinary wallets using Montra's zap.
+abstract contract SeasonsBase is ForkBase {
     uint256 constant CONFIG = 1; // HYPE-paired, 2%, no anti-snipe window; checked in setUp
 
     // Assets of Montra baskets, found through Montra's own factory, each with a plain 0.3% HYPE pool.
@@ -75,11 +73,12 @@ contract KraterSeasonsForkTest is ForkBase {
     IMontraHook hook;
     IMontraSplitter splitter;
     address token; // plays KRATER
+    bytes32 launchId;
     address alice = makeAddr("alice");
     address team = makeAddr("team");
     address poolWallet = makeAddr("poolWallet");
 
-    function setUp() public override {
+    function setUp() public virtual override {
         super.setUp();
         if (!enabled) return;
         zap = IZap(IRegistryGet(REGISTRY).get("compositeZap"));
@@ -90,9 +89,7 @@ contract KraterSeasonsForkTest is ForkBase {
         LaunchParams memory p;
         (p.name, p.symbol, p.configId, p.supply) = ("Stand-in", "STANDIN", CONFIG, cfg.baseSupply);
         p.salt = keccak256("krater-seasons");
-        (p.feeRecipients, p.feeShares) = (new address[](3), new uint16[](3));
-        (p.feeRecipients[0], p.feeRecipients[1], p.feeRecipients[2]) = (launches.HOLDERS(), poolWallet, team);
-        (p.feeShares[0], p.feeShares[1], p.feeShares[2]) = (7000, 1000, 2000);
+        (p.feeRecipients, p.feeShares) = _split(launches.HOLDERS());
         p.firstBuyAmount = 1 ether;
         uint256 value = launches.launchFee() + p.firstBuyAmount;
         vm.deal(team, 10 ether);
@@ -100,10 +97,18 @@ contract KraterSeasonsForkTest is ForkBase {
         vm.prank(team);
         (token, id) = launches.launch{value: value}(p);
         hook = IMontraHook(launches.getModuleSet(cfg.moduleSetId).hook);
+        launchId = id;
         splitter = IMontraSplitter(hook.recipientOf(id));
         // Alice and others hold; the trader keeps none, so only they and the team earn.
         _give(alice, _buy(token, 2 ether));
         _give(makeAddr("others"), _buy(token, 40 ether));
+    }
+
+    /// @dev Who gets the fees left after Montra's part.
+    function _split(address holders) internal virtual returns (address[] memory to, uint16[] memory part) {
+        (to, part) = (new address[](3), new uint16[](3));
+        (to[0], to[1], to[2]) = (holders, poolWallet, team);
+        (part[0], part[1], part[2]) = (7000, 1000, 2000);
     }
 
     // ---------- helpers ----------
@@ -246,7 +251,12 @@ contract KraterSeasonsForkTest is ForkBase {
         vm.stopPrank();
         got = who.balance - before;
     }
+}
 
+/// @notice Step S1 of the KRATER and season baskets idea (docs/superpowers/specs/2026-12-07-krater-seasons-design.md):
+///         hold, earn HYPE, claim it as basket shares, cash out, convert. A stand-in token plays KRATER. No Krater contract
+///         is used: this checks Montra's live contracts at the fork block, from ordinary wallets.
+contract KraterSeasonsForkTest is SeasonsBase {
     // ---------- 1. hold and earn ----------
 
     function test_fork_s1_holdersPoolAndTeamGetTheirParts() public onFork {
