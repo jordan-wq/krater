@@ -114,44 +114,42 @@ export async function readTransfers(client: Pick<PublicClient, "getLogs">, token
   return { logs, times };
 }
 
-/** Transfers already read, so one run reads them once and the next run only the new ones. A wrong one cannot make a wrong list unnoticed: makeList compares with the chain. */
+type Move = { from: Address; to: Address; value: bigint; block: bigint };
+
+/** Transfers already read, so a run does not read them all again. Only for what came before a list's period: what happened in
+ *  the period is always read fresh, and the balances it starts with are compared with the chain. */
 export class TransferStore {
-  private logs: { from: Address; to: Address; value: bigint; block: bigint }[] = [];
-  private times = new Map<bigint, bigint>();
+  private logs: Move[] = [];
   private next: bigint;
 
   constructor(readonly token: Address, readonly first: bigint, saved?: string) {
     this.next = first;
     if (saved === undefined) return;
     try {
-      const s = JSON.parse(saved) as { token: string; first: string; next: string; logs: [Address, Address, string, string, string][] };
+      const s = JSON.parse(saved) as { token: string; first: string; next: string; logs: [Address, Address, string, string][] };
       if (s.token !== token || s.first !== String(first) || BigInt(s.next) < first) return;
-      const logs = s.logs.map(([from, to, value, block, time]) => ({ from: addressOf(from), to: addressOf(to), value: BigInt(value), block: BigInt(block), time: BigInt(time) }));
-      for (const { time, ...l } of logs) {
-        this.logs.push(l);
-        if (time) this.times.set(l.block, time);
-      }
+      this.logs = s.logs.map(([from, to, value, block]) => ({ from: addressOf(from), to: addressOf(to), value: BigInt(value), block: BigInt(block) }));
       this.next = BigInt(s.next);
     } catch {
       this.reset(); // unreadable: start over
     }
   }
   reset(): void {
-    [this.logs, this.times, this.next] = [[], new Map(), this.first];
+    [this.logs, this.next] = [[], this.first];
   }
-  async upTo(client: Pick<PublicClient, "getLogs">, last: bigint, most: bigint) {
+  async upTo(client: Pick<PublicClient, "getLogs">, last: bigint, most: bigint): Promise<Move[]> {
     if (last >= this.next) {
-      const { logs, times } = await readTransfers(client, this.token, this.next, last, most);
-      for (const l of logs) this.logs.push(l);
-      for (const [k, v] of times) this.times.set(k, v);
+      const { logs } = await readTransfers(client, this.token, this.next, last, most);
+      // Empty ones change nothing, and anyone could fill the store with them.
+      for (const l of logs) if (l.value !== 0n && l.from !== l.to) this.logs.push(l);
       this.next = last + 1n;
     }
-    return { logs: this.logs.filter((l) => l.block <= last), times: new Map(this.times) };
+    return this.logs.filter((l) => l.block <= last);
   }
   /** Everything up to `last`. */
   save(last: bigint): string {
     const end = this.next - 1n < last ? this.next - 1n : last;
-    const logs = this.logs.filter((l) => l.block <= end).map((l) => [l.from, l.to, String(l.value), String(l.block), String(this.times.get(l.block) ?? 0n)]);
+    const logs = this.logs.filter((l) => l.block <= end).map((l) => [l.from, l.to, String(l.value), String(l.block)]);
     return JSON.stringify({ token: this.token, first: String(this.first), next: String(end + 1n < this.first ? this.first : end + 1n), logs });
   }
 }
@@ -188,11 +186,18 @@ async function makeListOnce(client: PublicClient, a: ListArgs): Promise<HolderLi
 
   const startBlock = await blockAt(client, start, a.fromBlock, head.number);
   const endBlock = await blockAt(client, end, startBlock, head.number);
-  const { logs, times } = await (a.store?.first === a.fromBlock && a.store.token === krater ? a.store.upTo(client, endBlock, a.step) : readTransfers(client, krater, a.fromBlock, endBlock, a.step));
+  const store = a.store?.first === a.fromBlock && a.store.token === krater ? a.store : new TransferStore(krater, a.fromBlock);
+  const earlier = await store.upTo(client, startBlock, a.step);
+  const { logs, times } = await readTransfers(client, krater, startBlock + 1n, endBlock, a.step);
   // Times matter only inside the period.
-  const blocks = [...new Set(logs.filter((l) => l.block > startBlock && !times.has(l.block)).map((l) => l.block))];
+  const blocks = [...new Set(logs.map((l) => l.block).filter((n) => !times.has(n)))];
   await mapLimit(blocks, 4, async (n) => times.set(n, (await client.getBlock({ blockNumber: n })).timestamp));
-  const transfers: Transfer[] = logs.map((l) => ({ from: l.from, to: l.to, value: l.value, time: l.block > startBlock ? times.get(l.block)! : start }));
+  const transfers: Transfer[] = [...earlier.map((l) => ({ ...l, time: start })), ...logs.map((l) => ({ ...l, time: times.get(l.block)! }))];
+  const before = new Map<Address, bigint>();
+  for (const l of earlier) {
+    before.set(getAddress(l.from), (before.get(getAddress(l.from)) ?? 0n) - l.value);
+    before.set(getAddress(l.to), (before.get(getAddress(l.to)) ?? 0n) + l.value);
+  }
 
   const why = new Map<Address, string>([
     [DEAD, "burn address"],
@@ -217,8 +222,14 @@ async function makeListOnce(client: PublicClient, a: ListArgs): Promise<HolderLi
   })();
   const sum = [...everyone.balances.values()].reduce((s, b) => s + b, 0n);
   if (sum !== supply) throw new WrongTransfers(`balances add up to ${sum}, the token says ${supply}: is --from-block before the launch?`);
+  const atStart = async (address: Address) => {
+    const balance = await client.readContract({ address: krater, abi: OTHER, functionName: "balanceOf", args: [address], blockNumber: startBlock });
+    if (balance !== (before.get(getAddress(address)) ?? 0n)) throw new WrongTransfers(`balance of ${address} at the start differs from its transfers`);
+  };
+  await mapLimit([...why.keys()], 4, atStart);
   const factory = await read<Address>("factory");
   await mapLimit(everyone.holdings, 4, async ({ address }) => {
+    await atStart(address);
     const balance = await client.readContract({ address: krater, abi: OTHER, functionName: "balanceOf", args: [address], blockNumber: endBlock });
     if (balance !== everyone.balances.get(address)) throw new WrongTransfers(`balance of ${address} differs from its transfers`);
     // A basket that holds KRATER cannot use shares sent to it.

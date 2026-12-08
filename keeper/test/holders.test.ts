@@ -141,14 +141,13 @@ describe("reading", () => {
         return Array.from({ length: Number(toBlock - fromBlock + 1n) }, (_, i) => ({ blockNumber: fromBlock + BigInt(i), logIndex: 0, args: { from: A, to: B, value: 1n }, blockTimestamp: 7n }));
       },
     } as never;
-    const blocks = (r: { logs: { block: bigint }[] }) => r.logs.map((l) => Number(l.block));
+    const blocks = (r: { block: bigint }[]) => r.map((l) => Number(l.block));
     const one = new TransferStore(C, 5n);
     expect(blocks(await one.upTo(node, 9n, 100n))).toEqual([5, 6, 7, 8, 9]);
     expect(blocks(await one.upTo(node, 7n, 100n))).toEqual([5, 6, 7]); // an older list, nothing new to read
     const two = new TransferStore(C, 5n, one.save(8n)); // the last block is read again
     const r = await two.upTo(node, 10n, 100n);
     expect(blocks(r)).toEqual([5, 6, 7, 8, 9, 10]);
-    expect(r.times.get(5n)).toBe(7n);
     expect(asked).toEqual([[5n, 9n], [9n, 10n]]);
     // Not ours, damaged or empty: start over.
     for (const s of [new TransferStore(A, 5n, one.save(8n)), new TransferStore(C, 4n, one.save(8n)), new TransferStore(C, 5n, "{"), new TransferStore(C, 5n, one.save(1n))]) {
@@ -156,6 +155,8 @@ describe("reading", () => {
       await s.upTo(node, 6n, 100n);
       expect(asked).toEqual([[s.first, 6n]]);
     }
+    const empty = { getLogs: async () => [{ blockNumber: 5n, logIndex: 0, args: { from: A, to: B, value: 0n } }, { blockNumber: 5n, logIndex: 1, args: { from: A, to: A, value: 9n } }] } as never;
+    expect(await new TransferStore(C, 5n).upTo(empty, 5n, 1n)).toEqual([]);
   });
   it("is strict about its arguments", () => {
     const ok = ["--target", "fork", "--pour", A, "--from-block", "5"];

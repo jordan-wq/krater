@@ -32,7 +32,7 @@ mistakes, not a proof against hostile code in a dependency.
 
 - `src/holders.ts` and `src/holders-cli.ts` make the list of KRATER holders for `KraterPour`, or make an old one again and compare it
   with the chain (`../docs/adr/0007-krater-pour.md`). They post nothing.
-- `src/pour-bot.ts` is the KRATER bot in practice mode: it prints what it would send (open, buy and sell shares, send, push HYPE). It has no
+- `src/pour-bot.ts` is the KRATER bot in practice mode: it prints what it would send (open, fill, send, push HYPE). It has no
   key and cannot send. `.github/workflows/pour-bot.yml` runs it hourly once `KRATER_POUR` is set.
 
 ## Commands
@@ -46,8 +46,9 @@ ELYSIUM_FORK_URL=http://127.0.0.1:8546 npx tsx src/cli.ts snapshot --target fork
 holder list. `--from-block` must be at or before the block KRATER was launched in. `--step` is the most blocks
 asked for at once; it asks for fewer when a node refuses. Holders under the contract's `minHolding` are left out.
 
-`npx tsx src/pour-bot.ts --target fork|rpc --pour 0x... --from-block N [--exclude 0x..] [--bot 0x..] [--max-buy 5] [--max-day 10]
-[--max-gas-gwei 5] [--trust rounds] [--cache file] [--wait minutes]` plans once. Exit code 2 means someone should look.
+`npx tsx src/pour-bot.ts --target fork|rpc --pour 0x... --from-block N [--exclude 0x..] [--filler 0x..] [--bot 0x..] [--max-buy 5] [--max-day 10]
+[--max-gas-gwei 5] [--trust round:root] [--cache file] [--wait minutes]` plans once. Exit code 2 means someone should look, 3 means a
+wrong list can still be cancelled.
 
 The target has no default: pass `--target fork|rpc` or set `KEEPER_TARGET`.
 

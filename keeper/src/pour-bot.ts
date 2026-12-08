@@ -13,7 +13,8 @@ import { RPC_MAX_HEAD_AGE_SEC, assertDryRun, parseTarget } from "./runtime.js";
 import { fmtHype, isLocalUrl, mapLimit } from "./util.js";
 
 // The KRATER bot, practice mode only: it reads the chain, works out what should be sent next, tries it with eth_call and
-// prints it. It keeps nothing between runs. This package cannot sign or send, so a live mode is separate work.
+// prints it. Between runs it keeps at most KRATER's
+// past transfers. This package cannot sign or send, so a live mode is separate work.
 
 const BOT = parseAbi([
   "function operator() view returns (address)",
@@ -28,7 +29,6 @@ const BOT = parseAbi([
   "function priceOf(uint256 id) view returns (uint256)",
   "function collect() returns (uint256)",
   "function open(uint256 id, uint64 periodStart, uint64 periodEnd, bytes32 root, uint128 totalWeight, uint128 minHolding, string list)",
-  "function sell(uint256 id, uint256 shares) returns (uint256 taken, uint256 paid)",
   "function settle(uint256 id)",
   "function send(uint256 id, address[] holders, uint256[] weights, bytes32[][] proofs)",
   "function useNextBasket()",
@@ -43,9 +43,6 @@ const MONTRA = parseAbi([
   "function quoteExactOutputSingle(QuoteSingle p) returns (uint256 amountIn, uint256 gasEstimate)",
   "function assets() view returns (address[])",
   "function previewMint(uint256 shares) view returns (uint256[])",
-  "function balanceOf(address) view returns (uint256)",
-  "function allowance(address, address) view returns (uint256)",
-  "function approve(address, uint256) returns (bool)",
   "function poolId() view returns (bytes32)",
   "function hook() view returns (address)",
   "function poolKey(bytes32) view returns (PoolKey)",
@@ -54,8 +51,14 @@ const MONTRA = parseAbi([
   "function pushRewards(address[] holders) returns (uint256 pushed, uint256 bounty)",
   "function earnedMany(address token, address[] holders) view returns (uint256[])",
 ]);
+/** PourFiller: makes shares and sells them to the round in one transaction, or does nothing. */
+const FILLER = parseAbi([
+  "struct PoolKey { address currency0; address currency1; uint24 fee; int24 tickSpacing; address hooks; }",
+  "function pour() view returns (address)",
+  "function fill(uint256 id, uint256 shares, PoolKey[][] routes, uint256[] maxSpend, uint256 minGain, uint256 deadline) payable returns (uint256 gain)",
+]);
 const OPENED = parseAbiItem("event Opened(uint256 indexed id, address indexed basket, uint256 budget, bytes32 root, uint256 totalWeight, uint256 periodStart, uint256 periodEnd, string list)");
-const SOLD = parseAbiItem("event Sold(uint256 indexed id, address indexed seller, uint256 shares, uint256 hype)");
+const FILLED = parseAbiItem("event Filled(uint256 indexed id, address indexed caller, uint256 shares, uint256 spent, uint256 paid)");
 const SENT = parseAbiItem("event Sent(uint256 indexed id, address indexed holder, uint256 shares)");
 
 const ONE = 10n ** 18n;
@@ -72,7 +75,7 @@ const LAST_CALL = 12n * DAY;
 /** KraterPour.PROPOSAL_EXPIRY */
 const PROPOSAL_EXPIRY = 7n * DAY;
 /** The last blocks are read again next time, in case the node changes its mind about them. */
-const UNSURE_BLOCKS = 2_000n;
+const UNSURE_BLOCKS = 10_000n;
 /** Warn this long after the last finished round: at 14 days anyone can give the HYPE away. */
 const IDLE_WARNING = 10n * DAY;
 /** Starting payouts, and pushing HYPE, is worth it from here on. */
@@ -94,13 +97,15 @@ export interface BotConfig {
   step: bigint;
   /** The bot's wallet. Default: the contract's operator. */
   bot?: Address;
-  /** Most HYPE for one purchase of shares, and for all sales in 24 hours. */
+  /** The PourFiller contract. Without it the bot sells nothing. */
+  filler?: Address;
+  /** Most HYPE for one purchase of shares, and for all in 24 hours. */
   maxBuy: bigint;
   maxDay: bigint;
   /** Above this gas price (wei) it only watches. */
   maxGasPrice: bigint;
   /** Rounds whose list was made with other `exclude` addresses, and is right all the same. Someone must have checked it. */
-  trust?: bigint[];
+  trust?: { id: bigint; root: Hex }[];
   /** Refuse a node whose last block is older than this (seconds). */
   maxHeadAge?: number;
   /** Where transfers are kept between runs. */
@@ -113,8 +118,6 @@ export interface Step {
   to: Address;
   data: Hex;
   value: bigint;
-  /** It needs the steps before it, so it cannot be tried alone. */
-  afterPrevious?: boolean;
 }
 
 export interface Plan {
@@ -122,11 +125,14 @@ export interface Plan {
   /** Someone should look. */
   alerts: string[];
   notes: string[];
+  /** A wrong list that can still be cancelled. */
+  urgent?: boolean;
   /** Plan again at this time (seconds): the sale then pays what shares cost. */
   waitUntil?: bigint;
 }
 
 interface Round {
+  root: Hex;
   basket: Address;
   saleStart: bigint;
   saleEnd: bigint;
@@ -196,7 +202,7 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
   const head = await client.getBlock();
   const now = head.timestamp;
   if (c.maxHeadAge !== undefined && Date.now() / 1000 - Number(now) > c.maxHeadAge) throw new Error("the node is behind: its last block is too old");
-  if (!eqAddr(await pour<Address>("factory"), await registered("compositeFactory"))) out.alerts.push("Montra has a new basket factory: KraterPour only accepts baskets of the old one");
+  if (!eqAddr(await pour<Address>("factory"), await registered("compositeFactory"))) out.notes.push("Montra has a new basket factory: KraterPour only accepts baskets of the old one");
   const operator = await pour<Address>("operator");
   const bot = c.bot ?? operator;
   const count = await pour<bigint>("rounds");
@@ -205,10 +211,14 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
   /** A posted round's list, if it is the one we would have made. With our own settings, not the note's: a false list could
    *  bring a note that leaves real holders out. Nothing is bought for, or sent to, a list that fails this. */
   const checkedList = async (id: bigint, r: Round): Promise<HolderList | undefined> => {
-    const l = c.trust?.includes(id) ? await postedList(id, r) : await list(id, c.fromBlock, c.exclude);
+    const l = c.trust?.some((t) => t.id === id && t.root.toLowerCase() === r.root) ? await postedList(id, r) : await list(id, c.fromBlock, c.exclude);
     if (l.matchesChain) return l;
     const still = r.saleStart - now;
-    out.alerts.push(`WRONG LIST in round ${id}: ${still > 0n && !r.settled ? `the admin must cancel it within ${still} s` : "too late to cancel, the bot leaves it alone"}. If only the addresses to leave out were changed and someone checked the list, use --trust ${id}`);
+    const say = (what: string) => `WRONG LIST in round ${id}: ${what}. If only the addresses to leave out were changed and someone checked the list, use --trust ${id}:${r.root}`;
+    // Red only while something can be done. A mail every hour about an old round would hide a new one.
+    if (r.settled) out.notes.push(say("too late, the bot sends nothing for it"));
+    else if (still > 0n) out.urgent = true;
+    if (!r.settled) out.alerts.push(say(still > 0n ? `THE ADMIN MUST CANCEL IT within ${still} s` : "too late to cancel, the bot buys nothing for it. Remove the operator if its key was stolen"));
     return undefined;
   };
   const finish = async (): Promise<Plan> => {
@@ -217,12 +227,11 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
       out.steps = [];
     }
     for (const s of out.steps) {
-      if (s.afterPrevious) continue;
       await part(`"${s.name}" would fail (${s.detail})`, async () => {
         await client.call({ account: bot, to: s.to, data: s.data, value: s.value, stateOverride: [{ address: bot, balance: PLAY_MONEY }] });
       });
     }
-    c.cache?.write(store.save(head.number - UNSURE_BLOCKS));
+    await part("keeping the transfers", async () => c.cache?.write(store.save(head.number - UNSURE_BLOCKS)));
     return out;
   };
 
@@ -231,7 +240,9 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
     const at = isNative(await pour<Address>("nextBasket")) ? undefined : await pour<bigint>("nextBasketAt");
     if (at === undefined || now < at) return;
     if (now > at + PROPOSAL_EXPIRY) return void out.notes.push("the proposed basket has expired: the admin has to propose it again or drop it");
-    step({ name: "next basket", detail: "its public wait is over", to: c.pour, data: encode(BOT, "useNextBasket", []) });
+    const data = encode(BOT, "useNextBasket", []);
+    await client.call({ account: bot, to: c.pour, data }); // if it cannot be used, rounds go on with the old one
+    step({ name: "next basket", detail: "its public wait is over", to: c.pour, data });
   });
 
   // ---------------------------------------------------------------- the round
@@ -248,7 +259,7 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
       if (await checkedList(count - 1n, last)) await sale(count - 1n, last);
     });
     // Quotes get old quickly. The rest has time: it is in the next plan.
-    if (out.steps.some((s) => s.name === "sell shares")) return finish();
+    if (out.steps.some((s) => s.name === "fill")) return finish();
   } else {
     step({ name: "settle", detail: `round ${count - 1n}: the sale is over`, to: c.pour, data: encode(BOT, "settle", [count - 1n]) });
   }
@@ -281,21 +292,19 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
     const price = await pour<bigint>("priceOf", [id]);
     if (price === 0n) return;
     const want = (r.left * ONE + price - 1n) / price;
-    const held = await montra<bigint>(r.basket, "balanceOf", [bot]);
-    const buying = held < want;
-    const missing = buying ? want - held : want; // when not buying, only to learn what a share costs
-
+    if (!c.filler) return void out.alerts.push(`round ${id} is on sale, but no filler contract is set (--filler)`);
+    if (!eqAddr(await read<Address>(c.filler, FILLER, "pour"), c.pour)) throw new Error("the filler contract belongs to another KraterPour");
     const dayAgo = now - DAY;
     const since = (await client.getBlock({ blockNumber: c.fromBlock })).timestamp > dayAgo ? c.fromBlock : await blockAt(client, dayAgo, c.fromBlock, head.number);
-    const today = (await readLogs(client, { address: c.pour, event: SOLD, args: { seller: bot } }, since, head.number, c.step)).reduce((s, l) => s + (l.args.hype as bigint), 0n);
+    const today = (await readLogs(client, { address: c.filler, event: FILLED, args: { caller: bot } }, since, head.number, c.step)).reduce((s, l) => s + (l.args.spent as bigint), 0n);
     const cap = c.maxBuy < c.maxDay - today ? c.maxBuy : c.maxDay - today;
-    if (buying && cap <= 0n) return void out.alerts.push(`the daily limit of ${fmtHype(c.maxDay)} HYPE is used up, round ${id} still has ${fmtHype(r.left)}`);
+    if (cap <= 0n) return void out.alerts.push(`the daily limit of ${fmtHype(c.maxDay)} HYPE is used up, round ${id} still has ${fmtHype(r.left)}`);
 
     const zap = await registered("compositeZap");
     const assets = await montra<Address[]>(r.basket, "assets");
-    const deadline = (await client.getBlock()).timestamp + 120n;
     const trial = { account: bot, value: PLAY_MONEY / 2n, stateOverride: [{ address: bot, balance: PLAY_MONEY }] };
     const quote = async (shares: bigint) => {
+      const deadline = (await client.getBlock()).timestamp + 120n;
       const amounts = await montra<bigint[]>(r.basket, "previewMint", [shares]);
       const routes: PoolKey[][] = [];
       for (const [i, a] of assets.entries()) routes.push(await route(a, amounts[i]!));
@@ -303,17 +312,17 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
       const { result: spent } = await client.simulateContract({ address: zap, abi: MONTRA, functionName: "zapIn", args: [buy(assets.map(() => 2n ** 256n - 1n))], ...trial });
       const maxSpend = spent.map((x) => (x * (10_000n + SLIPPAGE_BPS)) / 10_000n + 1n);
       const worst = maxSpend.reduce((s, x) => s + x, 0n);
-      const data = encode(MONTRA, "zapIn", [buy(maxSpend)]);
-      const gas = (await client.estimateGas({ to: zap, data, ...trial })) + 300_000n; // and the approval and the sale
-      return { shares, worst, data, unit: ((worst + gas * gasPrice) * ONE) / shares + 1n };
+      const gas = (await client.estimateGas({ to: zap, data: encode(MONTRA, "zapIn", [buy(maxSpend)]), ...trial })) + 400_000n; // and the sale
+      const minGain = gas * gasPrice;
+      return { shares, worst, data: encode(FILLER, "fill", [id, shares, routes, maxSpend, minGain, deadline]), unit: ((worst + minGain) * ONE) / shares + 1n };
     };
     // Too much for the limit or the pools: try less. The rest is for the next run or for other sellers.
     let q: Awaited<ReturnType<typeof quote>> | undefined;
     let why = "";
-    for (let n = missing, i = 0; i < 8 && n > 0n && !q; n /= 2n, i++) {
+    for (let n = want, i = 0; i < 8 && n > 0n && !q; n /= 2n, i++) {
       try {
         const x = await quote(n);
-        if (!buying || x.worst <= cap) q = x;
+        if (x.worst <= cap) q = x;
       } catch (e) {
         if (classifyError(e) !== "revert") throw e;
         why = `: ${firstLine(e)}`;
@@ -326,15 +335,9 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
       out.waitUntil = t;
       return void out.notes.push(`round ${id} pays ${fmtHype(price)} HYPE a share, they cost ${fmtHype(q.unit)}: sell in about ${t - now} s`);
     }
-    const selling = buying ? held + q.shares : want;
-    if (buying) {
-      const { worst, shares, data } = q;
-      step({ name: "buy shares", detail: `${fmtHype(shares)} shares for at most ${fmtHype(worst)} HYPE`, to: zap, data, value: worst });
-    }
-    if ((await montra<bigint>(r.basket, "allowance", [bot, c.pour])) < selling) {
-      step({ name: "approve", detail: "let the contract take exactly these shares", to: r.basket, data: encode(MONTRA, "approve", [c.pour, selling]) });
-    }
-    step({ name: "sell shares", detail: `${fmtHype(selling)} shares to round ${id} at ${fmtHype(price)} HYPE or more`, to: c.pour, data: encode(BOT, "sell", [id, selling]), afterPrevious: out.steps.length > 0 });
+    const has = await client.getBalance({ address: bot }).catch(() => undefined);
+    if (has !== undefined && has < q.worst) out.notes.push(`the bot's wallet would need ${fmtHype(q.worst)} HYPE, it has ${fmtHype(has)}`);
+    step({ name: "fill", detail: `make ${fmtHype(q.shares)} shares for at most ${fmtHype(q.worst)} HYPE and sell them to round ${id} at ${fmtHype(price)} or more, or do nothing`, to: c.filler, data: q.data, value: q.worst });
   }
 
   /** The way from HYPE to one asset: a Montra launch's own pool, or the cheapest plain HYPE pool. */
@@ -414,7 +417,7 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
       const { result: amount } = await client.simulateContract({ address: to, abi: MONTRA, functionName: "distribute", account: bot });
       if (amount >= MIN_PUSH) step({ name: "distribute", detail: `${what}: ${fmtHype(amount)} HYPE`, to, data: encode(MONTRA, "distribute", []) });
     }
-    const { logs } = await store.upTo(client, head.number, c.step);
+    const logs = await store.upTo(client, head.number, c.step);
     const balances = new Map<Address, bigint>();
     for (const t of logs) {
       balances.set(t.from, (balances.get(t.from) ?? 0n) - t.value);
@@ -445,10 +448,16 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
   return finish();
 }
 
-const USAGE = "usage: pour-bot.ts --target fork|rpc --pour 0x... --from-block N [--exclude 0x..,0x..] [--bot 0x..] [--max-buy 5] [--max-day 10] [--max-gas-gwei 5] [--step 10000] [--trust rounds] [--cache file] [--wait minutes]";
+const USAGE = "usage: pour-bot.ts --target fork|rpc --pour 0x... --from-block N [--exclude 0x..,0x..] [--filler 0x..] [--bot 0x..] [--max-buy 5] [--max-day 10] [--max-gas-gwei 5] [--step 10000] [--trust round:root,..] [--cache file] [--wait minutes]";
+
+function trusted(v: string): { id: bigint; root: Hex } {
+  const m = /^(\d+):(0x[0-9a-fA-F]{64})$/.exec(v.trim());
+  if (!m) throw new Error("--trust needs round:root");
+  return { id: BigInt(m[1]!), root: m[2] as Hex };
+}
 
 export function parseBotArgs(argv: readonly string[], env: NodeJS.ProcessEnv): BotConfig & { url: string; wait: bigint } {
-  const f = flags(argv, ["target", "pour", "from-block", "exclude", "bot", "max-buy", "max-day", "max-gas-gwei", "step", "trust", "cache", "wait"]);
+  const f = flags(argv, ["target", "pour", "from-block", "exclude", "filler", "bot", "max-buy", "max-day", "max-gas-gwei", "step", "trust", "cache", "wait"]);
   const amount = (k: string, otherwise: string, unit: (v: string) => bigint) => {
     const v = f[k] ?? otherwise;
     if (!/^\d+(\.\d+)?$/.test(v)) throw new Error(`--${k} needs a number`);
@@ -466,8 +475,9 @@ export function parseBotArgs(argv: readonly string[], env: NodeJS.ProcessEnv): B
     pour: addressOf(f.pour),
     fromBlock: wholeNumber("from-block", f["from-block"]),
     exclude: f.exclude ? f.exclude.split(",").map((x) => addressOf(x.trim())) : [],
+    ...(f.filler === undefined ? {} : { filler: addressOf(f.filler) }),
     ...(f.bot === undefined ? {} : { bot: addressOf(f.bot) }),
-    ...(f.trust === undefined ? {} : { trust: f.trust.split(",").map((x) => wholeNumber("trust", x.trim())) }),
+    ...(f.trust === undefined ? {} : { trust: f.trust.split(",").map(trusted) }),
     ...(target === "rpc" ? { maxHeadAge: RPC_MAX_HEAD_AGE_SEC } : {}),
     ...(file === undefined ? {} : { cache: { read: () => (existsSync(file) ? readFileSync(file, "utf8") : undefined), write: (s: string) => writeFileSync(file, s) } }),
     maxBuy: amount("max-buy", "5", parseEther),
@@ -477,7 +487,7 @@ export function parseBotArgs(argv: readonly string[], env: NodeJS.ProcessEnv): B
   };
 }
 
-/** 0: fine. 2: someone should look (the timer's failure mail is the alarm). 1: it could not run. */
+/** 0: fine. 3: a wrong list that the admin can still cancel. 2: someone should look. 1: it could not run. The timer's failure mail is the alarm. */
 export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
   if (argv.length === 0) {
     console.log(USAGE);
@@ -488,19 +498,22 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
     const c = parseBotArgs(argv, env);
     const client = readOnlyClient(c.url, { retryCount: 4, timeout: 30_000 }) as PublicClient;
     const stop = BigInt(Math.floor(Date.now() / 1000)) + c.wait;
-    let alerts = 0;
+    let code = 0;
     for (;;) {
+      const began = Date.now();
       const p = await plan(client, c);
+      const took = Date.now() - began;
       console.log(`--- ${new Date().toISOString()} PRACTICE, nothing is sent`);
       for (const n of p.notes) console.log(`note: ${n}`);
       p.steps.forEach((s, i) => console.log(`would send ${i + 1}. ${s.name}: ${s.detail} (to ${s.to}, ${fmtHype(s.value)} HYPE)`));
       for (const a of p.alerts) console.log(`ALERT: ${a}`);
       if (!p.steps.length && !p.alerts.length) console.log("nothing to send");
-      alerts += p.alerts.length;
+      code = Math.max(code, p.urgent ? 3 : p.alerts.length ? 2 : 0);
       // An hourly run would sell up to an hour late, and holders would get fewer shares. So wait for the right minute.
-      if (p.waitUntil === undefined || p.waitUntil > stop) return alerts ? 2 : 0;
-      const ms = Number(p.waitUntil) * 1000 - Date.now();
-      await new Promise((r) => setTimeout(r, Math.max(ms, 15_000)));
+      if (p.waitUntil === undefined || p.waitUntil > stop) return code;
+      // Checking the list comes first and takes about as long as this time, so start that much earlier.
+      const ms = Number(p.waitUntil) * 1000 - Date.now() - took;
+      await new Promise((r) => setTimeout(r, Math.max(ms, 5_000)));
     }
   } catch (e) {
     console.error(`REFUSED/FAILED: ${firstLine(e)}`);

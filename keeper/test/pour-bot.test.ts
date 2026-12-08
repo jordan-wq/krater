@@ -38,6 +38,8 @@ describe("the bot's small decisions", () => {
     expect(parseBotArgs(ok, {})).toMatchObject({ pour: A, fromBlock: 5n, exclude: [], maxBuy: parseEther("5"), maxDay: parseEther("10"), maxGasPrice: 5n * gwei, wait: 0n });
     expect(() => parseBotArgs([...ok, "--max-buy", "-1"], {})).toThrow(/number/);
     expect(() => parseBotArgs([...ok, "--max-buy", "1e9"], {})).toThrow(/number/);
+    expect(parseBotArgs([...ok, "--trust", `4:0x${"ab".repeat(32)}`], {}).trust).toEqual([{ id: 4n, root: `0x${"ab".repeat(32)}` }]);
+    expect(() => parseBotArgs([...ok, "--trust", "4"], {})).toThrow(/round:root/);
     expect(() => parseBotArgs([...ok, "--live", "yes"], {})).toThrow(/unknown argument/);
     expect(() => parseBotArgs(ok, { ELYSIUM_FORK_URL: "https://example.org" })).toThrow(/local/);
     expect(await main(ok, { DRY_RUN: "false" })).toBe(1);

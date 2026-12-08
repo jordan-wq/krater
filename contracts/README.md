@@ -5,6 +5,7 @@
   `../docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
 - `KraterPour`: buys basket shares with part of KRATER's fees and sends them to the people who held KRATER. Design, limits and
   what must be trusted: `../docs/adr/0007-krater-pour.md`.
+- `PourFiller`: makes basket shares and sells them to a `KraterPour` round in one transaction, or does nothing. No owner, holds nothing.
 
 Unaudited, not deployed, no deploy script.
 

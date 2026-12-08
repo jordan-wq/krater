@@ -106,14 +106,15 @@ The one large page file was split: `web/src/ui/pages/` has one file per page, `w
 
 ## KraterPour: shares for people who only hold (2026-12-07)
 Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the holder list tool in `keeper/src/holders*.ts`. Design, limits and what people must trust: ADR 0007. **On `phase-1`, not merged, not deployed, no outside audit.**
-- Tests: 48 unit tests for it (random sequences included), 5 fork tests with Montra's live contracts, and one fork test in which the contract accepts a list made by the tool.
+- Tests: 48 unit tests for it (random sequences included), 5 fork tests with Montra's live contracts (plus the filler's), and one fork test in which the contract accepts a list made by the tool.
 - On the fork, two holders who never sent a transaction got HYPE and basket shares. The round paid 0.16% above what the shares cost to make.
 - **Minimum holding (founder, same day):** only wallets that held at least a set average amount get shares. Smaller ones still earn HYPE. It can be lowered later, never raised.
 - KRATER must launch with Montra's standard 1 billion supply, and the bot's wallet must be a plain wallet.
 - Reviewed three times by the security-auditor. No high or medium finding is open in the contract; the rest was fixed or disclosed, see ADR 0007. This is not an outside audit.
 - **Founder's choices (2026-12-07):** 70% of the fees after Montra's part to holders, half of that as basket shares; 10% pool, 20% team. Minimum holding 10,000 KRATER, rounds from 0.1 HYPE, 12 hours to check a list, 6 hours of sale, team wallets left out.
-- **Bot:** `keeper/src/pour-bot.ts`, practice mode only, no key. It is meant to run on GitHub's free timer (`.github/workflows/pour-bot.yml`, off until it is on `main` and the contract's address is set). A whole round passed on a fork. Reviewed once: 1 high and 4 medium findings. All fixed except one, which must be solved before a live mode: buying and selling shares must happen in one transaction. The fixes were not re-reviewed. The free timer may run out of free minutes, and then its alarm stops too.
-- **Next for it:** the one-transaction buy and sell contract, an alarm outside GitHub, then the live mode (needs the founder's approval, a wallet the founder makes, and caps), outside audit, lawyer.
+- **Bot:** `keeper/src/pour-bot.ts`, practice mode only, no key. It is meant to run on GitHub's free timer (`.github/workflows/pour-bot.yml`, off until it is on `main` and the contract's address is set). A whole round passed on a fork. Reviewed twice; findings fixed, the last fixes not re-reviewed. The free timer may run out of free minutes, and then its alarm stops too.
+- **PourFiller:** `contracts/src/PourFiller.sol` makes shares and sells them to a round in one transaction, or does nothing. No owner. 12 unit tests and 1 fork test. The internal review found no way to lose more than gas. No outside audit. On `phase-1`, not merged, not deployed.
+- **Next for it:** an alarm outside GitHub, a check of the filler's code by the bot, a re-review of the bot, then the live mode (needs the founder's approval, a wallet the founder makes, and caps), outside audit, lawyer.
 
 ## Launcher facts (fork, block 18668106)
 - Launches took 9.5M to 11.4M gas, pot included. Seeds of 4, 10 and 20 HYPE were tested through to payouts on both sides, the 10 HYPE one with all 8 assets. Payouts after larger launches are untested.

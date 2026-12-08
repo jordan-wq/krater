@@ -3,7 +3,8 @@ pragma solidity 0.8.26;
 
 import {console2} from "forge-std/Test.sol";
 import {KraterPour} from "../../src/KraterPour.sol";
-import {IERC20Minimal, IMontraRegistry, IPoolManager} from "../../src/interfaces/IExternal.sol";
+import {PourFiller} from "../../src/PourFiller.sol";
+import {IComposite, IERC20Minimal, IMontraRegistry, IPoolManager, PoolKey} from "../../src/interfaces/IExternal.sol";
 import {IApprove, IPushRewards, SeasonsBase} from "./KraterSeasons.fork.t.sol";
 import {IMontraToken} from "./MontraLaunch.sol";
 
@@ -127,6 +128,47 @@ contract KraterPourForkTest is SeasonsBase {
 
         // What she was sent is worth something: it can be cashed out.
         assertGt(_cashOut(alice, one, IERC20Minimal(one).balanceOf(alice)), 0);
+    }
+
+    /// @dev B-3: making and selling shares in one transaction, with Montra's live zap.
+    function test_fork_pour_fillInOneTransaction() public onFork {
+        PourFiller filler = new PourFiller(pour);
+        vm.warp(vm.getBlockTimestamp() + 1 hours);
+        _trade(1000 ether);
+        uint256 budget = pour.collect();
+        (uint256 id,,) = _open();
+        uint256 n = IComposite(one).assets().length;
+        uint256[] memory max = new uint256[](n);
+        for (uint256 i; i < n; ++i) {
+            max[i] = type(uint256).max;
+        }
+        PoolKey[][] memory routes = _routes(one);
+        vm.deal(bot, 100 ether);
+        vm.warp(pour.round(id).saleStart);
+        // Too early: the sale pays less than shares cost, so nothing happens.
+        vm.prank(bot);
+        vm.expectPartialRevert(PourFiller.TooLittleGain.selector);
+        filler.fill{value: 50 ether}(id, budget / 4, routes, max, 0, vm.getBlockTimestamp());
+        assertEq(bot.balance, 100 ether);
+
+        uint256 gain;
+        while (gain == 0) {
+            vm.warp(vm.getBlockTimestamp() + 1 minutes);
+            vm.prank(bot);
+            try filler.fill{value: 50 ether}(
+                id, type(uint128).max, routes, max, 0.001 ether, vm.getBlockTimestamp()
+            ) returns (
+                uint256 g
+            ) {
+                gain = g;
+            } catch {}
+        }
+        console2.log("gas fill / gain in 1/100 % of the round", vm.lastCallGas().gasTotalUsed, gain * 10_000 / budget);
+        assertEq(bot.balance, 100 ether + gain);
+        assertTrue(pour.round(id).settled);
+        assertEq(address(filler).balance, 0);
+        assertEq(IERC20Minimal(one).balanceOf(address(filler)), 0);
+        assertEq(IERC20Minimal(one).balanceOf(bot), 0);
     }
 
     function test_fork_pour_nobodySellsSharesSoHoldersGetHype() public onFork {

@@ -49,6 +49,8 @@ export async function setup(which: number, price: bigint, firstBuy: bigint) {
 
   const art = JSON.parse(readFileSync(fileURLToPath(new URL("../../contracts/out/KraterPour.sol/KraterPour.json", import.meta.url)), "utf8")) as { abi: Abi; bytecode: { object: Hex } };
   const pour = (await send(team, undefined, encodeDeployData({ abi: art.abi, bytecode: art.bytecode.object, args: [admin, operator, factory, REGISTRY, 3600n, 3600n, 10n ** 16n, 10_000n * 10n ** 18n] }))).contractAddress!;
+  const fillerArt = JSON.parse(readFileSync(fileURLToPath(new URL("../../contracts/out/PourFiller.sol/PourFiller.json", import.meta.url)), "utf8")) as typeof art;
+  const filler = (await send(team, undefined, encodeDeployData({ abi: fillerArt.abi, bytecode: fillerArt.bytecode.object, args: [pour] }))).contractAddress!;
   const call = (from: Address, functionName: string, args: unknown[]) => send(from, pour, encodeFunctionData({ abi: art.abi, functionName, args }));
 
   // Config 1: paired with HYPE, 2% fee (checked by the Foundry fork tests).
@@ -71,5 +73,5 @@ export async function setup(which: number, price: bigint, firstBuy: bigint) {
   const basket = snapshot.composites[which]!.composite;
   await call(admin, "proposeBasket", [basket, price]);
   const move = (from: Address, to: Address, amount: bigint) => send(from, token, encodeFunctionData({ abi: tokenAbi, functionName: "transfer", args: [to, amount] }));
-  return { c, send, call, move, team, admin, operator, x, y, small, pour, token, basket, fromBlock: launched.blockNumber };
+  return { c, send, call, move, team, admin, operator, x, y, small, pour, filler, token, basket, fromBlock: launched.blockNumber };
 }

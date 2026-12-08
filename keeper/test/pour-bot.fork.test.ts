@@ -1,6 +1,6 @@
-import { encodeFunctionData, parseAbi, parseEther, type Address, type PublicClient } from "viem";
+import { encodeFunctionData, getAddress, parseAbi, parseEther, zeroHash, type Address, type Hex, type PublicClient } from "viem";
 import { describe, expect, it } from "vitest";
-import { makeList } from "../src/holders-cli.js";
+import { POUR, TransferStore, makeList } from "../src/holders-cli.js";
 import { plan, writeNote, type BotConfig, type Plan } from "../src/pour-bot.js";
 import { on, setup, tokenAbi } from "./pour-setup.js";
 
@@ -8,8 +8,8 @@ import { on, setup, tokenAbi } from "./pour-setup.js";
 describe.skipIf(!on)("KRATER bot against a fork", () => {
   it("runs a whole round: holders only hold", { timeout: 600_000 }, async () => {
     // Basket "Elon": two stock tokens with plain HYPE pools. The price is only a first guess, as it will be at launch.
-    const { c, send, call, move, team, admin, operator, x, y, small, pour, token, basket, fromBlock } = await setup(1, parseEther(process.env.TEST_BASKET_PRICE ?? "0.15"), parseEther("100"));
-    const cfg: BotConfig = { pour, fromBlock, exclude: [team], step: 5000n, maxBuy: parseEther("5"), maxDay: parseEther("10"), maxGasPrice: 10n ** 12n };
+    const { c, send, call, move, team, admin, operator, x, y, small, pour, filler, token, basket, fromBlock } = await setup(1, parseEther(process.env.TEST_BASKET_PRICE ?? "0.15"), parseEther("100"));
+    const cfg: BotConfig = { pour, filler, fromBlock, exclude: [team], step: 5000n, maxBuy: parseEther("5"), maxDay: parseEther("10"), maxGasPrice: 10n ** 12n };
     let saved: string | undefined;
     const cache = { read: () => saved, write: (s: string) => void (saved = s) };
     const think = async (o: Partial<BotConfig> = {}) => {
@@ -53,39 +53,59 @@ describe.skipIf(!on)("KRATER bot against a fork", () => {
     expect(names(p)).not.toContain("open");
     expect(p.notes.join()).toMatch(/the posted list is right/);
     expect((await think({ exclude: [], maxGasPrice: 1n })).alerts.join()).toMatch(/WRONG LIST/); // also when gas is dear
-    expect((await think({ exclude: [], trust: [0n] })).alerts).toEqual([]);
-    saved = saved!.replace(/"logs":\[\[.*?\],/, '"logs":['); // a damaged store is noticed and thrown away
-    expect((await think()).alerts).toEqual([]);
+    const { root } = (await c.readContract({ address: pour, abi: POUR, functionName: "round", args: [0n] })) as { root: Hex };
+    expect((await think({ exclude: [], trust: [{ id: 0n, root }] })).alerts).toEqual([]);
+    expect((await think({ exclude: [], trust: [{ id: 0n, root: zeroHash }] })).urgent).toBe(true);
+    // C-1: a store that was tampered with, but adds up, changes nothing.
+    const store = new TransferStore(getAddress(token), fromBlock);
+    await store.upTo(c as unknown as PublicClient, await c.getBlockNumber(), 5000n);
+    const s = JSON.parse(store.save(await c.getBlockNumber())) as { logs: unknown[][] };
+    const extra = String(10n ** 24n);
+    s.logs.push([team, x, extra, String(fromBlock)]);
+    saved = JSON.stringify(s);
+    expect((await think()).notes.join()).toMatch(/the posted list is right/);
+    // A round trip that cancels out, inside the period. This fooled the first version.
+    s.logs.splice(-1, 1, [y, x, extra, String(await c.getBlockNumber())], [x, y, extra, String(await c.getBlockNumber())]);
+    saved = JSON.stringify(s);
+    expect((await think()).notes.join()).toMatch(/the posted list is right/);
 
     // The sale: too early first, then the bot says when, and by then it pays.
     await later(3610);
     p = await think();
-    expect(names(p)).not.toContain("sell shares");
+    expect(names(p)).not.toContain("fill");
     expect(p.waitUntil).toBeDefined();
     await later(Number(p.waitUntil! - (await c.getBlock()).timestamp) + 5);
     expect((await think({ maxDay: 0n })).alerts.join()).toMatch(/daily limit/);
     p = await think();
     // A small limit buys less, not nothing. Its gas weighs more, so it may need a slightly better price.
     const little = await think({ maxBuy: parseEther("0.25") });
-    const buy = little.steps.find((s) => s.name === "buy shares");
+    const buy = little.steps.find((s) => s.name === "fill");
     if (buy) expect(buy.value).toBeLessThanOrEqual(parseEther("0.25"));
     else expect(little.waitUntil).toBeGreaterThan(0n);
-    expect(names(p)).toEqual(expect.arrayContaining(["buy shares", "approve", "sell shares"]));
+    expect(names(p)).toEqual(["fill"]);
     expect(names(p)).not.toContain("push HYPE"); // later: quotes get old
+    const without = await think({ filler: undefined });
+    expect(without.alerts.join()).toMatch(/no filler/);
+    expect(names(without)).not.toContain("fill");
     // Nothing is bought for a list that is not ours.
     const other = await think({ exclude: [] });
     expect(other.alerts.join()).toMatch(/WRONG LIST/);
-    expect(names(other)).not.toContain("buy shares");
+    expect(names(other)).not.toContain("fill");
+    const shares = await balance(basket, operator);
     const before = await c.getBalance({ address: operator });
-    await act({ ...p, steps: p.steps.filter((s) => ["buy shares", "approve", "sell shares"].includes(s.name)) });
+    await act({ ...p, steps: p.steps.filter((s) => s.name === "fill") });
     const gain = (await c.getBalance({ address: operator })) - before;
     console.log("bot's gain on the sale, HYPE wei", gain);
     expect(gain).toBeGreaterThanOrEqual(0n); // after gas
+    expect(await balance(basket, operator)).toBe(shares); // none left over
 
     // Sending: only those still missing.
     p = await think();
     expect(names(p)).toContain("send shares");
-    expect(names(await think({ exclude: [] }))).not.toContain("send shares");
+    const old = await think({ exclude: [] });
+    expect(names(old)).not.toContain("send shares");
+    expect(old.alerts).toEqual([]); // too late to act: a note
+    expect(old.notes.join()).toMatch(/WRONG LIST/);
     await act({ ...p, steps: p.steps.filter((s) => s.name === "send shares") });
     const [gotX, gotY] = [await balance(basket, x), await balance(basket, y)];
     expect(Number(gotX) / Number(gotY)).toBeCloseTo(2, 1);

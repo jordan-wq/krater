@@ -12,7 +12,7 @@
 | KraterPour: overpaying for shares | Nobody else sells, so a seller waits for the top price; the admin sets a price far too high | Own selling bot; price starts at a quarter and the reference at most doubles per sale; 7-day wait; disclose |
 | KraterPour: fees left behind | A contract calls it inside a Uniswap callback, where Montra's collecting brings in nothing without failing | Only plain wallets can open rounds or give idle HYPE away (fork test) |
 | KraterPour: price pushed down | Someone fills small rounds far too cheaply so later sales buy nothing | Costs them the shares; misses raise the top price again; HYPE still goes to holders; choose the minimum round with this in mind |
-| KRATER bot (practice only so far) | Someone sells to the round between the bot's purchase and sale; a false list; the timer stops unnoticed | Limits per purchase; own-settings check before buying and sending. Open before live: one-transaction purchase and sale, an alarm outside GitHub |
+| KRATER bot (practice only so far) | Someone sells to the round between the bot's purchase and sale; a false list; the timer stops unnoticed | `PourFiller` buys and sells in one transaction or does nothing; limits per purchase; own-settings check before buying and sending. Open before live: an alarm outside GitHub |
 | KraterPour: payments stopped | Bot gone, dust wallets in the list, a basket nobody can make shares of | HYPE goes to KRATER holders through Montra; minimum holding for the list |
 | Bad arbitrage (bot removed) | Stale quote, thin pool, sandwich | Simulate first; min-profit margin; small size; guards on every call |
 | Weird tokens in a recipe | Stock token paused, issuer blocklist, revert on balanceOf | Skip frozen/paused assets; token-integration review per recipe |

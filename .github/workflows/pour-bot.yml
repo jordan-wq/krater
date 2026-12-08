@@ -2,10 +2,12 @@
 # GitHub runs the timer only from the main branch. Until the repository variable KRATER_POUR is set, every run is skipped.
 # Variables (Settings, Secrets and variables, Actions, Variables):
 #   KRATER_POUR        address of the contract
+#   KRATER_FILLER      address of the PourFiller contract
 #   KRATER_FROM_BLOCK  block at or before KRATER's launch
 #   KRATER_EXCLUDE     addresses left out of the holder list, with commas, no spaces (team wallets, lockers)
 # The repository is private, so runs use the plan's free minutes. If those run out, the runs stop, and so does the alarm below.
 # A failed run sends GitHub's failure mail. That is the alarm: read the run's log.
+# Exit code 3 is the urgent one: a wrong holder list that the admin can still cancel.
 name: KRATER bot (practice)
 on:
   schedule:
@@ -33,15 +35,22 @@ jobs:
           node-version: 26
       - run: npm ci --ignore-scripts
       # KRATER's past transfers, so a run reads only the new ones. The bot checks them against the chain.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: keeper/.transfers.json
-          key: transfers-${{ github.run_id }}
+          key: transfers-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: transfers-
       - name: Plan
         env:
           DRY_RUN: "true"
           POUR: ${{ vars.KRATER_POUR }}
+          FILLER: ${{ vars.KRATER_FILLER }}
           FROM_BLOCK: ${{ vars.KRATER_FROM_BLOCK }}
           EXCLUDE: ${{ vars.KRATER_EXCLUDE }}
-        run: npx tsx src/pour-bot.ts --target rpc --pour "$POUR" --from-block "$FROM_BLOCK" ${EXCLUDE:+--exclude "$EXCLUDE"} --cache .transfers.json --wait 65
+        run: npx tsx src/pour-bot.ts --target rpc --pour "$POUR" --from-block "$FROM_BLOCK" ${FILLER:+--filler "$FILLER"} ${EXCLUDE:+--exclude "$EXCLUDE"} --cache .transfers.json --wait 65
+      # Also after an alert, or every later run would read the same transfers again.
+      - if: always() && hashFiles('keeper/.transfers.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: keeper/.transfers.json
+          key: transfers-${{ github.run_id }}-${{ github.run_attempt }}
