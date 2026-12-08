@@ -29,6 +29,10 @@ export const SITE = {
   ],
   footerNote: 'Built on Montra. Krater is independent of Montra.',
   footerTag: 'Preview: not audited',
+  copyright: '© 2026 Krater. All rights reserved.',
+
+  // false: search engines are asked not to list the site. They can ignore it; only the login keeps people out.
+  allowSearchEngines: false,
 
   // Full https:// addresses. While one is empty, its button only says the link is not live yet.
   links: { GitHub: '', X: '' },

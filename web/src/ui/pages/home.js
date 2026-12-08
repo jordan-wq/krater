@@ -114,6 +114,7 @@ export const renderHomeBottom = (parts) => `
       <a class="brand-foot" href="#hero" aria-label="${SITE.name}, to the top">${SITE.name}</a>
       <p>${SITE.footerNote}</p>
       <p>Not audited. Nothing here is advice to buy or sell.</p>
+      <p>${SITE.copyright}</p>
     </div>
     <div class="footer-links">
       <nav aria-label="Sections of this page">${anchors(parts)}</nav>

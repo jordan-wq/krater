@@ -68,4 +68,4 @@ Tests that need a local copy of Elysium mainnet are skipped by default. [contrac
 Read [CLAUDE.md](CLAUDE.md) and [docs/HANDOFF.md](docs/HANDOFF.md) first. Nothing goes to mainnet without the founder's approval for
 that specific action. Never commit private keys or seed phrases.
 
-Third-party material is listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+All rights reserved, see [LICENSE](LICENSE). Third-party material is listed in [THIRD_PARTY.md](THIRD_PARTY.md).

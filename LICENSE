@@ -1,0 +1,9 @@
+Copyright (c) 2026 Krater. All rights reserved.
+
+This repository is private. No permission is given to use, copy, change, publish, share or sell any part of it,
+including its code, text and design, without written permission from the owner of Krater.
+
+Material made by others keeps its own licence and is not covered by this notice. See THIRD_PARTY.md, the LICENSE
+files inside .claude/skills/, and the licences of the packages listed in each package.json.
+
+The software is provided as is, without any warranty. It has not been audited.
