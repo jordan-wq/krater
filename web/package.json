@@ -7,6 +7,7 @@
     "prebuild": "node scripts/clean.mjs",
     "build": "next build --webpack",
     "start": "next start --port 3100",
+    "baskets": "node scripts/baskets.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

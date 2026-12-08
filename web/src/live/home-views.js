@@ -1,10 +1,12 @@
 // The live parts of Home: figures, basket explorer, activity and addresses. What to show is worked out in home-data.js.
 // Same rules as views.js: a missing figure is said to be missing, and every string from the API goes through esc().
+import featured from '../featured.json';
 import { SITE } from '../site';
 import { chartModel, linePath, RANGES, remember } from './chart';
 import { activityOf, ago, homeNumbers, insideOf, KINDS, recent } from './home-data';
-import { esc, isNum, num, readAt, shortWhen, usd } from './html';
+import { amount, esc, isNum, num, readAt, shortWhen, usd } from './html';
 import { isAddress } from './ids';
+import { tokenLogo, tokenName } from './tokens';
 import { change } from './views';
 
 const fixed = (n, digits) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -26,25 +28,21 @@ export const homeNumbersView = (vm, history) => homeNumbers(vm, history).map((f)
 
 // ------------------------------------------------------------------ baskets
 
-// Words about the featured baskets. Shown only while a basket holds exactly these tokens.
-const ABOUT = {
-  elon: ['EQTSLA EQSPCX', 'Two tokens tied to companies run by Elon Musk.'],
-  megacap: ['wNVDAx wSPYx wQQQx', 'One large chip maker and two stock market funds.'],
-  compute: ['wNVDAx EQSPCX EQANT EQMU', 'Four tokens around chips, AI and space.'],
-  bedrock: ['MONTRA WHYPE KNTQ', 'Three tokens the chain itself runs on.'],
-};
-const TOKEN_NAMES = {
-  EQTSLA: 'Tesla stock token', EQSPCX: 'SpaceX token', wNVDAx: 'Nvidia stock token', wSPYx: 'S&P 500 fund token',
-  wQQQx: 'Nasdaq-100 fund token', EQANT: 'Anthropic token', EQMU: 'Micron stock token', MONTRA: 'Montra token',
-  WHYPE: 'Wrapped HYPE', KNTQ: 'Kinetiq token',
-};
 const same = (a, b) => [...a].sort().join(' ') === [...b].sort().join(' ');
+/** Our own words about a basket. Shown only while it holds the tokens they were written for. */
+const aboutOf = (b, rows) => {
+  const f = featured.find((x) => x.id === b.id);
+  return f && same(f.assets.map((a) => a.symbol), rows.map((r) => r.symbol)) ? f.about : '';
+};
 
 const priceText = (n) => (n < 0.01 ? num(n) : fixed(n, 4));
 
+/** In dollars when the price of HYPE is known. The total below them says "about". */
+const tokenValue = (n, hypeUsd) => usd(n, hypeUsd).replace('about ', '') || `${num(n)} HYPE`;
+
 function inside(b, hypeUsd) {
   const m = insideOf(b);
-  const about = Object.hasOwn(ABOUT, b.id) && same(ABOUT[b.id][0].split(' '), m.rows.map((r) => r.symbol)) ? ABOUT[b.id][1] : null;
+  const about = aboutOf(b, m.rows);
   const none = {
     unpriced: '<p><strong>No total.</strong> Some tokens have no usable price.</p><p>Weights need a price for each token, so they are left out too.</p>',
     unsure: '<p><strong>No total.</strong> The tokens have prices, but the basket did not pass every check just now.</p>',
@@ -52,11 +50,12 @@ function inside(b, hypeUsd) {
   };
   return `
     <h3>Inside one ${esc(b.symbol)} share</h3>
-    ${about ? `<p class="about">${about}</p>` : '<p class="about"></p>'}
+    <p class="about">${esc(about)}</p>
     <ul class="inside">${m.rows.map((t) => `
       <li${t.weight === null ? ' class="no-weight"' : ''}>
-        <span class="t-name live-text"><strong>${esc(t.symbol)}</strong> ${Object.hasOwn(TOKEN_NAMES, t.symbol) ? esc(TOKEN_NAMES[t.symbol]) : ''}</span>
-        <span class="t-weight">${t.weight === null ? (t.priced ? 'Has a price' : 'No usable price') : `${t.weight.toFixed(1)}%`}</span>
+        ${tokenLogo(t)}
+        <span class="t-name live-text"><strong>${esc(t.symbol)}</strong> ${esc(tokenName(t.address))}<small>${amount(t.amount)} per share</small></span>
+        <span class="t-weight">${t.weight === null ? (t.priced ? 'Has a price' : 'No usable price') : `${t.weight.toFixed(1)}%`}${t.value === null ? '' : `<small>${tokenValue(t.value, hypeUsd)}</small>`}</span>
         ${t.weight === null ? '' : `<span class="t-bar"><i style="width:${Math.max(0, Math.min(100, t.weight)).toFixed(2)}%"></i></span>`}
       </li>`).join('')}
     </ul>
@@ -108,7 +107,7 @@ export function homeBasketsView(vm, summary, week, { id, range, urls }) {
     const c = dayChange(i);
     return `
       <button role="tab" type="button" id="tab-${esc(i.id)}" aria-controls="basket-panel" aria-selected="${i === item}" tabindex="${i === item ? 0 : -1}" data-live-action="home-basket" data-focus="tab-${esc(i.id)}" data-id="${esc(i.id)}">
-        <span class="p-name live-text">${esc(i.basket?.symbol ?? String(i.id).toUpperCase())}</span>
+        <span class="p-name"><span class="live-text">${esc(i.basket?.symbol ?? String(i.id).toUpperCase())}</span><span class="p-logos">${i.basket ? insideOf(i.basket).rows.map((t) => tokenLogo(t)).join('') : ''}</span></span>
         <span class="p-price">${isNum(price) ? `${priceText(price)} HYPE` : i.pending ? 'Reading…' : 'No price'}</span>
         <span class="p-change ${c ? c.tone : ''}">${c ? `${c.text}<span class="sr"> in 24 hours</span>` : ''}</span>
       </button>`;

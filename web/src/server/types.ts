@@ -85,7 +85,7 @@ export interface BasketHistory extends HistorySummary {
 }
 
 export interface Basket {
-  /** 'elon' | 'megacap' | 'compute' | 'bedrock' */
+  /** The symbol in small letters, as in ../featured.json */
   id: string;
   symbol: string;
   name: string;

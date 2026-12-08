@@ -12,6 +12,7 @@ export function renderDocsView() {
     { id: 'contracts', label: 'Contract addresses' },
     { id: 'audit', label: 'Audit status' },
     { id: 'fees', label: 'Fee table' },
+    { id: 'companies', label: 'Company names and logos' },
     { id: 'faq', label: 'FAQ' },
     { id: 'terms', label: 'Terms (Draft)' },
     { id: 'privacy', label: 'Privacy (Draft)' }
@@ -22,6 +23,7 @@ export function renderDocsView() {
     { q: 'Can the creator pull the locked liquidity?', a: 'No. Half of the launch seed locks into the basket pool in a contract with no function to take it out. A creator may still get part of the seed back by trading if nobody independent records prices. See Risks.' },
     { q: 'Why did my launch fail?', a: 'Most failed launches happen because fewer than 4 of the last 6 price periods were recorded, a token price moved past your limit, or a smart wallet was used instead of an EOA wallet. A failed launch spends only gas.' },
     { q: 'Are stock tokens real shares of Tesla, SpaceX, or Nvidia?', a: 'No. Stock tokens are third-party tokens that track stock prices. Their issuers can freeze or change them, and none of those companies endorse Krater.' },
+    { q: 'Does Krater represent the companies whose logos are shown?', a: 'No. Krater does not represent them and is not connected to them. The names and logos only show which token is which. See Company names and logos.' },
     { q: 'How long does an eruption take?', a: 'About a day or longer. Small baskets can take longer, and payouts wait when prices look wrong. Paying slowly keeps each buy small.' },
     { q: 'Is Krater part of Montra?', a: 'No. Krater is built on top of Montra on Elysium, and is independent of Montra.' }
   ];
@@ -134,6 +136,21 @@ export function renderDocsView() {
           `}
         </div>
       `;
+  } else if (sec === 'companies') {
+    bodyHtml = `
+        <div class="space-y-4">
+          <h2 class="font-display text-3xl font-normal text-parchment">Company names <em class="italic">and logos</em></h2>
+          <p class="text-sm text-parchment/85 leading-relaxed">
+            <strong class="text-parchment">Krater does not represent any company whose name or logo is shown on this site.</strong> We are not connected to, sponsored by or endorsed by these companies. The same goes for the people who run them, the companies that issue the tokens, and Montra.
+          </p>
+          <p class="text-sm text-parchment/85 leading-relaxed">
+            Names and logos belong to their owners. We show them only so that you can see which token is which.
+          </p>
+          <p class="text-sm text-parchment/85 leading-relaxed">
+            The tokens are made by others. A token with a company’s name or logo is not a share in that company, and the company did not make it for Krater.
+          </p>
+        </div>
+      `;
   } else if (sec === 'terms') {
     bodyHtml = `
         <div class="space-y-4">
@@ -143,7 +160,7 @@ export function renderDocsView() {
             This website is an interface to ownerless smart contracts on Elysium. By using it, you confirm you are legally permitted to use on-chain software in your jurisdiction, you understand the contracts are not audited, and you accept full responsibility for your wallet and transactions.
           </p>
           <p class="text-sm text-ash leading-relaxed">
-            Krater is independent of Montra and is not endorsed by Montra or any issuer of stock tokens. Nothing on this site is investment, tax, or legal advice.
+            Krater is independent of Montra and is not endorsed by Montra or any issuer of stock tokens. Krater does not represent any company whose name or logo is shown on this site. Names and logos belong to their owners. Nothing on this site is investment, tax, or legal advice.
           </p>
         </div>
       `;

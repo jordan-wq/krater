@@ -1,4 +1,5 @@
 // What the visitor has clicked or typed. One object, shared by all pages; reset when the site starts.
+import { BASKET_IDS } from '../../live/ids';
 import { SHOW_DEV_TOOLS } from '../dev-only';
 
 const initialState = () => ({
@@ -24,7 +25,7 @@ const initialState = () => ({
   kraterTradeFilter: 'all', // 'all' | 'buy' | 'sell'
   simulatedTrades: {}, // keyed by krater id,
   // Live pages
-  activeBasketId: 'elon',
+  activeBasketId: BASKET_IDS[0],
   activeLaunch: '',
   // Round 3: Portfolio, How It Works
   portfolioPreview: SHOW_DEV_TOOLS ? 'filled' : 'disconnected', // 'filled' | 'empty' | 'disconnected'
@@ -36,7 +37,7 @@ const initialState = () => ({
   ],
   howStep: 0,
   // Round 4: Docs/FAQ
-  docsSection: 'overview', // 'overview' | 'contracts' | 'audit' | 'fees' | 'faq' | 'terms' | 'privacy'
+  docsSection: 'overview', // 'overview' | 'contracts' | 'audit' | 'fees' | 'companies' | 'faq' | 'terms' | 'privacy'
   docsSearch: '',
   // Round 2: Launch flow state
   launch: {

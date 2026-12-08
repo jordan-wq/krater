@@ -1,6 +1,157 @@
 [
-  { "id": "elon", "index": 2 },
-  { "id": "megacap", "index": 3 },
-  { "id": "compute", "index": 4 },
-  { "id": "bedrock", "index": 1 }
+  {
+    "id": "elon",
+    "about": "Two tokens tied to companies run by Elon Musk.",
+    "name": "Elon",
+    "symbol": "ELON",
+    "index": 2,
+    "composite": "0x6b248CC3b33f9ca98bFe64FA2f46e18379c0CAA4",
+    "poolId": "0x3be9df9d2571896b9c9860c9dae0f5b1c60036a2f9e91500dbdbbe4c7bf1384b",
+    "claimMask": "0",
+    "assets": [
+      {
+        "address": "0x7559191F12413d122493Fe43dE6d0B4544C6579F",
+        "symbol": "EQTSLA",
+        "decimals": 8
+      },
+      {
+        "address": "0x8264c91CedFE6CC078116083d5a3e198c16B1898",
+        "symbol": "EQSPCX",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "id": "megacap",
+    "about": "One large chip maker and two stock market funds.",
+    "name": "Megacap",
+    "symbol": "MEGACAP",
+    "index": 3,
+    "composite": "0xC76051eC06D24F434D8CcA2929c90af32fEE3a66",
+    "poolId": "0xceee9335d2b6becabe0367a911d2847dc035e8522dd99585e90c87174569f6ef",
+    "claimMask": "0",
+    "assets": [
+      {
+        "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+        "symbol": "wNVDAx",
+        "decimals": 18
+      },
+      {
+        "address": "0x437c847644ff22Cbcf0eA56896aA25504Aad93b4",
+        "symbol": "wSPYx",
+        "decimals": 18
+      },
+      {
+        "address": "0x9039Ebd84eE2a0e198EB265E692390762995872C",
+        "symbol": "wQQQx",
+        "decimals": 18
+      }
+    ]
+  },
+  {
+    "id": "compute",
+    "about": "Four tokens around chips, AI and space.",
+    "name": "Compute",
+    "symbol": "COMPUTE",
+    "index": 4,
+    "composite": "0x78dcC3CD151357FAf207bdc126BeF46ef5D01df1",
+    "poolId": "0xb23e12258f949cb4a64c9ac7b85fbd6b51eedc5e7df0c39a06e0aa2e0ea6eb36",
+    "claimMask": "0",
+    "assets": [
+      {
+        "address": "0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+        "symbol": "wNVDAx",
+        "decimals": 18
+      },
+      {
+        "address": "0x529F5B123D6782f0A09f59587Bc87D86aDC65652",
+        "symbol": "EQANT",
+        "decimals": 8
+      },
+      {
+        "address": "0x8264c91CedFE6CC078116083d5a3e198c16B1898",
+        "symbol": "EQSPCX",
+        "decimals": 8
+      },
+      {
+        "address": "0x85854E22a602FFF395240d0739D42E51f542018a",
+        "symbol": "EQMU",
+        "decimals": 8
+      }
+    ]
+  },
+  {
+    "id": "bedrock",
+    "about": "Three tokens the chain itself runs on.",
+    "name": "Bedrock",
+    "symbol": "BEDROCK",
+    "index": 1,
+    "composite": "0x78688be7F30A2c57614eA3ac62ad48bCc8C69806",
+    "poolId": "0xf22b74b49eb93770bcbdfa53d80b633f26e241d745d0f1b639f803b2f1c800a6",
+    "claimMask": "1",
+    "assets": [
+      {
+        "address": "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327",
+        "symbol": "MONTRA",
+        "decimals": 18
+      },
+      {
+        "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
+        "symbol": "WHYPE",
+        "decimals": 18
+      },
+      {
+        "address": "0xe45a355d9e9cAd2aD85F2d03E3eE3102A036acF0",
+        "symbol": "KNTQ",
+        "decimals": 18
+      }
+    ]
+  },
+  {
+    "id": "aib",
+    "about": "Seven tokens around AI. Made by someone outside Montra, and very small.",
+    "name": "AI Boom",
+    "symbol": "AIB",
+    "index": 5,
+    "composite": "0xBC1f4daabAB87CEee6F9C96EEFCd8134BDDA9583",
+    "poolId": "0xc8781291327bffa6cf80343b4d905bd80c24d8b4687390bd7acd9f5748d328b2",
+    "claimMask": "0",
+    "assets": [
+      {
+        "address": "0x05a297057bC92CeA0259D87901a65284E2E32026",
+        "symbol": "EQMSFT",
+        "decimals": 8
+      },
+      {
+        "address": "0x3ADb8e7a4EDa0A1581b59AA168Aa5dbCB2880f51",
+        "symbol": "EQGOOG",
+        "decimals": 8
+      },
+      {
+        "address": "0x529F5B123D6782f0A09f59587Bc87D86aDC65652",
+        "symbol": "EQANT",
+        "decimals": 8
+      },
+      {
+        "address": "0x5CeFf5C7316067b81B537a9aE011d6882f0A558A",
+        "symbol": "EQNVDA",
+        "decimals": 8
+      },
+      {
+        "address": "0x6a62E27ea23a933990e3B444cC23809314E9991B",
+        "symbol": "EQMETA",
+        "decimals": 8
+      },
+      {
+        "address": "0x85854E22a602FFF395240d0739D42E51f542018a",
+        "symbol": "EQMU",
+        "decimals": 8
+      },
+      {
+        "address": "0xA98485140Bc6d87C74B5fd59D11F086221Cef0bC",
+        "symbol": "EQAMZN",
+        "decimals": 8
+      }
+    ]
+  }
 ]

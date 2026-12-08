@@ -8,10 +8,11 @@ import { makeGuard, makeReader, readOnlyClient, readOnlyTransport, type Reader }
 import { resolveRegistry, type Resolved } from '../../../keeper/src/registry.js';
 import { parseSitePools, type SitePools } from '../../../keeper/src/sitepools.js';
 import { ValueCalculator } from '../../../keeper/src/value.js';
-import sitePoolsFile from '../../../deployments/montra-site-pools.2026-12-06.json';
+import featured from '../featured.json';
 import { readConfig, type Config } from './config';
 import { hasMulticall3, sharingReader } from './sharing-reader';
 import type { ReadPoint } from './types';
+import { LISTED_HOOKS, withUsdcPools } from './usdc-pools';
 
 /**
  * Each kind of work has its own part of the hourly request ceiling and its own queue, so that visitors opening many old
@@ -116,12 +117,12 @@ export async function connect(config: Config = readConfig()): Promise<Record<Lan
     resolveRegistry(first, { concurrency: 2 * config.parallel }),
     hasMulticall3(first),
   ]);
-  const sitePools = parseSitePools(JSON.stringify(sitePoolsFile));
+  const sitePools = parseSitePools(JSON.stringify({ compositePools: (featured as { composite: string; poolId: string | null }[]).filter((f) => f.poolId !== null) }));
 
   const lane = (name: Lane): Chain => {
     // The public RPC answers 429 to bursts: back off up to 4 s.
     const reader = sharingReader(makeReader(client as never, { ...part(name), retries: 5 }), 
-      canPack ? { stateView: resolved.stateView, quoter: resolved.addresses.quoter } : null);
+      canPack ? { stateView: resolved.stateView, quoter: resolved.addresses.quoter, hooks: LISTED_HOOKS } : null);
     const source = new OnchainPriceSource(
       reader,
       { ...resolved.addresses, stateView: resolved.stateView, whype: resolved.whype, hooks: resolved.hooks },
@@ -130,7 +131,8 @@ export async function connect(config: Config = readConfig()): Promise<Record<Lan
     const calc = new ValueCalculator(
       reader,
       { stateView: resolved.stateView, quoter: resolved.addresses.quoter, lens: resolved.addresses.lens },
-      source,
+      // Launches cannot hold the tokens that need this, so only the featured baskets get it.
+      name === 'baskets' ? withUsdcPools(source, reader, resolved) : source,
       config.parallel,
       sitePools,
     );

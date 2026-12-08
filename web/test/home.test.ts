@@ -7,7 +7,7 @@ import launches from '../src/ui/planned/launches.js';
 import roadmap from '../src/ui/planned/roadmap.js';
 
 const NOW = 10 * 86_400;
-const IDS = ['elon', 'megacap', 'compute', 'bedrock'];
+const IDS = ['elon', 'megacap', 'compute', 'bedrock', 'aib'];
 const ADDRESS = `0x${'a'.repeat(40)}`;
 const ready = (data: unknown, over: object = {}) => ({ phase: 'ready', network: 'elysium', read: { block: '900', time: NOW }, old: false, note: null, data, ...over });
 const loading = { phase: 'loading' };
@@ -28,15 +28,15 @@ const explorer = (vm: unknown, h: unknown, week: unknown, id = 'elon', range = '
 
 describe('Home figures', () => {
   it('adds up volume and trades of every basket', () => {
-    expect(homeNumbers(prices(), history()).map((f) => [f.value, f.state])).toEqual([[50, 'ready'], [4, 'ready'], [42, 'ready'], [12, 'ready']]);
+    expect(homeNumbers(prices(), history()).map((f) => [f.value, f.state])).toEqual([[50, 'ready'], [5, 'ready'], [52.5, 'ready'], [15, 'ready']]);
   });
 
   it('keeps a real 0, and never makes one out of a missing figure', () => {
     const quiet = Object.fromEntries(IDS.map((id) => [id, { volume24hHype: 0, trades24h: 0 }]));
-    expect(homeNumbers(prices(), history(quiet)).map((f) => f.value)).toEqual([50, 4, 0, 0]);
+    expect(homeNumbers(prices(), history(quiet)).map((f) => f.value)).toEqual([50, 5, 0, 0]);
     const gap = history();
     delete (gap.data as Record<string, unknown>).compute;
-    expect(homeNumbers(prices(undefined, {}, null), gap).map((f) => [f.value, f.state])).toEqual([[null, 'missing'], [4, 'ready'], [null, 'missing'], [null, 'missing']]);
+    expect(homeNumbers(prices(undefined, {}, null), gap).map((f) => [f.value, f.state])).toEqual([[null, 'missing'], [5, 'ready'], [null, 'missing'], [null, 'missing']]);
     for (const vm of [loading, failed]) {
       const html = homeNumbersView(vm, vm);
       expect(html).not.toMatch(/data-count|>0/);
@@ -97,6 +97,14 @@ describe('Home basket explorer', () => {
     const late = { read: { block: '1', time: NOW - 1000 } };
     expect(explorer(prices(), history({}, late), ready(day(), late))).not.toContain('% in 24 hours');
     expect(explorer(prices([{ id: 'elon', basket: basket('elon', { holdings: [holding('KNTQ', 1, 100)] }) }]), history(), loading)).not.toContain('Two tokens');
+  });
+
+  it('shows amount, value and logo of each token, and picks the logo by address', () => {
+    const real = { ...holding('EQTSLA', 0.09, 60), address: '0x7559191F12413d122493Fe43dE6d0B4544C6579F' };
+    const html = explorer(prices([{ id: 'elon', basket: basket('elon', { holdings: [real, holding('EQSPCX', 0.06, 40)] }) }]), history(), loading);
+    for (const text of ['/brand/tokens/EQTSLA.svg', 'Tesla stock token', '1 per share', '<small>$4.50</small>', '<small>$3.00</small>']) expect(html).toContain(text);
+    expect(html).not.toMatch(/EQSPCX\.svg|SpaceX token/);
+    expect(explorer(prices(undefined, {}, null), history(), loading)).toContain('<small>0.09 HYPE</small>');
   });
 
   it('escapes names from the chain', () => {
