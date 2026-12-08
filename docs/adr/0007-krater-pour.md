@@ -2,6 +2,8 @@
 
 **Status: built and tested locally, 2026-12-07. Not deployed, no outside audit.** KRATER does not exist.
 
+**Partly replaced by ADR 0008 (2026-12-08):** the split is now 80/10/9/1, buying runs every 25 minutes apart from the daily list, and holders get no HYPE directly. Read "Decision", "How a round works", "If something goes wrong" and "The bot" below as history. The list, the roles, what people must trust and `PourFiller` still hold.
+
 ## Decision (founder, 2026-12-07)
 Holders do nothing but hold KRATER. Part of the fees buys shares of the season basket, and the shares are sent to their wallets. No swap, deposit, claim or signature. This replaces receipts, and it must be ready when KRATER launches, because the fee split is set then.
 

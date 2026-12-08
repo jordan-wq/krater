@@ -15,9 +15,11 @@ import { isLocalUrl, mapLimit } from "./util.js";
 const USAGE = "usage: holders-cli.ts --target fork|rpc --pour 0x... --from-block N [--round N] [--exclude 0x..,0x..] [--step 10000] [--out file]";
 const TRANSFER = parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)");
 export const POUR = parseAbi([
-  "struct Round { address basket; uint64 periodStart; uint64 periodEnd; uint64 saleStart; uint64 saleEnd; uint32 season; bool settled; bool cancelled; bytes32 root; uint128 totalWeight; uint128 sentWeight; uint128 budget; uint128 left; uint128 shares; uint128 startPrice; uint128 endPrice; uint128 minHolding; }",
+  "struct Round { address basket; uint64 periodStart; uint64 periodEnd; uint64 readyAt; bool cancelled; bytes32 root; uint128 totalWeight; uint128 sentWeight; uint128 shares; uint128 spent; uint128 minHolding; }",
   "function krater() view returns (address)",
   "function hook() view returns (address)",
+  "function burner() view returns (address)",
+  "function gasTank() view returns (address)",
   "function factory() view returns (address)",
   "function registry() view returns (address)",
   "function paidUntil() view returns (uint64)",
@@ -203,6 +205,8 @@ async function makeListOnce(client: PublicClient, a: ListArgs): Promise<HolderLi
     [DEAD, "burn address"],
     [krater, "the token itself"],
     [a.pour, "this contract"],
+    [await read<Address>("burner"), "KraterBurn"],
+    [await read<Address>("gasTank"), "KraterGas"],
     [await read<Address>("hook"), "Montra's hook"],
     // As it was at the end of the period, so an old list stays the same if Montra changes its registry.
     [await client.readContract({ address: await read<Address>("registry"), abi: OTHER, functionName: "get", args: [POOL_MANAGER_KEY], blockNumber: endBlock }), "tokens in pools"],

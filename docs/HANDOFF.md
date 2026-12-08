@@ -16,7 +16,7 @@ Original design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
 | E2 Pot contract | Built, tested and reviewed inside the project. No outside audit |
 | E3 Launcher | Built, fork-tested and reviewed inside the project. No outside audit. In `main` |
 | E4 Web page | **We are here.** On usekrater.xyz since 2026-12-07, behind the login: real figures for the five featured baskets, with token logos (see "Logos, AI Boom and the missing prices"), endpoints for launches and price readings (tried on a local fork), one file per page, and easier settings. **The founder's new Home page is live since 2026-12-07** (see "New Home page"). Reviewed once inside the project; **some findings are still open** (see "Website review"). No wallet. Sample parts stay marked |
-| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) not started. S3b (`KraterPour`, shares for holders) built and tested locally with its bot in practice mode, no outside audit |
+| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) not started. S3b (shares for holders, buy back and burn, gas paid) rebuilt on 2026-12-08 for the 80/10/9/1 split and tested locally, with its bot in practice mode, no outside audit |
 | E5 Launch form and recorder | Not started. Waits until after KRATER |
 | E6 Lawyer, outside auditor, mainnet | Not started |
 
@@ -53,7 +53,8 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 
 ## Founder decisions
 - Launches are for individuals as well as communities. Write and design for both.
-- Fee split: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
+- **KRATER's own fees (founder, 2026-12-08): 80% basket shares, 10% buy back and burn, 9% team, 1% gas. The season's basket is bought every 20 to 30 minutes, always; shares are sent about once a day.** Built, see "KRATER's contracts" below and ADR 0008. It replaces the splits named in older lines here.
+- Fee split of launches by others: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
 - Goal (founder, 2026-12-07): **what each basket share holds must grow over time from fees.** That is what feed does, so feed stays. A deepen-only pot was discussed and does not meet this. The feed and deepen parts may change (suggested to the founder: 30% feed, 10% deepen); not decided. Before mainnet, look again at ADR 0006 M-2 (a large holder for about 30 minutes can take most of what is fed in that time).
 - **Direction (founder, 2026-12-07): whoever holds the KRATER token gets a share in our own composite, which is replaced by a new one from time to time.** Draft design with the open decisions, lawyer questions and first test: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`. Nothing is built for the site, and the lawyer comes before any announcement.
 - **Order (founder, 2026-12-07): launch only KRATER and its basket first, and open launches to everyone later.** The pot and launcher are kept for that later step. Steps S1 to S5: `docs/EXECUTION_PLAN.md`. S1 is done: hold, earn, claim as shares, cash out and convert all worked on a fork using only Montra's contracts, at about 0.6% each way (results in the design). **Holders only hold (founder, same day): half of their part comes as HYPE and half as basket shares, sent to their wallets, on launch day.** Receipts were dropped. See "KraterPour" below and ADR 0007. The founder also wants a public roadmap: draft in `docs/ROADMAP_DRAFT.md`, **not to be published before the lawyer answers**. Next: S2, the lawyer and Montra, and the bot.
@@ -65,7 +66,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Use Montra's site for composite pool ids, not our own derived list. Contract addresses still come only from the sources in `CLAUDE.md`.
 
 ## Waiting on the founder
-- **Which fee split is right for KRATER?** The founder's new page says, after Montra's part: 80% basket shares for holders, 10% buy back and burn, 9% team, 1% gas. ADR 0007 and the founder's earlier choice say 35% HYPE, 35% basket shares, 10% pool, 20% team. The page shows its own split, written as live. `KraterPour` is built for the earlier idea; burning and a gas part are not built, and buybacks need the lawyer (`docs/TOKEN_PLAN.md`). No ADR or contract was changed.
+- **A server for KRATER's bot** (see "KRATER's contracts"), and the lawyer's answer about the buy back and burn.
 - **The block explorer's address.** `elysium.kinetiq.xyz` answers our checks with a bot test, so we could not confirm it. Once someone has looked, put it in `explorer` in `web/src/site.js` and the addresses on Home become links.
 - Website: feedback on the live pages. Still needed for E4: a wallet and the launch form (E5). Settings and how to change the site: `web/README.md`. Launcher design: `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
 
@@ -139,7 +140,16 @@ The one large page file was split: `web/src/ui/pages/` has one file per page, `w
 - What went to `main` with it from `phase-1`: basket dollars, charts and activity (`0051860`), the KRATER season docs and fork tests, `KraterPour` with its list tool and practice bot (`b404bac`) and `PourFiller` (`5c74d27`). Nothing is deployed on chain by a merge. The bot's GitHub timer starts to exist on `main`, but every run is skipped until the repository variable `KRATER_POUR` is set.
 - The main checkout has uncommitted edits by another session to the old `home.js`, `how-it-works.js` and `state.js`. They are not in this branch and will clash: the old `home.js` is gone, and the new one is another page.
 
+## KRATER's contracts: 80/10/9/1, buying every 25 minutes, burn, gas paid (2026-12-08)
+Asked for by the founder and built the same day, on `claude/krater-split-and-burn`. **Not merged, not deployed, no outside audit, the lawyer has not answered.** Design, limits and settings: ADR 0008.
+- `KraterPour` (rewritten) buys basket shares every 25 minutes and hands them to a daily holder list. `KraterBurn` buys KRATER and burns it. `KraterGas` pays back the gas for sending shares.
+- Tests: all 246 contract tests pass with the fork. Keeper: 188 pass without the fork, and the fork tests of the bot and the holder list pass. The keeper's other fork tests were not run again; their code did not change. Website: 109 pass, 4 skipped, the build passes. The "You hold" part was looked at in a browser at 1440 and 375 pixels; one sentence in it changed after that.
+- Reviewed twice inside the project. No high finding; everything found was fixed or is said in ADR 0008. **The last fixes were not looked at again.**
+- **For the founder to know:** buying needs 0.1 HYPE waiting, else it waits longer. One burn is at most 0.25 HYPE, about 14 a day; more waits. Buying pauses for about 12 to 24 hours when a season changes. Launch with Montra's 2% fee.
+- **Waiting on the founder:** where the bot runs. GitHub's hourly timer is too slow; it needs a small server that always runs. It stays in practice mode until then, and its live mode is separate work.
+
 ## KraterPour: shares for people who only hold (2026-12-07)
+**The first version. Its split, rounds and HYPE payouts were replaced the next day, see above.**
 Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the holder list tool in `keeper/src/holders*.ts`. Design, limits and what people must trust: ADR 0007. **In `main`, not deployed, no outside audit.**
 - Tests: 48 unit tests for it (random sequences included), 5 fork tests with Montra's live contracts (plus the filler's), and one fork test in which the contract accepts a list made by the tool.
 - On the fork, two holders who never sent a transaction got HYPE and basket shares. The round paid 0.16% above what the shares cost to make.

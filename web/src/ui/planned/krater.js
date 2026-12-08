@@ -1,12 +1,14 @@
 // Home and Docs: everything about the KRATER token. On or off: `showKrater` in src/site.js.
 // WRITTEN FOR LAUNCH DAY (founder, 2026-12-08). KRATER does not exist yet, and some of this is not built. Nobody outside
 // the team may see it before every line is true: docs/LAUNCH_CHECKLIST.md. Keep every word about KRATER in this file.
-// No buy button, no date, no address except `kraterAddress` in src/site.js. How it works: docs/adr/0007-krater-pour.md.
+// No buy button, no date, no address except `kraterAddress` in src/site.js. How it works: docs/adr/0008-split-and-fast-buying.md.
 import { SITE } from '../../site';
 import { SAMPLE } from '../shared/tags';
 
 const address = /^0x[0-9a-fA-F]{40}$/.test(SITE.kraterAddress) ? SITE.kraterAddress : '';
 const num = (n, digits = 2) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+/** A purchase of basket shares needs this much HYPE (ADR 0008). */
+const LEAST = 0.1;
 const risk = 'Less trading means less, and it can be nothing. Basket shares can lose value.';
 
 // ------------------------------------------------------------------ hold
@@ -22,38 +24,37 @@ const hold = () => `
   <section id="hold" class="wrap section" aria-labelledby="hold-title">
     <div class="head">
       <h2 id="hold-title">You hold. That is all you&nbsp;do.</h2>
-      <p>Holders of KRATER are sent basket shares, with gas covered from the round. No staking, no swapping, no claiming of shares.</p>
+      <p>Holders of KRATER are sent basket shares, about once a day, with the gas covered from the fees. No staking, no swapping, no claiming of shares.</p>
     </div>
     <div class="flow-grid" role="list" aria-label="How holding KRATER works">
       ${step(1, 'Trades pay a fee', '<p>KRATER trades on Montra. Every buy or sell pays a fee, and those fees arrive in HYPE. No trades, no fees.</p>')}
-      ${step(2, 'Fees fill &amp; 12h check', '<p>Fees add up for a round. A public list records who held KRATER, how much and for how long. Anyone gets 12 hours to check it.</p>')}
-      ${step(3, 'Buys composites &amp; burns', `
+      ${step(2, 'Buys every 25 minutes', `
+        <p>Baskets need at least ${LEAST} HYPE waiting. With less, buying waits longer.</p>
         <div class="flow-branches">
           <div class="flow-branch flow-branch-shares"><strong class="c-shares">80% → Composite buys</strong><div>Buys Season 1 basket shares for qualifying holders.</div></div>
           <div class="flow-branch flow-branch-hype"><strong class="c-hype">10% → Buy back &amp; burn</strong><div>Buys KRATER from its pool and burns it. 9% team, 1% gas.</div></div>
         </div>`)}
-      ${step(4, 'Lands in your wallet', '<p>The 1% gas slice pays to send shares straight to holders. If not enough shares can be bought, the part left over goes to KRATER holders in HYPE instead.</p>')}
+      ${step(3, 'A daily list &amp; 12h check', '<p>About once a day a public list records who held KRATER, how much and for how long. Anyone gets 12 hours to check it.</p>')}
+      ${step(4, 'Lands in your wallet', '<p>Then the shares go straight to holders, and the 1% gas slice pays for sending them. If buying stands still for two weeks, the waiting HYPE can go to KRATER holders instead.</p>')}
     </div>
-    <p class="risk flow-risk">${risk} Shares go only to wallets that held at least 10,000 KRATER on average over the round.</p>
+    <p class="risk flow-risk">${risk} Shares go only to wallets that held at least 10,000 KRATER on average since the last list.</p>
   </section>
 `;
 
 // ------------------------------------------------------------------ fees
 
-// The split on the founder's page of 2026-12-07. ADR 0007 still has an older one (docs/HANDOFF.md, "Waiting on the founder").
+// KraterPour accepts no other split (founder, 2026-12-08).
 const SPLIT = [
   { id: 'composites', pct: 80, title: 'Composite buys', color: '#6EF2C4',
-    text: 'Buys shares of the Season 1 basket and sends them to qualifying holders. If not enough shares can be bought, the HYPE left over goes to KRATER holders instead.' },
+    text: 'Buys shares of the Season 1 basket and sends them to qualifying holders. HYPE that finds no shares at a fair price is offered again 25 minutes later.' },
   { id: 'burn', pct: 10, title: 'Buy back & burn', color: '#7DB7F0',
-    text: 'Buys KRATER from its Montra pool and burns it, so fewer exist. That is no promise about the price.' },
+    text: 'Buys KRATER from its Montra pool in small amounts and burns it, so fewer exist. That is no promise about the price.' },
   { id: 'team', pct: 9, title: 'Team', color: '#8C9690',
     text: 'Pays for building, outside audits, and running Krater. Team wallets are left out of the share payouts.' },
   { id: 'gas', pct: 1, title: 'Gas', color: '#E2A84B',
     text: 'Covers the gas for sending shares straight to holder wallets, so nobody has to claim them.' },
 ];
 const ROUND = { start: 2, max: 10 };
-/** A round needs this much HYPE (ADR 0007). */
-const LEAST = 0.1;
 const esc = (s) => s.replace('&', '&amp;');
 const part = (pct) => `<span data-amount="${pct}">${num((ROUND.start * pct) / 100)} HYPE</span>`;
 
@@ -78,7 +79,7 @@ const fees = () => `
           <div class="part-text" id="part-${p.id}"${i === 0 ? '' : ' data-closed'}><p>${p.text}</p></div></li>`).join('')}
       </ul>
       <div class="round">
-        <label for="round-size">An example round ${SAMPLE} <output id="round-out" for="round-size">${num(ROUND.start, 1)} HYPE of fees</output></label>
+        <label for="round-size">An example ${SAMPLE} <output id="round-out" for="round-size">${num(ROUND.start, 1)} HYPE of fees</output></label>
         <input id="round-size" type="range" min="0" max="${ROUND.max}" step="0.1" value="${ROUND.start}" aria-describedby="round-note" />
         <p id="round-note" aria-live="polite">This is an example, not a forecast.</p>
       </div>
@@ -232,11 +233,11 @@ export default {
   contract: { name: 'KRATER token', addr: address || 'Not published yet' },
   faq: [
     { q: 'What is KRATER?', a: 'A token that trades on Montra. After Montra’s part, 80% of its trading fees buys basket shares for holders, 10% buys back and burns KRATER, 9% goes to the team and 1% pays for gas. Less trading means less, and it can be nothing.' },
-    { q: 'What do I have to do to get basket shares?', a: 'Hold KRATER. Shares go to wallets that held at least 10,000 KRATER on average over a round. There is nothing to stake or claim.' },
+    { q: 'What do I have to do to get basket shares?', a: 'Hold KRATER. Shares go to wallets that held at least 10,000 KRATER on average since the last list, and a list is made about once a day. There is nothing to stake or claim.' },
   ],
   trust: `
     <div class="trust"><h3>What you have to trust</h3>
-      <p><b>The list.</b> For basket shares, our bot writes the list of who held KRATER. The contract cannot tell a right list from a wrong one, and a wrong one could send shares to the wrong wallets. So every list is public for 12 hours before anything is bought. We can cancel a wrong one in that time, and we want other people to check it too.</p>
+      <p><b>The list.</b> For basket shares, our bot writes the list of who held KRATER. The contract cannot tell a right list from a wrong one, and a wrong one could send shares to the wrong wallets. So every list is public for 12 hours before any share is sent. We can cancel a wrong one in that time, and we want other people to check it too.</p>
       <p><b>Us.</b> The team’s admin wallet can name a new bot after 3 public days, and so a list that pays itself. Everyone can see it, but the contract does not stop it. The admin also picks each basket and its first price.</p>
       <p><b>The code.</b> It cannot be changed once it runs, so a mistake stays. It has had no outside audit.</p></div>`,
   /** Returns what to call when leaving the page. */

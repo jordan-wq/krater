@@ -33,6 +33,7 @@ interface ILaunchFees {
 /// @dev Montra FeeSplitter. `rotate` is left out on purpose.
 interface IFeeSplitter {
     function recipients() external view returns (address[] memory);
+    function shares() external view returns (uint16[] memory);
     function owed(address recipient) external view returns (uint256);
     function distribute() external returns (uint256 amount);
     function collect(address to, uint256 amount) external returns (uint256);
@@ -40,4 +41,14 @@ interface IFeeSplitter {
 
 interface ITotalSupply {
     function totalSupply() external view returns (uint256);
+}
+
+/// @dev KraterBurn and KraterGas name the KraterPour they belong to.
+interface IPourPart {
+    function pour() external view returns (address);
+}
+
+/// @dev Montra's launch token.
+interface IBurnable {
+    function burn(uint256 amount) external;
 }

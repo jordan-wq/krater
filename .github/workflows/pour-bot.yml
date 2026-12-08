@@ -6,6 +6,8 @@
 #   KRATER_FROM_BLOCK  block at or before KRATER's launch
 #   KRATER_EXCLUDE     addresses left out of the holder list, with commas, no spaces (team wallets, lockers)
 # The repository is private, so runs use the plan's free minutes. If those run out, the runs stop, and so does the alarm below.
+# Once an hour is too slow for KraterPour's sales of 25 minutes: a live bot needs a server that always runs (ADR 0008).
+# So this only plans once and checks the posted list. It does not wait for sales, which would use up the free minutes.
 # A failed run sends GitHub's failure mail. That is the alarm: read the run's log.
 # Exit code 3 is the urgent one: a wrong holder list that the admin can still cancel.
 name: KRATER bot (practice)
@@ -47,7 +49,7 @@ jobs:
           FILLER: ${{ vars.KRATER_FILLER }}
           FROM_BLOCK: ${{ vars.KRATER_FROM_BLOCK }}
           EXCLUDE: ${{ vars.KRATER_EXCLUDE }}
-        run: npx tsx src/pour-bot.ts --target rpc --pour "$POUR" --from-block "$FROM_BLOCK" ${FILLER:+--filler "$FILLER"} ${EXCLUDE:+--exclude "$EXCLUDE"} --cache .transfers.json --wait 65
+        run: npx tsx src/pour-bot.ts --target rpc --pour "$POUR" --from-block "$FROM_BLOCK" ${FILLER:+--filler "$FILLER"} ${EXCLUDE:+--exclude "$EXCLUDE"} --cache .transfers.json
       # Also after an alert, or every later run would read the same transfers again.
       - if: always() && hashFiles('keeper/.transfers.json') != ''
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
