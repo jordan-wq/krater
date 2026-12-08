@@ -4,7 +4,7 @@ export const SITE = {
   name: 'Krater',
 
   // The thin bar at the top of every page.
-  banner: { strong: 'Preview.', text: 'Not audited. No wallet or transactions yet. Anything marked Sample is made up.' },
+  banner: { strong: 'Not audited.', text: 'Tokens can lose value. Open launches are coming soon.' },
   testChainBanner: 'Local test chain. These figures come from a test copy of Elysium, not the real network.',
 
   // Menu at the top on a computer. `page` is the page's address.
@@ -28,7 +28,7 @@ export const SITE = {
     { page: 'privacy', label: 'Privacy' },
   ],
   footerNote: 'Built on Montra. Krater is independent of Montra.',
-  footerTag: 'Preview: not audited',
+  footerTag: 'Not audited',
   copyright: '© 2026 Krater. All rights reserved.',
 
   // false: search engines are asked not to list the site. They can ignore it; only the login keeps people out.
@@ -38,10 +38,17 @@ export const SITE = {
   links: { GitHub: '', X: '' },
 
   // Parts of the Home page. One that is false is not in the files sent to visitors at all (web/README.md, "Planned parts").
-  // showKrater and showRoadmap must be false before the site is public, until the lawyer has answered.
+  // They are written as if KRATER had launched. Before the site is public, every line must be true (docs/LAUNCH_CHECKLIST.md),
+  // or showKrater and showRoadmap must be false.
   showKrater: true,
   showRoadmap: true,
   showLaunches: true,
+  // KRATER's real address (0x...), once it exists. The build stops if search engines are allowed while this is empty.
+  kraterAddress: '',
+  // The wallet button and the portfolio page. Leave false until a real wallet connection is built: now it is only a made-up example.
+  showWallet: false,
+  // Open launches: anyone launching a token. false: every page says "coming soon" and the launch form cannot be sent.
+  openLaunches: false,
   // false: Home is a still page. Visitors who ask their device for less motion always get that.
   homeMotion: true,
   // The block explorer's address (https://..., no / at the end). While empty, Home shows addresses to copy, without links.

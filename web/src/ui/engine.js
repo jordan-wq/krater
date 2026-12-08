@@ -21,6 +21,7 @@ import { bindPortfolio, renderPortfolioPage } from './pages/portfolio';
 import { renderRisksView } from './pages/risks';
 import { renderNetworkStatusView } from './pages/status';
 // next.config.ts replaces these three with planned/off.js when they are switched off in src/site.js.
+import { MARK } from './shared/mark';
 import krater from './planned/krater';
 import launches from './planned/launches';
 import roadmap from './planned/roadmap';
@@ -49,7 +50,7 @@ export function mountPreview() {
   const walletBtn = document.getElementById('wallet-btn');
   const networkPillBtn = document.getElementById('network-pill-btn');
 
-  document.getElementById('header-logo-vessel').innerHTML = renderVesselSVG({ fillPct: 64, state: 'filling', size: 28 });
+  document.getElementById('header-logo-vessel').innerHTML = MARK;
 
   function updateNavHighlights() {
     document.querySelectorAll('.nav-link').forEach(btn => {
@@ -63,7 +64,7 @@ export function mountPreview() {
       btn.classList.toggle('text-mint', active);
       btn.classList.toggle('text-ash', !active);
     });
-    walletBtn.textContent = state.walletConnected ? state.walletAddress : 'Connect wallet';
+    if (walletBtn) walletBtn.textContent = state.walletConnected ? state.walletAddress : 'Connect wallet';
   }
 
   function renderApp() {
@@ -88,7 +89,7 @@ export function mountPreview() {
       mainEl.innerHTML = renderLaunchView();
     } else if (state.route === 'basket') {
       mainEl.innerHTML = renderFeaturedBasketView();
-    } else if (state.route === 'portfolio') {
+    } else if (state.route === 'portfolio' && SITE.showWallet) {
       mainEl.innerHTML = renderPortfolioPage();
     } else if (state.route === 'how-it-works') {
       mainEl.innerHTML = renderHowItWorksView();
@@ -172,7 +173,7 @@ export function mountPreview() {
     listen(el, 'click', () => {
       const url = SITE.links[el.dataset.external];
       if (url?.startsWith('https://')) window.open(url, '_blank', 'noopener,noreferrer');
-      else showToast(`${el.dataset.external} link is disabled in this design preview.`);
+      else showToast(`${el.dataset.external} link is not open yet.`);
     });
   });
 
@@ -188,7 +189,7 @@ export function mountPreview() {
     if (btn) btn.addEventListener('click', () => { closeModal(); navigate('status'); });
   });
 
-  listen(walletBtn, 'click', () => {
+  if (walletBtn) listen(walletBtn, 'click', () => {
     if (state.walletConnected) {
       openModal('Sample wallet connected', `
         <div class="bg-obsidian p-3 rounded-lg border border-ash/20 tnum text-sm text-parchment">${state.walletAddress}</div>
@@ -208,7 +209,7 @@ export function mountPreview() {
     } else {
       openModal('Connect a wallet', `
         <p class="text-xs text-ash">Choose a sample wallet to preview connected states. Standard EOA wallets only; smart wallets are not supported in v1.</p>
-        <button type="button" id="modal-connect-eoa" class="w-full h-11 px-4 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">
+        <button type="button" id="modal-connect-eoa" class="w-full h-11 px-4 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">
           Connect sample EOA wallet (0x7a3F...91eC)
         </button>
       `);

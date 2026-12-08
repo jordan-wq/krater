@@ -1,6 +1,6 @@
 # Where Krater stands
 
-**Last updated: 2026-12-07.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
+**Last updated: 2026-12-08.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
 If it disagrees with the code or `git log`, trust those and fix this file.
 
 ## What we are building
@@ -65,7 +65,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Use Montra's site for composite pool ids, not our own derived list. Contract addresses still come only from the sources in `CLAUDE.md`.
 
 ## Waiting on the founder
-- **Which fee split is right for KRATER?** The founder's new page says, after Montra's part: 80% basket shares for holders, 10% buy back and burn, 9% team, 1% gas. ADR 0007 and the founder's earlier choice say 35% HYPE, 35% basket shares, 10% pool, 20% team. The page shows its own split, marked Planned. `KraterPour` is built for the earlier idea; burning and a gas part are not built, and buybacks need the lawyer (`docs/TOKEN_PLAN.md`). No ADR or contract was changed.
+- **Which fee split is right for KRATER?** The founder's new page says, after Montra's part: 80% basket shares for holders, 10% buy back and burn, 9% team, 1% gas. ADR 0007 and the founder's earlier choice say 35% HYPE, 35% basket shares, 10% pool, 20% team. The page shows its own split, written as live. `KraterPour` is built for the earlier idea; burning and a gas part are not built, and buybacks need the lawyer (`docs/TOKEN_PLAN.md`). No ADR or contract was changed.
 - **The block explorer's address.** `elysium.kinetiq.xyz` answers our checks with a bot test, so we could not confirm it. Once someone has looked, put it in `explorer` in `web/src/site.js` and the addresses on Home become links.
 - Website: feedback on the live pages. Still needed for E4: a wallet and the launch form (E5). Settings and how to change the site: `web/README.md`. Launcher design: `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
 
@@ -109,7 +109,7 @@ Fixed:
 Still open, do these next:
 1. **Old figures can look current** after a tab was hidden or a page is opened again, until the next answer comes (`web/src/live/store.js`).
 2. **Risks page says things the site does not do:** a country reminder, a "who holds shares" breakdown on every launch page, and how much trading is still needed (`web/src/ui/pages/risks.js`).
-3. **The launch form's pretend launch** gives a text to share that says "Launched ... on Krater", and the pretend wallet in the top bar is not marked Sample (`web/src/ui/pages/launch-form.js`, `engine.js`).
+3. Solved on 2026-12-08: the launch form cannot be sent and the pretend wallet is gone (`openLaunches` and `showWallet` in `web/src/site.js`).
 4. **A launched token can call itself "NVDA".** Show the address beside each token in a basket and mark the launch's own token (`web/src/live/views.js`).
 5. Wrong words: "not every token has a price" when the reason is another one, and "Not read" when the chain did answer.
 6. The made-up kraters come back for a moment while Explore loads another page of launches.
@@ -119,9 +119,18 @@ Still open, do these next:
 ## Website code layout (2026-12-07)
 The one large page file was split: `web/src/ui/pages/` has one file per page, `web/src/ui/shared/` the common pieces, `web/src/ui/engine.js` starts the site (the folder was `web/src/preview/`). Which file to edit: `web/README.md`. Old and new code drew identical pages in a temporary comparison test (not kept); tests, typecheck and build passed. The page files themselves were not reviewed in full. `web/src/live/views.js` was not split.
 
+### Launch words, mint and the top bar (asked for by the founder, built 2026-12-08)
+**Not independently reviewed.** The founder wants the site to speak as if we have launched, because the public will only see it once we have.
+- **The site now says things that are not true yet. `docs/LAUNCH_CHECKLIST.md` must be done before anyone outside the team can see it.** This replaces the older notes that KRATER is marked "Planned".
+- Open launches are "coming soon" in the top bar, the headline, their own section, the roadmap, Explore, Launch, How it works and Docs.
+- The pretend wallet, Portfolio and the pretend launch are switched off, because without the "Preview" banner they looked real. "Not audited", the risk lines and the Sample marks stay.
+- Terracotta is gone. Mint is the main colour, sky blue the second one in charts. The top picture was recoloured from the original (in git).
+- Top bar: one logo on all pages, larger and level with the name, links in the middle.
+- The roadmap still promises an outside audit before any contract of ours holds people's tokens. So KRATER's payouts need that audit first.
+
 ### New Home page (founder chose it 2026-12-07, built the same day)
 **Merged and live through https://github.com/jordan-wq/krater/pull/3 (`0cecc2c`), not independently reviewed.** The founder's page is now Home, with live figures. How it works, what is live and what is an example: `web/README.md`, "The Home page".
-- KRATER, roadmap and launches are **on** in `web/src/site.js`, as in the founder's file. That is only for the team behind the login. **Switch `showKrater` and `showRoadmap` off before the site is public, until the lawyer has answered.** Off leaves the text out of the build; tried on 2026-12-07 with all three off: none of the words searched for was left in the built files.
+- KRATER, roadmap and launches are **on** in `web/src/site.js`. That is only for the team behind the login. **Before the site is public: `docs/LAUNCH_CHECKLIST.md`, or switch `showKrater` and `showRoadmap` off.** Off leaves the text out of the build; tried on 2026-12-07 with all three off: none of the words searched for was left in the built files.
 - The first site was archived at the founder's request: git tag `archive/first-site`. Its Home page about launching (`/launch-home` for a short while) was then taken off the site. Explore, the launch form and the other pages stay.
 - Words that were untrue or promised too much were corrected: the list is in the pull request.
 - Tests: website 96 passed, 6 skipped; typecheck and build pass. Looked at in a browser from a local build with real data at 375, 768, 1280 and 1440 pixels. Prices, weights, volume, trades and addresses compared with the API. Also tried: less motion, keyboard, readings that fail or get old, settings on and off, and all other pages opened from Home.

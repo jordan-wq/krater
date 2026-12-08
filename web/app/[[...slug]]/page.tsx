@@ -1,10 +1,12 @@
 import { notFound } from 'next/navigation';
 import { BASKET_IDS, isAddress } from '../../src/live/ids';
 import { SHOW_DEV_TOOLS } from '../../src/ui/dev-only';
+import { SITE } from '../../src/site';
 import { KRATERS } from '../../src/ui/sample-data';
 
 const PAGES = [
-  'explore', 'launch', 'portfolio', 'how-it-works', 'risks', 'status', 'docs', 'terms', 'privacy',
+  'explore', 'launch', 'how-it-works', 'risks', 'status', 'docs', 'terms', 'privacy',
+  ...(SITE.showWallet ? ['portfolio'] : []),
   ...(SHOW_DEV_TOOLS ? ['design-system'] : []),
 ];
 

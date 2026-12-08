@@ -1,5 +1,6 @@
 // Launch form: /launch
 import { sampleTag } from '../../live/html';
+import { SITE } from '../../site';
 import { SHOW_DEV_TOOLS } from '../dev-only';
 import { AVAILABLE_TOKENS, KRATERS } from '../sample-data';
 import { renderStateBadge, renderWeightBar } from '../shared/cards';
@@ -45,7 +46,7 @@ function getLaunchWeightsArray() {
   const L = state.launch;
   const sym = esc((L.symbol || 'NEW').trim().toUpperCase().slice(0, 8) || 'NEW');
   const list = [
-    { sym, pct: L.newTokenPct, color: '#E0683C' },
+    { sym, pct: L.newTokenPct, color: '#7DB7F0' },
     { sym: 'HYPE', pct: L.hypePct, color: '#8C9690' }
   ];
   L.extras.forEach(ex => {
@@ -161,7 +162,7 @@ export function renderLaunchView() {
           const active = btn.id.startsWith('error:')
             ? (L.phase === 'error' && L.errorType === btn.id.split(':')[1])
             : L.phase === btn.id;
-          return `<button type="button" data-launch-phase="${btn.id}" class="px-2.5 h-8 rounded-lg text-xs font-medium transition-colors ${active ? 'bg-terracotta text-obsidian font-semibold' : 'bg-obsidian border border-ash/25 text-ash hover:text-parchment'}">${btn.label}</button>`;
+          return `<button type="button" data-launch-phase="${btn.id}" class="px-2.5 h-8 rounded-lg text-xs font-medium transition-colors ${active ? 'bg-accent text-obsidian font-semibold' : 'bg-obsidian border border-ash/25 text-ash hover:text-parchment'}">${btn.label}</button>`;
         }).join('')}
         </div>
       </div>
@@ -180,12 +181,12 @@ export function renderLaunchView() {
             <div class="flex justify-center">${renderVesselSVG({ fillPct: 48, state: 'filling', size: 96 })}</div>
             <div>
               <h1 class="font-display text-2xl font-normal">Launching ${L.name} (${L.symbol.toUpperCase()})</h1>
-              <p class="text-sm text-ash mt-1">Design preview. No transaction is being sent.</p>
+              <p class="text-sm text-ash mt-1">Example. No transaction is being sent.</p>
             </div>
             <div class="space-y-3 text-left">
               ${steps.map((st, idx) => `
                 <div class="p-3.5 rounded-lg bg-obsidian border ${idx <= L.progressStep ? 'border-mint/45' : 'border-ash/20'} flex items-start gap-3">
-                  <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${idx < L.progressStep ? 'bg-mint text-obsidian' : idx === L.progressStep ? 'bg-terracotta text-obsidian' : 'bg-basalt text-ash'}">${idx < L.progressStep ? '✓' : idx + 1}</span>
+                  <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${idx < L.progressStep ? 'bg-mint text-obsidian' : idx === L.progressStep ? 'bg-accent text-obsidian' : 'bg-basalt text-ash'}">${idx < L.progressStep ? '✓' : idx + 1}</span>
                   <div>
                     <div class="text-sm font-medium text-parchment">${st.title}</div>
                     <div class="text-xs text-ash mt-0.5">${st.desc}</div>
@@ -194,7 +195,7 @@ export function renderLaunchView() {
               `).join('')}
             </div>
             <div class="flex justify-center gap-3 pt-2">
-              <button type="button" data-launch-phase="success" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">Simulate confirmation</button>
+              <button type="button" data-launch-phase="success" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">Simulate confirmation</button>
               <button type="button" data-launch-phase="form" class="px-5 h-11 rounded-lg bg-obsidian border border-ash/30 text-parchment text-sm font-medium">Back to form</button>
             </div>
           </div>
@@ -219,7 +220,7 @@ export function renderLaunchView() {
             </div>
 
             <!-- Share card -->
-            <div class="card-surface p-6 border-terracotta/45 space-y-5">
+            <div class="card-surface p-6 border-sky/45 space-y-5">
               <div class="flex flex-col sm:flex-row items-center gap-5">
                 ${renderVesselSVG({ fillPct: 0, state: 'filling', size: 96 })}
                 <div class="flex-1 text-center sm:text-left space-y-2 w-full">
@@ -229,7 +230,7 @@ export function renderLaunchView() {
                 </div>
               </div>
               <div class="flex flex-wrap gap-3 pt-4 border-t border-ash/20">
-                <button type="button" id="launch-open-new-krater" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">
+                <button type="button" id="launch-open-new-krater" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">
                   Open ${L.symbol.toUpperCase()} krater page
                 </button>
                 <button type="button" data-copy="${shareText.replace(/"/g, '&quot;')}" data-copy-label="Share text copied." class="px-5 h-11 rounded-lg bg-obsidian border border-ash/30 hover:border-mint text-parchment text-sm font-medium">
@@ -267,7 +268,7 @@ export function renderLaunchView() {
               <strong class="text-parchment">A failed launch spends only gas.</strong> Your ${seedNum.toFixed(2)} HYPE seed stayed in your wallet.
             </div>
             <div class="flex flex-wrap gap-3 pt-1">
-              <button type="button" data-launch-phase="form" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">
+              <button type="button" data-launch-phase="form" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">
                 Fix and try again
               </button>
               <button type="button" data-nav="status" class="px-5 h-11 rounded-lg bg-obsidian border border-ash/30 hover:border-mint text-parchment text-sm font-medium">
@@ -279,13 +280,15 @@ export function renderLaunchView() {
       `;
   }
 
+  const ready = canLaunch && SITE.openLaunches;
+
   // DEFAULT PHASE: 6-step numbered form (left) + sticky live preview (right)
   return `
       <div class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <h1 class="font-display text-4xl sm:text-5xl font-normal text-parchment">Launch a token + <em class="italic font-normal">basket</em></h1>
-            <p class="text-sm text-ash mt-1">One transaction on Elysium. No Krater fee, no creator fee, and no owner key.</p>
+            <p class="text-sm text-ash mt-1">${SITE.openLaunches ? '' : '<strong class="text-mint">Open launches are coming soon.</strong> Try the form now: nothing is sent. '}One transaction on Elysium. No Krater fee, no creator fee, and no owner key.</p>
           </div>
         </div>
 
@@ -298,7 +301,7 @@ export function renderLaunchView() {
             <!-- 1. Identity -->
             <section class="card-surface p-5 sm:p-6 space-y-4" aria-labelledby="launch-step-1">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-terracotta text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">1</span>
+                <span class="w-7 h-7 rounded-full bg-accent text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">1</span>
                 <h2 id="launch-step-1" class="font-display text-lg font-normal">Identity</h2>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -339,7 +342,7 @@ export function renderLaunchView() {
             <section class="card-surface p-5 sm:p-6 space-y-5" aria-labelledby="launch-step-2">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                  <span class="w-7 h-7 rounded-full bg-terracotta text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">2</span>
+                  <span class="w-7 h-7 rounded-full bg-accent text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">2</span>
                   <h2 id="launch-step-2" class="font-display text-lg font-normal">Basket mix</h2>
                 </div>
                 <span class="tnum text-xs font-semibold ${totalWeight === 100 ? 'text-mint' : 'text-amberMuted'}">Total: ${totalWeight}%</span>
@@ -355,7 +358,7 @@ export function renderLaunchView() {
                   { id: 'simple', label: 'Just my token + HYPE', sub: 'No stock tokens' },
                   { id: 'custom', label: 'Custom mix', sub: 'Pick up to 6 extra tokens' }
                 ].map(p => `
-                    <button type="button" data-launch-pack="${p.id}" class="text-left p-3 rounded-lg border transition-colors ${L.pack === p.id ? 'bg-obsidian border-terracotta text-parchment' : 'bg-obsidian/60 border-ash/25 text-ash hover:border-ash/50'}">
+                    <button type="button" data-launch-pack="${p.id}" class="text-left p-3 rounded-lg border transition-colors ${L.pack === p.id ? 'bg-obsidian border-sky text-parchment' : 'bg-obsidian/60 border-ash/25 text-ash hover:border-ash/50'}">
                       <div class="text-sm font-semibold text-parchment">${p.label}</div>
                       <div class="text-xs text-ash mt-0.5">${p.sub}</div>
                     </button>
@@ -373,7 +376,7 @@ export function renderLaunchView() {
                 <div class="space-y-1.5">
                   <div class="flex justify-between text-sm">
                     <label for="slider-new" class="font-medium text-parchment">${(L.symbol || 'NEW').toUpperCase()} (new token)</label>
-                    <span class="tnum font-semibold text-terracotta">${L.newTokenPct}%</span>
+                    <span class="tnum font-semibold text-sky">${L.newTokenPct}%</span>
                   </div>
                   <input id="slider-new" data-weight-slider="newToken" type="range" min="20" max="50" value="${L.newTokenPct}" class="krater-range w-full" />
                 </div>
@@ -419,7 +422,7 @@ export function renderLaunchView() {
             <!-- 3. Seed -->
             <section class="card-surface p-5 sm:p-6 space-y-4" aria-labelledby="launch-step-3">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-terracotta text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">3</span>
+                <span class="w-7 h-7 rounded-full bg-accent text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">3</span>
                 <h2 id="launch-step-3" class="font-display text-lg font-normal">Seed HYPE</h2>
               </div>
 
@@ -443,8 +446,8 @@ export function renderLaunchView() {
                   <div class="tnum font-display text-lg font-normal text-parchment mt-1">${halfSeed.toFixed(2)} HYPE</div>
                   <div class="text-xs text-ash mt-0.5">Buys the starting mix for ${L.basketName}</div>
                 </div>
-                <div class="bg-obsidian rounded-lg p-3.5 border border-terracotta/45">
-                  <div class="text-xs text-terracotta font-medium">Half to the pool (50%)</div>
+                <div class="bg-obsidian rounded-lg p-3.5 border border-sky/45">
+                  <div class="text-xs text-sky font-medium">Half to the pool (50%)</div>
                   <div class="tnum font-display text-lg font-normal text-parchment mt-1">${halfSeed.toFixed(2)} HYPE</div>
                   <div class="text-xs text-ash mt-0.5">Locked liquidity the contract cannot remove</div>
                 </div>
@@ -458,12 +461,12 @@ export function renderLaunchView() {
             <!-- 4. Fees -->
             <section class="card-surface p-5 sm:p-6 space-y-4" aria-labelledby="launch-step-4">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-terracotta text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">4</span>
+                <span class="w-7 h-7 rounded-full bg-accent text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">4</span>
                 <h2 id="launch-step-4" class="font-display text-lg font-normal">Trading fee</h2>
               </div>
               <div class="grid grid-cols-4 gap-2" role="group" aria-label="Select token trading fee">
                 ${[1, 2, 3, 5].map(pct => `
-                  <button type="button" data-launch-fee="${pct}" class="h-11 rounded-lg text-sm font-semibold tnum border transition-colors ${L.feePct === pct ? 'bg-terracotta border-terracotta text-obsidian' : 'bg-obsidian border-ash/25 text-parchment hover:border-ash/50'}">${pct}%${pct === 2 ? ' (default)' : ''}</button>
+                  <button type="button" data-launch-fee="${pct}" class="h-11 rounded-lg text-sm font-semibold tnum border transition-colors ${L.feePct === pct ? 'bg-accent border-accent text-obsidian' : 'bg-obsidian border-ash/25 text-parchment hover:border-ash/50'}">${pct}%${pct === 2 ? ' (default)' : ''}</button>
                 `).join('')}
               </div>
               <div class="bg-obsidian rounded-lg p-4 border border-ash/20 space-y-2">
@@ -472,7 +475,7 @@ export function renderLaunchView() {
                   <div><span class="text-ash block">Montra</span><strong class="text-parchment">${montraPart.toFixed(2)} HYPE</strong></div>
                   <div><span class="text-mint block">Holders (60%)</span><strong class="text-mint">${holdersPart.toFixed(2)} HYPE</strong></div>
                   <div><span class="text-parchment block">Feed (20%)</span><strong class="text-parchment">${feedPart.toFixed(2)} HYPE</strong></div>
-                  <div><span class="text-terracotta block">Deepen (20%)</span><strong class="text-terracotta">${deepenPart.toFixed(2)} HYPE</strong></div>
+                  <div><span class="text-sky block">Deepen (20%)</span><strong class="text-sky">${deepenPart.toFixed(2)} HYPE</strong></div>
                 </div>
               </div>
             </section>
@@ -481,7 +484,7 @@ export function renderLaunchView() {
             <section class="card-surface p-5 sm:p-6 space-y-3" aria-labelledby="launch-step-5">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                  <span class="w-7 h-7 rounded-full bg-terracotta text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">5</span>
+                  <span class="w-7 h-7 rounded-full bg-accent text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">5</span>
                   <h2 id="launch-step-5" class="font-display text-lg font-normal">Anti-snipe</h2>
                 </div>
                 <span class="px-2.5 py-0.5 rounded bg-mint/15 border border-mint/45 text-mint text-xs font-semibold">Always on</span>
@@ -499,7 +502,7 @@ export function renderLaunchView() {
             <!-- 6. Review -->
             <section class="card-surface p-5 sm:p-6 space-y-5" aria-labelledby="launch-step-6">
               <div class="flex items-center gap-3">
-                <span class="w-7 h-7 rounded-full bg-terracotta text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">6</span>
+                <span class="w-7 h-7 rounded-full bg-accent text-obsidian font-display font-normal text-xs flex items-center justify-center shrink-0">6</span>
                 <h2 id="launch-step-6" class="font-display text-lg font-normal">Review &amp; launch</h2>
               </div>
 
@@ -519,21 +522,21 @@ export function renderLaunchView() {
               <!-- 3 Plain Checkboxes -->
               <div class="space-y-3">
                 <label class="flex items-start gap-3 text-sm text-parchment/90 cursor-pointer">
-                  <input type="checkbox" data-launch-check="c1" ${L.checks.c1 ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 accent-[#E0683C]" />
+                  <input type="checkbox" data-launch-check="c1" ${L.checks.c1 ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 accent-accent" />
                   <span>I understand my ${seedNum.toFixed(2)} HYPE seed is spent and cannot be taken back.</span>
                 </label>
                 <label class="flex items-start gap-3 text-sm text-parchment/90 cursor-pointer">
-                  <input type="checkbox" data-launch-check="c2" ${L.checks.c2 ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 accent-[#E0683C]" />
+                  <input type="checkbox" data-launch-check="c2" ${L.checks.c2 ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 accent-accent" />
                   <span>I understand I receive no tokens or basket shares from the launch itself.</span>
                 </label>
                 <label class="flex items-start gap-3 text-sm text-parchment/90 cursor-pointer">
-                  <input type="checkbox" data-launch-check="c3" ${L.checks.c3 ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 accent-[#E0683C]" />
+                  <input type="checkbox" data-launch-check="c3" ${L.checks.c3 ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 accent-accent" />
                   <span>I understand the contracts are not audited yet and have no owner.</span>
                 </label>
               </div>
 
-              <button type="button" id="launch-submit-btn" ${canLaunch ? '' : 'disabled'} class="w-full h-12 rounded-lg font-semibold text-sm sm:text-base transition-colors ${canLaunch ? 'bg-terracotta hover:bg-terracottaHover text-obsidian' : 'bg-obsidian border border-ash/20 text-ash/60 cursor-not-allowed'}">
-                ${canLaunch ? `Launch ${L.symbol.toUpperCase()} + ${L.basketSymbol.toUpperCase()} (${seedNum.toFixed(2)} HYPE)` : 'Check all three boxes above to launch'}
+              <button type="button" id="launch-submit-btn" ${ready ? '' : 'disabled'} class="w-full h-12 rounded-lg font-semibold text-sm sm:text-base transition-colors ${ready ? 'bg-accent hover:bg-accentHover text-obsidian' : 'bg-obsidian border border-ash/20 text-ash/60 cursor-not-allowed'}">
+                ${!SITE.openLaunches ? 'Open launches are coming soon' : canLaunch ? `Launch ${L.symbol.toUpperCase()} + ${L.basketSymbol.toUpperCase()} (${seedNum.toFixed(2)} HYPE)` : 'Check all three boxes above to launch'}
               </button>
               <p class="text-xs text-ash text-center">A failed launch spends only gas.</p>
             </section>
@@ -549,7 +552,7 @@ export function renderLaunchView() {
               </div>
               <div class="flex items-start gap-3">
                 <div class="w-10 h-10 rounded-lg bg-obsidian border border-ash/30 flex items-center justify-center shrink-0">
-                  <span class="font-display font-normal text-xs text-terracotta">${(L.symbol || 'NEW').slice(0, 2).toUpperCase()}</span>
+                  <span class="font-display font-normal text-xs text-sky">${(L.symbol || 'NEW').slice(0, 2).toUpperCase()}</span>
                 </div>
                 <div class="min-w-0">
                   <div class="font-display font-normal text-base text-parchment break-words">${L.name || 'Untitled Token'} <span class="font-sans text-xs text-ash">${(L.symbol || 'NEW').toUpperCase()}</span></div>

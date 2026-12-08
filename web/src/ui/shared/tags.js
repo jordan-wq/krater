@@ -1,3 +1,3 @@
-// The two labels on Home. Sample: made-up figures. Planned: does not exist yet.
+// The two labels on Home. Sample: made-up figures. Coming soon: cannot be used yet.
 export const SAMPLE = '<span class="tag tag-sample">Sample</span>';
-export const PLANNED = '<span class="tag tag-planned">Planned</span>';
+export const SOON = '<span class="tag tag-soon">Coming soon</span>';

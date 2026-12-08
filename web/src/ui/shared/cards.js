@@ -16,8 +16,8 @@ export function renderStateBadge(vState, eruptHour, waitReason) {
       </span>`;
   }
   if (vState === 'erupting') {
-    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-terracotta/20 border border-terracotta/50 text-parchment">
-        <svg class="w-3.5 h-3.5 text-terracotta" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M8 3L4.5 6.5M8 3L11.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-sky/20 border border-sky/50 text-parchment">
+        <svg class="w-3.5 h-3.5 text-sky" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M8 3L4.5 6.5M8 3L11.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Erupting · ${eruptHour || 14}/24h
       </span>`;
   }
@@ -70,7 +70,7 @@ export function renderGapText(gapPct) {
 }
 
 export function renderTokenEmblem(symbol, category) {
-  const accent = category === 'meme' ? '#E0683C' : '#6EF2C4';
+  const accent = category === 'meme' ? '#7DB7F0' : '#6EF2C4';
   const initials = symbol.slice(0, 2);
   return `
       <div class="w-9 h-9 rounded-lg bg-obsidian border border-ash/30 flex items-center justify-center shrink-0 relative" aria-hidden="true">
