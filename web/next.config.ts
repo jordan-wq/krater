@@ -4,7 +4,20 @@ import { SITE } from './src/site.js';
 
 // Server code imports the chain-reading code in ../keeper/src, whose ".js" import paths mean its ".ts" files.
 // Turbopack cannot do that mapping yet, so dev and build use webpack (see package.json).
+// Sent with every page, picture and API answer. frame-ancestors stops other sites from showing ours inside theirs.
+// There is no script-src: Next writes scripts into the page, so a useful rule needs a new code for every visit.
+const HEADERS = [
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+  ...(SITE.allowSearchEngines ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]),
+];
+
 export default {
+  poweredByHeader: false,
+  headers: async () => [{ source: '/:path*', headers: HEADERS }],
   experimental: { externalDir: true, extensionAlias: { '.js': ['.ts', '.js'] } },
   webpack(config, { isServer, dev }) {
     // A planned part that is switched off is replaced by an empty file, so its words never reach a visitor's browser.

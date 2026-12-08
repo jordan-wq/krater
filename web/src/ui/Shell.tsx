@@ -94,6 +94,8 @@ export function Shell() {
               )}
             </div>
             <div className="text-xs text-ash flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{SITE.copyright}</span>
+              <span className="hidden sm:inline" aria-hidden="true">·</span>
               <span>{SITE.footerNote}</span>
               <span className="hidden sm:inline" aria-hidden="true">·</span>
               <span className="px-2 py-0.5 rounded border border-ash/25 text-ash">{SITE.footerTag}</span>

@@ -45,6 +45,12 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - **Most important open point:** the "locked" seed is only protected against a creator trading part of it back if independent people record prices. Two recorders at random times are a condition for deployment, and the page must show real current values, not the seed. Details: the launcher design.
 - Left for later stages: recorders and keepers (E5), the web page (E4), a deploy script, checking the token list and Elysium's gas limit per transaction again before deploying.
 
+## Secrets and copying (checked 2026-12-07)
+- A pattern search of all git history and the browser files found no keys or passwords. The repository is private and only the founder has access. Not a full security audit.
+- `LICENSE` says all rights reserved, in the name "Krater". **For the lawyer:** the legal owner's name and the wording.
+- The Vercel project has one "automation bypass" secret (made 2026-12-07, not in git) that skips the login. The founder was told to delete it if unused.
+- Search engines are asked not to list the site (`allowSearchEngines` in `web/src/site.js`).
+
 ## Founder decisions
 - Launches are for individuals as well as communities. Write and design for both.
 - Fee split: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
@@ -98,7 +104,7 @@ Still open, do these next:
 4. **A launched token can call itself "NVDA".** Show the address beside each token in a basket and mark the launch's own token (`web/src/live/views.js`).
 5. Wrong words: "not every token has a price" when the reason is another one, and "Not read" when the chain did answer.
 6. The made-up kraters come back for a moment while Explore loads another page of launches.
-7. No browser security headers (`web/next.config.ts`).
+7. Browser security headers: basic ones added on 2026-12-07 (no showing inside other sites, no type guessing, camera and the like off). **Still missing: a rule for which scripts may run.** Needed before there is a wallet.
 8. A second look at the fixes above, and tests for `web/src/live`.
 
 ## Website code layout (2026-12-07)

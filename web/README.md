@@ -127,6 +127,8 @@ Code: `src/server/` (reads the chain, never imported by the browser), `app/api/`
 
 ## Before putting it online
 
+- **Copyright line and search engines:** `copyright` and `allowSearchEngines` in `src/site.js`. Set the second to `true` when the site should be found.
+- **Browser protections** are in `next.config.ts` (`HEADERS`). There is no rule yet for which scripts may run; add one before the site gets a wallet.
 - **Vercel:** the basket figures work on a private preview (2026-12-07). They need no disk: the last reading is kept in Vercel's shared cache (`src/server/cache.ts`), so a new copy of the server does not start from nothing. A new version of the site shows the reading of the one before, marked old, until its own prices are in. Only a site with no reading from the last 7 days makes its first visitor wait. When the shape of `Detail` (`src/server/baskets.ts`) changes, raise `SHARED_SHAPE` there. Prices are not kept there: each copy of the server reads its own, and a page never goes back to an earlier block.
 - **Launch history still needs a disk** (`KRATER_DATA_DIR`), which Vercel does not have. Before setting `KRATER_LAUNCHERS` there, add a small database or an indexer. A normal server with a disk (`npm start`) works as it is.
 - The read ceiling counts per copy of the server. Vercel can run several, so the real total can be higher.
