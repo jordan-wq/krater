@@ -121,7 +121,7 @@ Still open, do these next:
 The one large page file was split: `web/src/ui/pages/` has one file per page, `web/src/ui/shared/` the common pieces, `web/src/ui/engine.js` starts the site (the folder was `web/src/preview/`). Which file to edit: `web/README.md`. Old and new code drew identical pages in a temporary comparison test (not kept); tests, typecheck and build passed. The page files themselves were not reviewed in full. `web/src/live/views.js` was not split.
 
 ### Launch words, mint and the top bar (asked for by the founder, built 2026-12-08)
-**Not independently reviewed.** The founder wants the site to speak as if we have launched, because the public will only see it once we have.
+**In `main` and live behind the login since 2026-12-08 (https://github.com/jordan-wq/krater/pull/8, `525caea`), not independently reviewed.** Vercel reports the version with both pull requests ready, and signed-out visitors still get the login. The live pages themselves were not looked at. The founder wants the site to speak as if we have launched, because the public will only see it once we have.
 - **The site now says things that are not true yet. `docs/LAUNCH_CHECKLIST.md` must be done before anyone outside the team can see it.** This replaces the older notes that KRATER is marked "Planned".
 - Open launches are "coming soon" in the top bar, the headline, their own section, the roadmap, Explore, Launch, How it works and Docs.
 - The pretend wallet, Portfolio and the pretend launch are switched off, because without the "Preview" banner they looked real. "Not audited", the risk lines and the Sample marks stay.
@@ -141,7 +141,7 @@ The one large page file was split: `web/src/ui/pages/` has one file per page, `w
 - The main checkout has uncommitted edits by another session to the old `home.js`, `how-it-works.js` and `state.js`. They are not in this branch and will clash: the old `home.js` is gone, and the new one is another page.
 
 ## KRATER's contracts: 80/10/9/1, buying every 25 minutes, burn, gas paid (2026-12-08)
-Asked for by the founder and built the same day, on `claude/krater-split-and-burn`. **Not merged, not deployed, no outside audit, the lawyer has not answered.** Design, limits and settings: ADR 0008.
+Asked for by the founder and built the same day, merged into `main` the same day through https://github.com/jordan-wq/krater/pull/9 (`d994c83`). **Not deployed on chain, no outside audit, the lawyer has not answered.** Design, limits and settings: ADR 0008.
 - `KraterPour` (rewritten) buys basket shares every 25 minutes and hands them to a daily holder list. `KraterBurn` buys KRATER and burns it. `KraterGas` pays back the gas for sending shares.
 - Tests: all 246 contract tests pass with the fork. Keeper: 188 pass without the fork, and the fork tests of the bot and the holder list pass. The keeper's other fork tests were not run again; their code did not change. Website: 109 pass, 4 skipped, the build passes. The "You hold" part was looked at in a browser at 1440 and 375 pixels; one sentence in it changed after that.
 - Reviewed twice inside the project. No high finding; everything found was fixed or is said in ADR 0008. **The last fixes were not looked at again.**
