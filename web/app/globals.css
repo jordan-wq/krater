@@ -139,6 +139,15 @@ h3 { line-height: 1.2; }
 }
 
 /* Names from the chain are chosen by strangers: wrap them anywhere and keep their text direction to themselves. */
+/* Round token logo. --ring is the token's colour in the mix bar. */
+.token-logo {
+  width: 20px; height: 20px; flex: none; border-radius: 50%; object-fit: cover;
+  display: inline-grid; place-items: center; background: #262E2B; color: #F3ECE0; font-size: .625rem; font-weight: 600; line-height: 1;
+  box-shadow: 0 0 0 1.5px #0C0F0E, 0 0 0 3px var(--ring, transparent);
+}
+.token-logo[style] { margin: 3px; }
+.token-big .token-logo, .home .inside .token-logo { width: 32px; height: 32px; font-size: .8rem; }
+
 .live-text {
   overflow-wrap: anywhere;
   unicode-bidi: isolate;

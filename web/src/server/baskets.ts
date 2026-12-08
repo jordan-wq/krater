@@ -1,4 +1,4 @@
-// The four featured Montra baskets. Which composites exist and what they hold comes from the snapshot file, which is
+// The featured Montra baskets. Which composites exist and what they hold comes from the snapshot file, which is
 // not trusted: the factory, membership, assets and decimals are all checked on chain at the block being read.
 //
 // Read in two parts. The slow part (about 30 requests a basket, every ten minutes) finds what a share holds, whether it
@@ -7,7 +7,7 @@
 import { zeroAddress, type Address, type Hex } from 'viem';
 import { stateViewAbi } from '../../../keeper/src/abis.js';
 import { TIERS } from '../../../keeper/src/pricing/onchain.js';
-import { poolId, sortedKey } from '../../../keeper/src/pricing/poolmath.js';
+import { eqAddr, poolId, sortedKey } from '../../../keeper/src/pricing/poolmath.js';
 import { parseSnapshot, verifySnapshot } from '../../../keeper/src/snapshot.js';
 import type { CompositeInfo } from '../../../keeper/src/value.js';
 import snapshotFile from '../../../deployments/composites.elysium-99901.snapshot.json';
@@ -48,6 +48,10 @@ async function one(c: Chain, id: string, info: CompositeInfo, block: bigint): Pr
   const side = await c.calc.redeemSide(info, health, SHARE);
   const { holdings, valueHype: total, warnings } = describe(cleanText(info.symbol), health, side);
 
+  const recipe = recipeOf(side);
+  const hooked = holdings.filter((_, i) => recipe[i]?.hops?.some((h) => !h.montra && !eqAddr(h.key.hooks, zeroAddress))).map((h) => h.symbol);
+  if (hooked.length) warnings.push(`${new Intl.ListFormat('en-GB').format(hooked)}: the price comes from one USDC pool each, run with extra code by others that we have not reviewed.`);
+
   let pool: PoolFigures | null = null;
   if (c.sitePools.get(info.address.toLowerCase()) === poolId(sortedKey(zeroAddress, info.address, 3000, 60))) {
     pool = await poolFigures(c, info.address, block);
@@ -71,7 +75,7 @@ async function one(c: Chain, id: string, info: CompositeInfo, block: bigint): Pr
       gapPct: total !== null && total > 0 && price !== null ? ((price - total) / total) * 100 : null,
       warnings,
     },
-    recipe: recipeOf(side),
+    recipe,
   };
 }
 

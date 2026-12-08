@@ -213,7 +213,7 @@ body.on-home #app-main { max-width: none; padding: 0; }
 .home .numbers small { font: 400 .95rem var(--sans); letter-spacing: 0; color: var(--quiet); margin-left: .28em; }
 
 /* ---------- 3. Baskets ---------- */
-.home .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.home .picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-bottom: 10px; }
 .home .picker button {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
   padding: 16px 20px; min-height: 82px; align-content: center; text-align: left;
@@ -226,7 +226,10 @@ body.on-home #app-main { max-width: none; padding: 0; }
   background: linear-gradient(155deg, rgba(243, 236, 224, .06) 0%, rgba(26, 32, 30, .92) 100%);
   border-color: rgba(110, 242, 196, .52);
 }
-.home .p-name { font-weight: 600; color: var(--parchment); grid-column: 1 / -1; }
+.home .p-name { font-weight: 600; color: var(--parchment); grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.home .p-logos { display: flex; }
+.home .p-logos .token-logo { width: 20px; height: 20px; font-size: .6rem; }
+.home .p-logos .token-logo + .token-logo { margin-left: -6px; }
 .home .p-price, .home .p-change { font-size: .875rem; }
 .home .p-price { color: var(--quiet); }
 
@@ -255,11 +258,12 @@ body.on-home #app-main { max-width: none; padding: 0; }
 .home .chart-x { display: flex; justify-content: space-between; font-size: .78rem; color: var(--quiet); margin-top: 10px; }
 
 .home .about { margin: 6px 0 18px; font-size: .9375rem; color: var(--quiet); }
-.home .inside li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 13px 0; }
+.home .inside li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 12px; padding: 11px 0; }
+.home .inside small { display: block; font-size: .8125rem; font-weight: 400; color: var(--quiet); }
 .home .inside li + li { border-top: 1px solid var(--line); }
 .home .t-name { font-size: .9375rem; }
 .home .t-name strong { font-weight: 600; color: var(--parchment); margin-right: .35em; }
-.home .t-weight { color: var(--parchment); font-weight: 500; }
+.home .t-weight { color: var(--parchment); font-weight: 500; text-align: right; }
 .home .no-weight .t-weight { font-size: .875rem; color: var(--warn); font-weight: 400; }
 .home .t-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(140, 150, 144, .2); overflow: hidden; }
 .home .t-bar i { display: block; height: 100%; border-radius: 2px; background: var(--mint); transform-origin: left; }
@@ -547,6 +551,7 @@ body.on-home #app-main { max-width: none; padding: 0; }
   .home .numbers dl > div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .home .numbers dl > div:nth-child(n+3) { border-top: 1px solid var(--line); }
   .home .picker { grid-template-columns: 1fr 1fr; }
+  .home .picker button:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .home .roadmap ol { grid-template-columns: 1fr; gap: 40px; padding-left: 26px; }
   .home .roadmap ol::before { right: auto; width: 3px; height: 100%; }
   .home .roadmap ol::after { width: 3px; height: 24%; }

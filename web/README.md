@@ -55,7 +55,9 @@ A public site must also not keep older versions open: earlier Vercel deployments
 | To change | Edit |
 |---|---|
 | Name in the top bar, top banner, menu, bottom links, GitHub and X addresses, refresh speed, launches per page | `src/site.js` |
-| Which Montra baskets are shown, and their order | `src/featured.json` (`id` is the basket symbol in small letters, `index` its number in Montra's factory; a new one must be in `deployments/composites.elysium-99901.snapshot.json`) |
+| Which Montra baskets are shown, and their order | `src/featured.json` (`id` is the basket symbol in small letters, `index` its number in Montra's factory; a new one must be in `deployments/composites.elysium-99901.snapshot.json`, and its pool in a `deployments/montra-site-pools...` file, or it shows no pool price). A short text about it: `ABOUT` in `src/live/home-views.js` |
+| Token names and logos | `src/tokens.json`, by token address, and the pictures in `public/brand/tokens`. A token that is not there gets its first letter. Open a new SVG and check that it has no script before adding it |
+| Tokens sold through USDC | `LISTED` in `src/server/usdc-pools.ts`. Their pools run code by others, so a quote counts only when it is at most 5% under the pool's own price and not above it |
 | Colours and fonts | `tailwind.config.ts` and the top of `app/globals.css` |
 | Home page | `src/ui/pages/home.js`; KRATER, roadmap and launch parts in `src/ui/planned/`; live figures `src/live/home-views.js` (how they are drawn) and `home-data.js` (how they are worked out); looks `app/home.css`; moving water `src/ui/shared/scene.js` |
 | Explore page | `src/ui/pages/explore.js`; its list of made-up kraters is `src/ui/shared/kraters-table.js` |
@@ -133,7 +135,7 @@ Code: `src/server/` (reads the chain, never imported by the browser), `app/api/`
 - **Launch history still needs a disk** (`KRATER_DATA_DIR`), which Vercel does not have. Before setting `KRATER_LAUNCHERS` there, add a small database or an indexer. A normal server with a disk (`npm start`) works as it is.
 - The read ceiling counts per copy of the server. Vercel can run several, so the real total can be higher.
 - The build uses webpack, not Turbopack. Next's file tracer, which tells Vercel what each endpoint needs, crashes on big-number code, so the build writes `10n` as `BigInt("10")` in server code (`scripts/bigint-literals.mjs`).
-- On the public node a server with nothing saved showed the first basket after about 20 seconds and all four after about 30 (one run, 2026-12-07; about 57 before). Each price read after that took 4 requests. One launch cost about 66 reads before bundling; not measured since. When the ceiling is reached, older figures stay up, marked old. With many launches use a paid node and a higher ceiling.
+- On the public node a server with nothing saved showed the first basket after about 20 seconds and all four baskets of then after about 30 (one run, 2026-12-07; about 57 before). Each price read takes 6 requests for five baskets (measured 2026-12-08; 4 before the tokens sold through USDC). One launch cost about 66 reads before bundling; not measured since. When the ceiling is reached, older figures stay up, marked old. With many launches use a paid node and a higher ceiling.
 - Values come from pool prices. Someone can push a small pool up or down, and the page only warns about it.
-- Alchemy's free plan (30 million units a month) covers about 220 hours a month with a page open, about 7 hours a day, at one price read every 3 seconds. An estimate from its listed prices (26 units a contract read, 20 a block), for one copy of the server.
+- Alchemy's free plan (30 million units a month) covers about 150 hours a month with a page open, about 5 hours a day, at one price read every 3 seconds. An estimate from its listed prices (26 units a contract read, 20 a block), for one copy of the server.
 - The "thin pool" line (`THIN_POOL_HYPE` in `src/server/config.ts`) is a placeholder number.

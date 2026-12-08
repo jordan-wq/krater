@@ -4,7 +4,9 @@
 //  - Reads of Uniswap's StateView and Quoter that start together are packed into one request through Multicall3.
 // Only those two are packed. Packed calls share one simulation, and a hostile token could use that to change what the
 // calls after it see. StateView only reads, and the Quoter undoes its test trade and calls no other contract when the
-// pool has no hook. Calls to tokens, baskets, hooks and Montra's router go out one by one, as before.
+// pool has no hook. Quotes of the few listed pools with a hook (usdc-pools.ts) get a pack of their own: the Quoter undoes
+// whatever the hook did, and the answer is checked against a price read outside that pack.
+// Calls to tokens, baskets, other hooks and Montra's router go out one by one, as before.
 import { decodeFunctionResult, encodeFunctionData, keccak256, parseAbi, zeroAddress, type Abi, type Address, type Hex } from 'viem';
 import { isTransportError, type Reader } from '../../../keeper/src/reader.js';
 
@@ -32,13 +34,15 @@ export async function hasMulticall3(r: Reader): Promise<boolean> {
 }
 
 /** `packed` holds the verified contracts, or null to pack nothing. */
-export function sharingReader(inner: Reader, packed: { stateView: Address; quoter: Address } | null): Reader {
-  const canPack = (kind: 'read' | 'simulate', a: Call): boolean => {
-    if (!packed) return false;
+export function sharingReader(inner: Reader, packed: { stateView: Address; quoter: Address; hooks?: ReadonlySet<string> } | null): Reader {
+  /** Which pack a call may go in. */
+  const packOf = (kind: 'read' | 'simulate', a: Call): 'plain' | 'hooks' | null => {
+    if (!packed) return null;
     const to = a.address.toLowerCase();
-    if (kind === 'read') return to === packed.stateView.toLowerCase();
+    if (kind === 'read') return to === packed.stateView.toLowerCase() ? 'plain' : null;
     const hooks = (a.args?.[0] as { poolKey?: { hooks?: string } } | undefined)?.poolKey?.hooks;
-    return to === packed.quoter.toLowerCase() && hooks === zeroAddress;
+    if (to !== packed.quoter.toLowerCase() || !hooks) return null;
+    return hooks === zeroAddress ? 'plain' : packed.hooks?.has(hooks.toLowerCase()) ? 'hooks' : null;
   };
   const known = new Map<string, Promise<unknown>>();
   // The same bytes can be decoded in two ways, so a read is only the same if its ABI is too.
@@ -50,7 +54,7 @@ export function sharingReader(inner: Reader, packed: { stateView: Address; quote
     return id;
   };
 
-  const queues = new Map<bigint, Waiting[]>();
+  const queues = new Map<string, Waiting[]>();
 
   async function send(block: bigint, batch: Waiting[]): Promise<void> {
     const alone = (w: Waiting) => inner[w.kind](w.call).then(w.done, w.fail);
@@ -81,14 +85,15 @@ export function sharingReader(inner: Reader, packed: { stateView: Address; quote
     }));
   }
 
-  function pack(kind: 'read' | 'simulate', call: Call, data: Hex, block: bigint): Promise<unknown> {
+  function pack(name: 'plain' | 'hooks', kind: 'read' | 'simulate', call: Call, data: Hex, block: bigint): Promise<unknown> {
     return new Promise((done, fail) => {
-      let q = queues.get(block);
+      const id = `${name}:${block}`;
+      let q = queues.get(id);
       if (!q) {
-        queues.set(block, (q = []));
+        queues.set(id, (q = []));
         setTimeout(() => {
-          const all = queues.get(block)!;
-          queues.delete(block);
+          const all = queues.get(id)!;
+          queues.delete(id);
           for (let i = 0; i < all.length; i += PACK_MAX) void send(block, all.slice(i, i + PACK_MAX));
         }, PACK_WAIT_MS);
       }
@@ -106,7 +111,8 @@ export function sharingReader(inner: Reader, packed: { stateView: Address; quote
     const key = `${kind}:${a.address.toLowerCase()}:${data}:${block}:${abiId(a.abi)}`;
     const hit = known.get(key);
     if (hit) return hit;
-    const p = canPack(kind, a) ? pack(kind, call, data, block) : inner[kind](call);
+    const name = packOf(kind, a);
+    const p = name ? pack(name, kind, call, data, block) : inner[kind](call);
     known.set(key, p);
     p.catch((e) => { if (isTransportError(e) && known.get(key) === p) known.delete(key); });
     if (known.size > KEEP_MAX) known.delete(known.keys().next().value!);

@@ -38,7 +38,7 @@ export function insideOf(basket) {
   const weighted = rows.length > 0 && rows.every((h) => isNum(h.valueHype) && isNum(h.weightPct));
   const unpriced = rows.some((h) => !isNum(h.valueHype));
   return {
-    rows: rows.map((h) => ({ symbol: h.symbol, weight: weighted ? h.weightPct : null, priced: isNum(h.valueHype) })),
+    rows: rows.map((h) => ({ address: h.address, symbol: h.symbol, amount: h.amount, value: isNum(h.valueHype) ? h.valueHype : null, weight: weighted ? h.weightPct : null, priced: isNum(h.valueHype) })),
     total: isNum(basket.valueHype) ? basket.valueHype : null,
     noTotal: isNum(basket.valueHype) ? null : rows.length === 0 ? 'unread' : unpriced ? 'unpriced' : 'unsure',
     // These two are already said by the list itself.

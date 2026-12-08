@@ -7,6 +7,7 @@ import { hasMulticall3, MULTICALL3, sharingReader } from '../src/server/sharing-
 const VIEW: Address = '0x0000000000000000000000000000000000000011';
 const QUOTER: Address = '0x0000000000000000000000000000000000000022';
 const TOKEN: Address = '0x0000000000000000000000000000000000000033';
+const HOOK: Address = '0x0000000000000000000000000000000000000044';
 const id = (n: number) => `0x${n.toString(16).padStart(64, '0')}` as const;
 const down = () => Object.assign(new Error('fetch failed'), { name: 'HttpRequestError' });
 const liquidity = (n: number, blockNumber: bigint | undefined = 7n) =>
@@ -28,7 +29,7 @@ function setup(bad?: number) {
         : { success: n(c.callData) !== BigInt(bad ?? -1), returnData: encodeFunctionResult({ abi: stateViewAbi as Abi, functionName: 'getLiquidity', result: n(c.callData) }) });
   });
   const simulate = vi.fn(async (_: unknown): Promise<unknown> => [8n, 1n]);
-  return { read, simulate, r: sharingReader({ read, simulate } as unknown as Reader, { stateView: VIEW, quoter: QUOTER }) };
+  return { read, simulate, r: sharingReader({ read, simulate } as unknown as Reader, { stateView: VIEW, quoter: QUOTER, hooks: new Set([HOOK]) }) };
 }
 
 describe('sharing reader', () => {
@@ -46,6 +47,15 @@ describe('sharing reader', () => {
     expect(read.mock.calls.every(([a]) => a.address !== MULTICALL3)).toBe(true);
     expect(read).toHaveBeenCalledTimes(3);
     expect(simulate).toHaveBeenCalledTimes(1);
+  });
+
+  it('packs quotes of listed hooks together, apart from everything else', async () => {
+    const { r, read, simulate } = setup();
+    const second = quote(HOOK);
+    second.args[0]!.exactAmount = 2n;
+    await Promise.all([r.read(liquidity(1)), r.read(liquidity(2)), r.simulate(quote(HOOK)), r.simulate(second)]);
+    expect(read.mock.calls.map(([a]) => (a.args![0] as Call3[]).map((c) => c.target))).toEqual([[VIEW, VIEW], [QUOTER, QUOTER]]);
+    expect(simulate).not.toHaveBeenCalled();
   });
 
   it('asks again alone when a read fails inside the pack', async () => {

@@ -11,6 +11,7 @@ import { USDC } from './config';
 import { pin, type Chain } from './chain';
 import type { Detail } from './baskets';
 import type { BasketList, Holding, PoolFigures, ReadPoint } from './types';
+import { sellPastHook } from './usdc-pools';
 import { hype } from './valuation';
 
 const SHARE = 10n ** 18n;
@@ -49,6 +50,12 @@ async function sell(c: Chain, { amount, hops }: Recipe[number], block: bigint): 
   try {
     for (const { key, zeroForOne, montra } of hops) {
       if (cur <= 0n || cur > MAX_UINT128) return null;
+      if (!montra && !eqAddr(key.hooks, zeroAddress)) {
+        const out = await sellPastHook(c.reader, c.resolved, key, zeroForOne, cur, block);
+        if (out === null) return null;
+        cur = out;
+        continue;
+      }
       cur = montra
         ? ((await c.reader.simulate({
             address: c.resolved.addresses.router, abi: launchRouterAbi as Abi, functionName: 'quoteExactIn',

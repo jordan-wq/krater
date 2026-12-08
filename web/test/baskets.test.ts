@@ -81,10 +81,10 @@ const loadBaskets = async (c: Chain, infos: readonly (typeof BASKET_INFOS)[numbe
 };
 
 describe('baskets', () => {
-  it('shapes four baskets at one block', async () => {
+  it('shapes every basket at one block', async () => {
     const { read, data } = await loadBaskets(await listed());
     expect(read).toEqual({ block: '100', time: 5 });
-    expect(data.map((b) => b.id)).toEqual(['elon', 'megacap', 'compute', 'bedrock']);
+    expect(data.map((b) => b.id)).toEqual(['elon', 'megacap', 'compute', 'bedrock', 'aib']);
     const elon = data[0]!;
     expect(elon.valueHype).toBe(2);
     expect(elon.holdings.map((h) => [h.amount, h.weightPct])).toEqual([['1', 50], ['1', 50]]);
@@ -196,7 +196,7 @@ describe('one price feed', () => {
     const a = await basketsAnswer(deps({ ...c, calc } as unknown as Chain));
     expect(a.state).toBe('ok');
     expect(a.data!.items.map((i) => [i.id, i.basket !== null, i.pending])).toEqual([
-      ['elon', true, false], ['megacap', false, true], ['compute', false, false], ['bedrock', true, false],
+      ['elon', true, false], ['megacap', false, true], ['compute', false, false], ['bedrock', true, false], ['aib', true, false],
     ]);
     expect(a.data!.items[2]!.error).toMatch('fetch failed');
     expect(a.data!.contracts).toEqual({ registry: '0x3', poolManager: '0x4' });

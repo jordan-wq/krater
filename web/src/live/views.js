@@ -4,6 +4,7 @@ import { chart, chartModel, RANGES, sparkline } from './chart';
 import { recent } from './home-data';
 import { amount, blockNo, esc, hype, isNum, num, readAt, shortAddr, shortWhen, usd, when } from './html';
 import { BASKET_IDS, isAddress } from './ids';
+import { tokenLogo, tokenName } from './tokens';
 
 const COLORS = ['#6EF2C4', '#E0683C', '#E2A84B', '#8C9690', '#F3ECE0', '#147A65', '#8B6B2E', '#DF6C62'];
 const color = (i) => COLORS[i % COLORS.length];
@@ -72,7 +73,7 @@ function mix(holdings, legend = true) {
       <ul class="space-y-1 text-[11px] tnum">
         ${rows.map((h) => `
           <li class="flex justify-between gap-2">
-            <span class="text-parchment live-text min-w-0">${amount(h.amount)} ${esc(h.symbol)}</span>
+            <span class="text-parchment live-text min-w-0 inline-flex items-center gap-1.5">${tokenLogo(h)} ${amount(h.amount)} ${esc(h.symbol)}</span>
             <span class="shrink-0 ${isNum(h.valueHype) ? 'text-ash' : 'text-amberMuted'}">${isNum(h.valueHype) ? hype(h.valueHype) : 'no price'}</span>
           </li>
         `).join('')}
@@ -89,8 +90,8 @@ function mix(holdings, legend = true) {
     ${legend ? `
       <ul class="flex flex-col gap-0.5 mt-1.5 text-[11px] text-ash tnum">
         ${rows.map((h, i) => `
-          <li class="flex items-start gap-1.5">
-            <span class="w-2 h-2 mt-1 rounded-xs shrink-0" style="background-color:${color(i)};"></span>
+          <li class="flex items-center gap-1.5">
+            ${tokenLogo(h, color(i))}
             <span class="live-text min-w-0">${amount(h.amount)} ${esc(h.symbol)} · ${h.weightPct.toFixed(1)}%</span>
           </li>
         `).join('')}
@@ -298,7 +299,7 @@ export function basketsView(vm, url, { quiet, history } = {}) {
   return `
     <div class="space-y-3">
       ${oldNotice(vm, url)}
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         ${list(vm.data.items).map((i) => (i.basket ? basketCard(i.basket, vm, quiet, history) : basketGap(i))).join('')}
       </div>
       ${isNum(vm.data.hypeUsd) ? `<p class="text-[11px] text-ash">${DOLLAR_NOTE}</p>` : ''}
@@ -306,7 +307,7 @@ export function basketsView(vm, url, { quiet, history } = {}) {
   `;
 }
 
-function holdingsTable(rows) {
+function holdingsTable(rows, hypeUsd) {
   if (rows.length === 0) return '<p class="text-sm text-ash">Holdings not read.</p>';
   const showWeights = weighted(rows);
   return `
@@ -324,15 +325,16 @@ function holdingsTable(rows) {
           ${rows.map((h, i) => `
             <tr>
               <td class="py-2.5 pr-2 font-medium text-parchment">
-                <span class="inline-flex items-start gap-2">
-                  <span class="w-2.5 h-2.5 mt-1 rounded-xs shrink-0" style="background-color:${color(i)};"></span>
-                  <span class="live-text">${esc(h.symbol)}</span>
+                <span class="inline-flex items-center gap-2.5 token-big">
+                  ${tokenLogo(h, color(i))}
+                  <span class="live-text">${esc(h.symbol)}<span class="block text-[11px] font-normal text-ash">${esc(tokenName(h.address))}</span></span>
                 </span>
               </td>
               <td class="py-2.5 px-2 text-right">${amount(h.amount)}</td>
               ${showWeights ? `<td class="py-2.5 px-2 text-right">${h.weightPct.toFixed(1)}%</td>` : ''}
               <td class="py-2.5 pl-2 text-right ${isNum(h.valueHype) ? '' : 'text-amberMuted'}">
                 ${isNum(h.valueHype) ? hype(h.valueHype) : 'no price'}
+                ${dollars(h.valueHype, hypeUsd, 'text-[11px] text-ash')}
                 ${h.reason ? `<div class="text-[11px] text-ash live-text">${esc(h.reason)}</div>` : ''}
               </td>
             </tr>
@@ -363,7 +365,7 @@ export function basketView(vm, url, { id, canUseMix, history, historyUrl, range 
       <section class="card-surface p-5 sm:p-6 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
         <div class="space-y-2.5 max-w-2xl min-w-0">
           <h1 class="font-display text-3xl sm:text-4xl font-normal text-parchment live-text">${esc(b.symbol)} <em class="italic">Basket</em></h1>
-          <p class="text-sm text-parchment/80 live-text">${esc(b.name)}. A Montra basket, not a Krater launch. Not advice.</p>
+          <p class="text-sm text-parchment/80 live-text">${esc(b.name)}. A basket made with Montra, not a Krater launch. Not advice.</p>
           <div class="text-xs text-ash">${address('Basket', b.address)}</div>
           ${warnings(b.warnings)}
           ${stamp(vm)}
@@ -391,7 +393,7 @@ export function basketView(vm, url, { id, canUseMix, history, historyUrl, range 
         <section class="lg:col-span-7 card-surface p-4 sm:p-6 space-y-4 min-w-0">
           <h2 class="font-display text-xl font-normal text-parchment">What one share <em class="italic">holds</em></h2>
           ${weighted(rows) ? mix(rows, false) : '<p class="text-xs text-amberMuted">Not every token has a price, so no weights or total are shown.</p>'}
-          ${holdingsTable(rows)}
+          ${holdingsTable(rows, vm.data.hypeUsd)}
           ${stamp(vm)}
         </section>
 
