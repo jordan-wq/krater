@@ -1,6 +1,6 @@
 # Own chain reader and small database (design draft)
 
-**Status: draft, nothing built.** 2026-12-09. Covers item 3 of "Speed, then more tokens" in `docs/HANDOFF.md` and the launch-history gap.
+**Status: step 1 of the build order is done (2026-12-09): `keeper/src/event-sync.ts` and its 13 tests. Steps 2 to 4 are not started. Not reviewed outside the project.** Covers item 3 of "Speed, then more tokens" in `docs/HANDOFF.md` and the launch-history gap.
 
 ## Problem
 Pages wait on the chain. Each server copy re-reads a week of events after a start (about 12 s), history lives in memory, and launch history cannot work on Vercel without a database (`web/README.md`, "Before putting it online"). The free RPC plan runs short when many pages poll.
@@ -41,7 +41,7 @@ Every row keeps block number and tx hash, so anyone can check it against raw log
 **Recommended first step:** a script runnable by hand and on a timer, writing to a local file (SQLite) in tests, so the logic is tested before any hosting choice. The database provider is the founder's call.
 
 ## Build order
-1. Extract event decoding and the cursor logic from `history.ts` and `index-logs.ts` into a shared module with tests (reorg, gaps, duplicates, refused ranges).
+1. **Done.** A shared module with tests: `syncEvents` with a cursor, reorg check by saved block hash, range halving, duplicate-safe writes (key = block + log index), gaps reported without moving the cursor, a flood limit that says how many rows it left out, and a restarted-chain reset. Only an in-memory store exists (`MemoryEventStore`); `history.ts` and `index-logs.ts` do not use it yet. Guard-removal check: three protections removed one at a time, each caught.
 2. A job that fills a local SQLite file from a fork; compare its rows with the in-memory history for the same blocks (must match).
 3. Pages read the database when fresh and fall back to today's live read when it is old, marked old.
 4. Pick hosting and database; deploy behind the login first.

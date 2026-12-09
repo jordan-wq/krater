@@ -102,6 +102,9 @@ The founder wants speed first, then more tokens such as Amazon.
 - **Seven hooks share one implementation, EQNVDA's does not.** EQANT, EQMU, EQMSFT, EQGOOG, EQMETA, EQAMZN and the eighth listed hook point to `0xbb17...2ddf` (20,403 bytes). EQNVDA's hook `0x005a...bde3` points to `0x6dbc540577afc158c6f7759f5016088b9d00d565` (14,093 bytes). The function lists are almost the same (the shared one has one extra selector, `0x8c8b5709`, unknown). Earlier notes said the EQNVDA hook has "exactly the same code": true for the proxy, **not** for what it runs. Treat EQNVDA as less established.
 - What this means for the price: the "one pool, code by others" warning is right and now has a reason. The existing guard still holds in part: a quote counts only if within 5% of the pool's own price kept by Uniswap's contract, which the hook cannot change on its own. Not a replacement for a second source.
 
+## Own reader, step 1 (2026-12-09)
+`keeper/src/event-sync.ts` (13 tests in `keeper/test/event-sync.test.ts`) saves chain events with a cursor, reorg detection, gap reporting and flood limit. Memory store only, not used by the website yet, no outside review. Next: step 2 in `docs/superpowers/specs/2026-12-09-own-reader-design.md` (fill a local SQLite file from a fork and compare with the in-memory history). The database and host are still the founder's call.
+
 ## Alchemy credits (2026-12-09)
 The founder applied to Alchemy's Elysium credit program on 2026-12-09 (up to $10,000, approval is Alchemy's call, answer expected within about 5 business days). Draft text: `docs/ALCHEMY_APPLICATION.md`. The usage estimate given was rough: about 8 million requests a month now, 20 to 30 million at launch scale (not measured). When it is decided, put the result here and in `docs/FEATURE_OPPORTUNITIES.md`.
 
