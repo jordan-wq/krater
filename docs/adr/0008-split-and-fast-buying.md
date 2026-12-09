@@ -12,7 +12,7 @@ Split after Montra's part, using all 4 of Montra's fee slots:
 | 9% | Team |
 | 1% | `KraterGas`: pays the gas for sending shares |
 
-- The same season basket is bought every 20 to 30 minutes instead of about once a day, always, not only at launch. Baskets still change about every three months.
+- The same season basket is bought every 20 to 30 minutes instead of about once a day, always, not only at launch. Baskets change about every two weeks (founder, later the same day, was three months; see "Seasons" below).
 - Shares are sent about once a day, after the 12-hour check of the list.
 - No HYPE goes to holders directly any more, and no part goes to the basket's pool.
 
@@ -23,11 +23,21 @@ The split itself is set at the launch on Montra. `KraterPour.wire` accepts no ot
 | Length of a sale, and least time between two | 25 minutes (20 to 30 allowed) |
 | Least HYPE in a sale, and spent on a list's shares | 0.1 |
 | Time to check a list | 12 hours |
-| Minimum holding | 10,000 KRATER on average since the last list |
+| Minimum holding | 100,000 KRATER on average since the last list |
 | Most HYPE for one burn purchase | 0.25 (the contract allows no more) |
 | `KraterGas`: highest gas price paid back / HYPE kept | 5 gwei / 1 HYPE |
 
 The first three rows and the minimum holding are the founder's. The last two are our suggestion.
+
+**Minimum holding raised from 10,000 to 100,000 KRATER (founder, 2026-12-08).** The founder said 75,000 to 100,000. We took 100,000, 0.01% of the supply, because the admin can lower it later but never raise it. It is a setting, so `KraterPour` did not change.
+- At most 10,000 wallets can be on one list, instead of 100,000. Fewer, larger payouts cost less gas to send.
+- **Smaller holders now get nothing sent to them.** In ADR 0007 they still earned HYPE; this split has no HYPE part. Their part goes to the larger holders. The site says the minimum where it explains how to get shares.
+
+**Seasons: about every two weeks (founder, 2026-12-08, was three months).** The contract has no season length and does not enforce this, so nothing in it changed: the admin must propose each new basket in time. What it means:
+- A new basket is public for 7 days before it can be used, and only one can wait at a time. So each next basket must be ready and proposed about a week after the last change. About 26 baskets a year.
+- Buying pauses for about 12 to 24 hours at each change. Every two weeks that is about 4 to 7% of the time.
+- Holders who convert their old shares each time pay fees twice (about 0.6% each way on the fork). Holders who keep them collect many small old baskets.
+- Each basket needs its own pool with enough depth, and the admin picks each basket and its first price. More changes mean more moments to trust the admin.
 
 ## Buying and paying out are now two clocks (`contracts/src/KraterPour.sol`)
 1. **Sale.** Anyone with a plain wallet can start one, every 25 minutes, when 0.1 HYPE is there. It brings the fees in and offers all of them for basket shares, at a price that rises from a quarter of the last price to one and a half times. Anyone can sell to it. HYPE that bought nothing is offered again in the next sale.

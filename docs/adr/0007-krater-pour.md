@@ -60,7 +60,7 @@ With those times a round takes up to 18 hours, so about one a day. Both times ar
 ## The list (`keeper/src/holders.ts`, `holders-cli.ts`)
 Weight = KRATER balance x seconds held in the period, from the token's Transfer events. Tokens bought and sold in the same second weigh nothing.
 
-**Minimum holding (founder, 2026-12-07).** Only addresses whose average balance over the round's period is at least `minHolding` get shares. Someone who buys halfway through needs twice as much for that round. The founder chose 10,000 KRATER, a hundred-thousandth of 1 billion.
+**Minimum holding (founder, 2026-12-07).** Only addresses whose average balance over the round's period is at least `minHolding` get shares. Someone who buys halfway through needs twice as much for that round. The founder chose 10,000 KRATER, a hundred-thousandth of 1 billion. **Raised to 100,000 on 2026-12-08, see ADR 0008.**
 - It is public on the contract. The admin can lower it, never raise it, and never below 1,000. Each round records the number its list was made with, and a list made with an older number is refused.
 - It is a hard line: an average of 9,999 gets no shares, and that part goes to the others on the list. Smaller holders still earn Montra's HYPE.
 - The list tool applies it, not the contract, so a dishonest list could ignore it.
