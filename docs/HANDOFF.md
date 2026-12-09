@@ -102,6 +102,9 @@ The founder wants speed first, then more tokens such as Amazon.
 - **Seven hooks share one implementation, EQNVDA's does not.** EQANT, EQMU, EQMSFT, EQGOOG, EQMETA, EQAMZN and the eighth listed hook point to `0xbb17...2ddf` (20,403 bytes). EQNVDA's hook `0x005a...bde3` points to `0x6dbc540577afc158c6f7759f5016088b9d00d565` (14,093 bytes). The function lists are almost the same (the shared one has one extra selector, `0x8c8b5709`, unknown). Earlier notes said the EQNVDA hook has "exactly the same code": true for the proxy, **not** for what it runs. Treat EQNVDA as less established.
 - What this means for the price: the "one pool, code by others" warning is right and now has a reason. The existing guard still holds in part: a quote counts only if within 5% of the pool's own price kept by Uniswap's contract, which the hook cannot change on its own. Not a replacement for a second source.
 
+## Alchemy credits (2026-12-09)
+The founder applied to Alchemy's Elysium credit program on 2026-12-09 (up to $10,000, approval is Alchemy's call, answer expected within about 5 business days). Draft text: `docs/ALCHEMY_APPLICATION.md`. The usage estimate given was rough: about 8 million requests a month now, 20 to 30 million at launch scale (not measured). When it is decided, put the result here and in `docs/FEATURE_OPPORTUNITIES.md`.
+
 ## Sanity check (2026-12-09, after merging `main` into `phase-1`)
 - Contracts: 246 passed, 0 failed (with fork tests, anvil pinned to block 18668106). Keeper: 188 passed, 22 skipped, typecheck clean. Website: 109 passed, 4 skipped, typecheck and build clean.
 - No secrets or key files in tracked files. No hardcoded addresses in `contracts/src`; the keeper holds only code hashes. No "audited", "guaranteed" or "risk-free" claims in the website.
