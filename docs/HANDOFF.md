@@ -16,7 +16,7 @@ Original design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
 | E2 Pot contract | Built, tested and reviewed inside the project. No outside audit |
 | E3 Launcher | Built, fork-tested and reviewed inside the project. No outside audit. In `main` |
 | E4 Web page | **We are here.** On usekrater.xyz since 2026-12-07, behind the login: real figures for the five featured baskets, with token logos (see "Logos, AI Boom and the missing prices"), endpoints for launches and price readings (tried on a local fork), one file per page, and easier settings. **The founder's new Home page is live since 2026-12-07** (see "New Home page"). Reviewed once inside the project; **some findings are still open** (see "Website review"). No wallet. Sample parts stay marked |
-| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) not started. S3b (shares for holders, buy back and burn, gas paid) rebuilt on 2026-12-08 for the 80/10/9/1 split and tested locally, with its bot in practice mode, no outside audit |
+| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) **done per the founder, 2026-12-09; Montra's answers are not recorded here yet**. S3b (shares for holders, buy back and burn, gas paid) rebuilt on 2026-12-08 for the 80/10/9/1 split and tested locally, with its bot in practice mode, no outside audit |
 | E5 Launch form and recorder | Not started. Waits until after KRATER |
 | E6 Lawyer, outside auditor, mainnet | Not started |
 
@@ -101,6 +101,12 @@ The founder wants speed first, then more tokens such as Amazon.
 - **It can be changed.** Role 4 in that access manager may call `upgradeToAndCall`. Today one holder has it: `0xeaf38993240ab0a5d4823eb8410bd11bb6c23ca5`, a plain wallet (no code), with **no execution delay**. An earlier holder (`0xfd93...cb06`) was revoked at block 7593953. So one key can swap the hook's code at once. Not checked: who holds the admin role (0), and the guardian role (2). The 86,400 s delay seen is the target admin delay (changing which role may call what), not a delay on upgrades.
 - **Seven hooks share one implementation, EQNVDA's does not.** EQANT, EQMU, EQMSFT, EQGOOG, EQMETA, EQAMZN and the eighth listed hook point to `0xbb17...2ddf` (20,403 bytes). EQNVDA's hook `0x005a...bde3` points to `0x6dbc540577afc158c6f7759f5016088b9d00d565` (14,093 bytes). The function lists are almost the same (the shared one has one extra selector, `0x8c8b5709`, unknown). Earlier notes said the EQNVDA hook has "exactly the same code": true for the proxy, **not** for what it runs. Treat EQNVDA as less established.
 - What this means for the price: the "one pool, code by others" warning is right and now has a reason. The existing guard still holds in part: a quote counts only if within 5% of the pool's own price kept by Uniswap's contract, which the hook cannot change on its own. Not a replacement for a second source.
+
+## Sanity check (2026-12-09, after merging `main` into `phase-1`)
+- Contracts: 246 passed, 0 failed (with fork tests, anvil pinned to block 18668106). Keeper: 188 passed, 22 skipped, typecheck clean. Website: 109 passed, 4 skipped, typecheck and build clean.
+- No secrets or key files in tracked files. No hardcoded addresses in `contracts/src`; the keeper holds only code hashes. No "audited", "guaranteed" or "risk-free" claims in the website.
+- Site text for KRATER (80/10/9/1, 100,000 minimum, baskets every two weeks, buys every 25 minutes) matches the contracts and ADR 0008. The 60/20/20 split on the site is for launches by others and is correct.
+- Not covered: the website's open review items (see "Website review"), the EQTSLA pool being too thin on the live chain (see E3), PR 12 (3% fee plan, open, not read here), and the one-wallet upgrade power over the Nest hooks. No outside audit; nothing here is deployed.
 
 ## Website review (2026-12-07, paused by the founder to commit)
 Three reviews inside the project (security, bug testing, code) of `web/src/server`, `web/src/live` and `web/app/api`. The fixes have **not** had a second look.
