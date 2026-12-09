@@ -7,7 +7,7 @@ If it disagrees with the code or `git log`, trust those and fix this file.
 **Done today, all committed on `phase-1`, nothing pushed (40 commits ahead of `origin/phase-1`):** merged `main` into `phase-1`; sanity check (tests green, no secrets, site text matches contracts); website review items fixed (old figures, Risks claims, token addresses, fake samples, a script rule that still allows inline scripts); what the Nest USDC-pool hooks are (one wallet can change them, EQNVDA differs); research on Elysium and Montra features (`docs/FEATURE_OPPORTUNITIES.md`); own chain reader steps 1 to 3 (off by default, see "Own reader"); Elysium testnet facts. Fork tests need anvil pinned to block 18668106.
 
 **Waiting on the founder**
-1. Create the Safe on mainnet (SafeL2, 2 or 3 signers) before any mainnet step. Addresses: `docs/ELYSIUM_BRIEF.md`.
+1. Create the Safe on mainnet. **Designed 2026-12-10, founder chose 1-of-1 first, to be created later** (`docs/superpowers/specs/2026-12-10-mainnet-safe-design.md`; design not yet approved). Needs from the founder: a wallet (hardware wallet recommended) and its public address only, a little HYPE on Elysium for gas, and approval in chat for the transaction. Claude's condition: go to 2-of-3 before the Safe becomes `KraterPour` admin or holds funds. Addresses: `docs/ELYSIUM_BRIEF.md`.
 2. Alchemy credit request: applied 2026-12-09, answer in about 5 business days. Tell Claude the result.
 3. Builder code (earns on others' launches only): wanted or not? It clashes with "no fees in the first version".
 4. Reader step 4: where the sync job runs and which database (Vercel timer plus a free database, GitHub Actions, or a small server).
