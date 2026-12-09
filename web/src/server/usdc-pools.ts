@@ -4,7 +4,8 @@
 //
 // Where the pools come from: Montra's site names them for these tokens (read on 2026-12-08),
 // and we found the same ones in the PoolManager's Initialize events on 2026-12-08. EQNVDA is the exception: the site
-// names no pool for it. Its pool was made the same way, and its hook has exactly the same code as the other six.
+// names no pool for it. Its pool was made the same way and its hook is the same small proxy as the others, but the proxy points
+// to a different, smaller implementation (checked 2026-12-08: see docs/HANDOFF.md, "What the Nest hooks are").
 // An id is the hash of everything in the key, so a wrong key cannot pass the check below.
 import { zeroAddress, type Abi, type Address, type Hex } from 'viem';
 import { stateViewAbi, v4QuoterAbi } from '../../../keeper/src/abis.js';
