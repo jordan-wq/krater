@@ -15,6 +15,7 @@ The build stops if `allowSearchEngines` is on while `showKrater` is on and `krat
 - [ ] The rules on the site match the contract: 100,000 KRATER on average, 12 hours to check a list, 7 public days for a new basket, a new basket about every two weeks, 3 public days for a new bot, team wallets left out.
 
 ## Allowed
+**Founder, 2026-12-10: no lawyer review and no outside audit.** The two boxes below will not be ticked. Before the site is public, the lines that promise either must be corrected (see `KRATER_LAUNCH_PATH.md`, phase 7).
 - [ ] The lawyer has answered about KRATER, its fees, the buy back, and these words. Terms and Privacy are no longer drafts.
 - [ ] `KraterPour`, `KraterBurn`, `KraterGas` and `PourFiller` have had their outside audit. The site promises one before any contract of ours holds people's tokens, and `docs/EXECUTION_PLAN.md` (E6) asks for it. Then update every "not audited" line to what the audit really covered.
 

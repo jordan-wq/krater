@@ -19,7 +19,7 @@ Written 2026-12-10. Ties together `docs/EXECUTION_PLAN.md` (S1 to S5), `docs/LAU
 
 ## 2. Montra answers (S2)
 - [ ] C drafts, F sends: how the builder terms treat a contract that is the creator; confirm the `Minted` and `Redeemed` event parameters; confirm the holder-rewards route and the standard 1 billion supply for KRATER; whether pools are planned for the stock tokens; what mYIELD is and who controls it.
-- **Gate:** written answers, F decides. (Lawyer is not a blocker, per the founder, 2026-12-08.)
+- **Gate:** written answers, F decides. (No lawyer review at all, per the founder, 2026-12-10.)
 
 ## 3. Season 1 basket (S3)
 - [ ] C: selection rules from data; basket rehearsed on a fork; its pool and how it is filled.
@@ -30,7 +30,7 @@ Written 2026-12-10. Ties together `docs/EXECUTION_PLAN.md` (S1 to S5), `docs/LAU
 - [ ] C: deploy script and constructor settings checked against ADR 0007 and 0008 (80/10/9/1, 100,000 KRATER minimum, 12 hours, 6 hours of sale, buys every 25 minutes).
 - [ ] C: full rehearsal on a fork, all failure paths, then `security-auditor` re-review of any change.
 - [ ] C: fork tests run at the pinned block (18668106) and once more at a current block, with the difference explained.
-- **Gate:** the audit decision in phase 7 is made.
+- **Gate:** read phase 7 (no outside audit).
 
 ## 5. The bot, for real (S3b)
 - [ ] C: move it off GitHub's hourly timer to an always-on server (it must buy every 25 minutes); an alarm outside GitHub; the filler code check; re-review of the last fixes.
@@ -43,8 +43,13 @@ Written 2026-12-10. Ties together `docs/EXECUTION_PLAN.md` (S1 to S5), `docs/LAU
 - [ ] F: Vercel plan (Hobby is non-commercial), the explorer address in `web/src/site.js`, GitHub and X links.
 - [ ] F and C: every box in `LAUNCH_CHECKLIST.md`. Keep the login on until then.
 
-## 7. Outside audit gate: **conflict to resolve**
-The site and `LAUNCH_CHECKLIST.md` promise an outside audit of `KraterPour`, `KraterBurn`, `KraterGas` and `PourFiller` before any contract of ours holds people's tokens. The founder asked for progress "outside of auditing". So either: (a) do the audit before the deploy in phase 8, or (b) change the site's promise and the checklist first, and say plainly that the contracts are unaudited. Option (b) is allowed only if every page says so. **F decides which.**
+## 7. No outside audit and no lawyer review (founder's decision, 2026-12-10)
+**There will be no outside audit and no lawyer review.** Consequences, so nobody forgets them:
+- The contracts that will hold people's tokens (`KraterPour`, `KraterBurn`, `KraterGas`, `PourFiller`) are unaudited and cannot be changed once deployed. A bug can lose money for good.
+- Nobody has checked the token, its fees or the buy back against securities or other law.
+- Nothing may ever be called safe, audited or guaranteed (`CLAUDE.md`). The project's own tests and `security-auditor` reviews of anything that moves funds still apply; they are not an outside audit.
+- Wording the founder wants: **you can always lose money, and this is not financial advice.**
+- **Open, before the site is public:** the site still promises an outside audit ahead of any contract holding people's tokens (roadmap and open-launch answers) and mentions outside audits as a team-share use, and its Terms and Privacy pages are labelled "Draft for lawyer". Those lines would no longer be true. Not changed yet: the founder's instruction on changing the site is being confirmed.
 
 ## 8. Launch (S5), each step approved in chat
 1. [ ] Deploy `KraterPour`, `KraterBurn`, `KraterGas` (and `PourFiller`) with the Safe as admin.
