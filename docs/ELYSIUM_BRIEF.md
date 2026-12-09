@@ -3,7 +3,7 @@
 Sources: elysium.kinetiq.xyz docs (building, contract addresses, blocks/fees/ordering, security/DA, bridging, HyperCore market data, trading on HyperCore, connecting), Chainstack, Dwellir, Alchemy, QuickNode, Kann Audits, Uniswap deployments. [U] = unverified.
 
 ## Status
-HyperCore read precompile and ElysiumCoreWriter were due around 2026-12-07; not confirmed live, no addresses or ABIs published. Re-check before any HyperCore work.
+HyperCore read precompile and ElysiumCoreWriter were due around 2026-12-07; not confirmed live, no addresses or ABIs published. Re-check before any HyperCore work. Checked 2026-12-09: the contract-addresses page lists no HyperCore read or CoreWriter address, and a call to 0x...0800 on the live RPC still returns empty code.
 
 ## Deploying
 - Stock ArbOS 61. Solidity/Vyper unchanged; Foundry, Hardhat, viem, ethers work.
@@ -24,7 +24,17 @@ HyperCore read precompile and ElysiumCoreWriter were due around 2026-12-07; not 
 | v4 StateView | 0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE |
 | Universal Router 2.2.0 | 0x1B341FDD55d56F8E08409A2C25DDFad93Eb03C1a |
 
-Safe 1.3.0 is deployed (see Kinetiq's contract-addresses page). Re-verify every address against its official source before use.
+Safe 1.3.0 is deployed. From Kinetiq's contract-addresses page, each confirmed to have code on chain on 2026-12-09 (SafeL2 reports `VERSION()` = "1.3.0"). Kinetiq says to deploy a Safe behind **SafeL2**:
+
+| Safe contract | Address |
+|---|---|
+| SafeL2 (use this one) | 0x3E5c63644E683549055b9Be8653de26E0B4CD36E |
+| Safe singleton | 0xd9Db270c1B5E3Bd161E8c8503c55cEABeE709552 |
+| Proxy factory | 0xa6B71E26C5e0845f74c812102Ca7114b6a896AB2 |
+| MultiSend | 0xA238CBeb142c10Ef7Ad8442C6D1f9E89e07e7761 |
+| Fallback handler | 0xf48f2B2d2a534e402487b3ee7C18c33Aec0Fe5e4 |
+
+Re-verify every address against its official source before use.
 
 ## Blocks, fees, ordering
 - Target 100-200 ms blocks, 300 Mgas/s. Fees in HYPE, low.

@@ -5,9 +5,9 @@ Researched 2026-12-09 from our briefs (`MONTRA_BRIEF.md`, `ELYSIUM_BRIEF.md`) an
 ## Worth doing (ranked)
 | # | Feature | Gap it fixes | Status and catch |
 |---|---|---|---|
-| 1 | **Safe multisig** (Safe 1.3.0 is deployed on Elysium) | KRATER's admin roles and the 9% team wallet should not sit behind one key | Address must come from Kinetiq's contract-addresses page. Low risk. Do before any mainnet step |
+| 1 | **Safe multisig** (Safe 1.3.0 is deployed on Elysium) | KRATER's admin roles and the 9% team wallet should not sit behind one key | Addresses from Kinetiq's page, confirmed on chain 2026-12-09 (`ELYSIUM_BRIEF.md`). **Creating the Safe is a mainnet transaction: the founder does it, with 2 or 3 signers, using SafeL2.** Low risk. Do before any mainnet step |
 | 2 | **HyperCore price reads** (Elysium's read precompile) | The stock-token baskets are priced from one pool each | **Not live** as of 2026-12-09: no address or ABI, calls return empty [U on date, Kinetiq says "about four weeks after mainnet"]. Build the price source behind an interface, with a maximum age, and switch it on only when published |
-| 3 | **Alchemy Elysium credits** (up to $10,000, 90 days) | Free-plan RPC limits slow the site and cap keeper reads | Apply. Terms on Alchemy's page |
+| 3 | **Alchemy Elysium credits** (up to $10,000, 90 days) | Free-plan RPC limits slow the site and cap keeper reads | Apply: the founder submits it. Draft text in `ALCHEMY_APPLICATION.md`. Approval is not guaranteed |
 | 4 | **Indexer** (Goldsky, Envio and others) for launch history and the background reader | Pages still wait on the chain; launch history needs a database | Listed in our Elysium brief. Chain logs stay the source of truth |
 | 5 | **Montra builder code (ERC-8021)** | Revenue for the team once open launches run through our launcher | 25% of Montra's 0.4% protocol fee, 90 days per token, capped at 6% of weekly protocol fees. **Our own launches earn nothing.** Conflicts with "no fees for Krater in the first version" and the no-revenue-promise rule: founder's call, lawyer's note |
 
