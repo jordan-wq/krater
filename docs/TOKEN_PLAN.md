@@ -11,7 +11,10 @@
 - Fee discounts on Forge and Index when paid in KRATER.
 - Votes on flagship basket recipes and rebalance rules.
 
-## Proposed by the founder: buy back and burn KRATER (2026-12-07)
+## KRATER's own fees (founder, 2026-12-08)
+80% season basket shares for holders, 10% buy back and burn, 9% team, 1% gas, after Montra's part (ADR 0008). **Not built in full, not reviewed by a lawyer.**
+
+## Earlier proposal: buy back and burn from other launches (2026-12-07)
 **Probably replaced:** later the same day the founder preferred giving KRATER holders basket shares (`docs/superpowers/specs/2026-12-07-krater-seasons-design.md`). The same 10% cannot do both.
 
 **Not built, not reviewed by a lawyer, not announced.** New split of a launch's trading fees, after Montra's part:
