@@ -113,6 +113,11 @@ contract KraterPourForkTest is SeasonsBase {
         vm.warp(vm.getBlockTimestamp() + 1 hours);
     }
 
+    /// @dev KRATER is planned with Montra's 3% fee (config 2: HYPE, no anti-snipe window).
+    function _config() internal pure override returns (uint256, uint24) {
+        return (2, 30_000);
+    }
+
     function _pour() internal returns (KraterPour) {
         return new KraterPour(
             admin, operator, factory, IMontraRegistry(REGISTRY), 12 hours, 25 minutes, 0.1 ether, 100_000 ether

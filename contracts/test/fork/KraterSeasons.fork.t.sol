@@ -83,11 +83,12 @@ abstract contract SeasonsBase is ForkBase {
         if (!enabled) return;
         zap = IZap(IRegistryGet(REGISTRY).get("compositeZap"));
         IMontraLaunchFactory launches = IMontraLaunchFactory(IRegistryGet(REGISTRY).get("factory"));
-        LaunchConfig memory cfg = launches.getConfig(CONFIG);
+        (uint256 configId, uint24 feePips) = _config();
+        LaunchConfig memory cfg = launches.getConfig(configId);
         assertEq(cfg.quote, address(0));
-        assertEq(cfg.totalFeePips, 20_000);
+        assertEq(cfg.totalFeePips, feePips);
         LaunchParams memory p;
-        (p.name, p.symbol, p.configId, p.supply) = ("Stand-in", "STANDIN", CONFIG, cfg.baseSupply);
+        (p.name, p.symbol, p.configId, p.supply) = ("Stand-in", "STANDIN", configId, cfg.baseSupply);
         p.salt = keccak256("krater-seasons");
         (p.feeRecipients, p.feeShares) = _split(launches.HOLDERS());
         p.firstBuyAmount = 1 ether;
@@ -102,6 +103,11 @@ abstract contract SeasonsBase is ForkBase {
         // Alice and others hold; the trader keeps none, so only they and the team earn.
         _give(alice, _buy(token, 2 ether));
         _give(makeAddr("others"), _buy(token, 40 ether));
+    }
+
+    /// @dev Montra launch setting and its fee in 1/10000 %.
+    function _config() internal pure virtual returns (uint256 id, uint24 feePips) {
+        return (CONFIG, 20_000);
     }
 
     /// @dev Who gets the fees left after Montra's part.

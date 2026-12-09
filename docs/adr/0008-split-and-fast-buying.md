@@ -33,6 +33,8 @@ The first three rows and the minimum holding are the founder's. The last two are
 - At most 10,000 wallets can be on one list, instead of 100,000. Fewer, larger payouts cost less gas to send.
 - **Smaller holders now get nothing sent to them.** In ADR 0007 they still earned HYPE; this split has no HYPE part. Their part goes to the larger holders. The site says the minimum where it explains how to get shares.
 
+**Fee: 3% (founder, 2026-12-08, was 2%).** Montra fixes the fee choice at the launch. At 3%, 1,000 HYPE traded on the fork left about 27.8 HYPE to split: 22.2 for shares, 2.8 to burn, 2.5 team, 0.3 gas. That is about 60% more per trade than at 2%, and a buy plus a sell costs traders about 6% in fees instead of 4%, which may mean less trading. The KraterPour fork tests now use Montra's 3% setting without an anti-snipe window (config 2). **Open: the anti-snipe window for launch.** The burn waits while buying costs over about 5%.
+
 **Seasons: about every two weeks (founder, 2026-12-08, was three months).** The contract has no season length and does not enforce this, so nothing in it changed: the admin must propose each new basket in time. What it means:
 - A new basket is public for 7 days before it can be used, and only one can wait at a time. So each next basket must be ready and proposed about a week after the last change. About 26 baskets a year.
 - Buying pauses for about 12 to 24 hours at each change. Every two weeks that is about 4 to 7% of the time.
@@ -50,7 +52,7 @@ The first three rows and the minimum holding are the founder's. The last two are
 
 ## Buy back and burn (`contracts/src/KraterBurn.sol`)
 Anyone with a plain wallet can make it buy, every 25 minutes: at most 0.25 HYPE, from KRATER's own Montra pool. It burns what it gets with Montra's own `burn`, which really lowers the supply. No owner, no settings, nothing else can leave it.
-- **Why so small:** someone can push the price up right before a purchase and sell right after. The pool's fee, 2% each way, must cost them more than they gain. That breaks even at about `size / fee` HYPE of depth: 12.5 for 0.25 HYPE. A launch starts with about 43. On the fork every attack we tried on one purchase lost money, also with liquidity added at the pushed price. **With a 1% fee the limit is 25, so a 2% launch is safer.**
+- **Why so small:** someone can push the price up right before a purchase and sell right after. The pool's fee, 3% each way as planned, must cost them more than they gain. That breaks even at about `size / fee` HYPE of depth: about 8 for 0.25 HYPE (12.5 at 2%). A launch starts with about 43. On the fork every attack we tried on one purchase lost money, also with liquidity added at the pushed price. **With a 1% fee the limit is 25, so a 2% launch is safer.**
 - **Not prevented:** buying ahead of many purchases that wait in line, at the risk that the price falls meanwhile. So the bot must call it every time it can.
 - It can spend about 14 HYPE a day. That is the 10% of about 8,400 HYPE of daily trading. More than that waits.
 - It waits while buying costs over about 5%, as in the first minutes of a launch with protection against fast buyers.
