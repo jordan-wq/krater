@@ -1,6 +1,6 @@
 # Where Krater stands
 
-**Last updated: 2026-12-07.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
+**Last updated: 2026-12-08.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
 If it disagrees with the code or `git log`, trust those and fix this file.
 
 ## What we are building
@@ -39,7 +39,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 
 ## E3: done and left
 - Done: `contracts/src/KraterLauncher.sol`. At fork block 18668106 all 141 contract tests passed (80 unit and invariant, 61 fork).
-- **At today's chain (block 19534091, 2026-12-07) 139 pass and 2 fail, with unchanged contracts:** `attack_launchAtAPushedUpPrice` and `oneHonestReadingAnHourIsEnough`. Both pass again at the old block. They push EQTSLA's price with a fixed 80 HYPE, and the pool has changed: that push, plus the launcher's 10 HYPE trial buy, now makes EQTSLA only about 4.5% dearer, inside the 5% the launcher allows. In the first test the price was traced; the second uses the same push and was not traced. Fix the tests (push until the price is past the limit), or pin the fork block.
+- **Fork block must be pinned to 18668106 (checked 2026-12-08, no contract changes).** At the live chain (block 20598602) the same two tests, `attack_launchAtAPushedUpPrice` and `oneHonestReadingAnHourIsEnough`, fail with `PoolTooThin(EQTSLA)` on their *control* launch: the EQTSLA pool is now too shallow for a 20 HYPE, 70%-EQTSLA basket, so it is a market change, not a test bug, and a bigger push would not help. Pinned: 220 passed, 0 failed, 0 skipped (all suites, `--isolate`). The launcher's EQTSLA listing should be re-checked before any deploy (see item 5 under speed work).
 - Guard-removal check on the launcher: 70 protections or steps changed one at a time. The tests missed 1, which a corrected test now catches.
 - Three review rounds inside the project. The last confirmed the final price rule. Findings and what stays open are in the launcher design.
 - **Most important open point:** the "locked" seed is only protected against a creator trading part of it back if independent people record prices. Two recorders at random times are a condition for deployment, and the page must show real current values, not the seed. Details: the launcher design.
@@ -53,6 +53,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 
 ## Founder decisions
 - Launches are for individuals as well as communities. Write and design for both.
+- **KRATER's fee split (founder, 2026-12-08), after Montra's part: 80% basket shares for holders, 10% buy back and burn, 9% team, 1% gas.** Burn and gas are not built, and the new shape is untested: ADR 0008.
 - Fee split: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
 - Goal (founder, 2026-12-07): **what each basket share holds must grow over time from fees.** That is what feed does, so feed stays. A deepen-only pot was discussed and does not meet this. The feed and deepen parts may change (suggested to the founder: 30% feed, 10% deepen); not decided. Before mainnet, look again at ADR 0006 M-2 (a large holder for about 30 minutes can take most of what is fed in that time).
 - **Direction (founder, 2026-12-07): whoever holds the KRATER token gets a share in our own composite, which is replaced by a new one from time to time.** Draft design with the open decisions, lawyer questions and first test: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`. Nothing is built for the site, and the lawyer comes before any announcement.
@@ -65,7 +66,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Use Montra's site for composite pool ids, not our own derived list. Contract addresses still come only from the sources in `CLAUDE.md`.
 
 ## Waiting on the founder
-- **Which fee split is right for KRATER?** The founder's new page says, after Montra's part: 80% basket shares for holders, 10% buy back and burn, 9% team, 1% gas. ADR 0007 and the founder's earlier choice say 35% HYPE, 35% basket shares, 10% pool, 20% team. The page shows its own split, marked Planned. `KraterPour` is built for the earlier idea; burning and a gas part are not built, and buybacks need the lawyer (`docs/TOKEN_PLAN.md`). No ADR or contract was changed.
+- KRATER's fee split is decided (ADR 0008). Open from it: test the HYPE fallback without a holder slot, decide who gets the 1% gas slot, and build the burn contract (needs the lawyer first).
 - **The block explorer's address.** `elysium.kinetiq.xyz` answers our checks with a bot test, so we could not confirm it. Once someone has looked, put it in `explorer` in `web/src/site.js` and the addresses on Home become links.
 - Website: feedback on the live pages. Still needed for E4: a wallet and the launch form (E5). Settings and how to change the site: `web/README.md`. Launcher design: `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
 
@@ -128,7 +129,7 @@ The one large page file was split: `web/src/ui/pages/` has one file per page, `w
 - Private preview of `90c9630` checked the same day (https://krater-git-claude-home-live-0373c4-mcnuttjordan561-2288.vercel.app): live figures at 1440 and 375 pixels, no errors, and signed-out visitors get the login there and on usekrater.xyz.
 - Not tried: a real phone, Safari or Firefox, and a screen reader.
 - What went to `main` with it from `phase-1`: basket dollars, charts and activity (`0051860`), the KRATER season docs and fork tests, `KraterPour` with its list tool and practice bot (`b404bac`) and `PourFiller` (`5c74d27`). Nothing is deployed on chain by a merge. The bot's GitHub timer starts to exist on `main`, but every run is skipped until the repository variable `KRATER_POUR` is set.
-- The main checkout has uncommitted edits by another session to the old `home.js`, `how-it-works.js` and `state.js`. They are not in this branch and will clash: the old `home.js` is gone, and the new one is another page.
+- Old uncommitted edits to the first Home page were set aside on 2026-12-08 (founder's OK), not deleted: `git stash list`, "Old Home page tidy-up". They will clash with today's code, so read them before using any of it.
 
 ## KraterPour: shares for people who only hold (2026-12-07)
 Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the holder list tool in `keeper/src/holders*.ts`. Design, limits and what people must trust: ADR 0007. **In `main`, not deployed, no outside audit.**
@@ -137,7 +138,7 @@ Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the h
 - **Minimum holding (founder, same day):** only wallets that held at least a set average amount get shares. Smaller ones still earn HYPE. It can be lowered later, never raised.
 - KRATER must launch with Montra's standard 1 billion supply, and the bot's wallet must be a plain wallet.
 - Reviewed three times by the security-auditor. No high or medium finding is open in the contract; the rest was fixed or disclosed, see ADR 0007. This is not an outside audit.
-- **Founder's choices (2026-12-07):** 70% of the fees after Montra's part to holders, half of that as basket shares; 10% pool, 20% team. Minimum holding 10,000 KRATER, rounds from 0.1 HYPE, 12 hours to check a list, 6 hours of sale, team wallets left out.
+- **Founder's choices (2026-12-07):** The split chosen then was replaced on 2026-12-08 (ADR 0008). Still standing: minimum holding 10,000 KRATER, rounds from 0.1 HYPE, 12 hours to check a list, 6 hours of sale, team wallets left out.
 - **Bot:** `keeper/src/pour-bot.ts`, practice mode only, no key. It is meant to run on GitHub's free timer (`.github/workflows/pour-bot.yml`, on `main` now, and off until the contract's address is set). A whole round passed on a fork. Reviewed twice; findings fixed, the last fixes not re-reviewed. The free timer may run out of free minutes, and then its alarm stops too.
 - **PourFiller:** `contracts/src/PourFiller.sol` makes shares and sells them to a round in one transaction, or does nothing. No owner. 12 unit tests and 1 fork test. The internal review found no way to lose more than gas. No outside audit. In `main`, not deployed.
 - **Next for it:** an alarm outside GitHub, a check of the filler's code by the bot, a re-review of the bot, then the live mode (needs the founder's approval, a wallet the founder makes, and caps), outside audit, lawyer.
@@ -149,6 +150,7 @@ Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the h
 
 ## Git
 Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-06 through https://github.com/jordan-wq/krater/pull/1 (pot, bot removal, docs). `phase-1` was kept. Since then `phase-1` has the website preview (`6d0988e`), the launcher and pot change (`428058a`), the live-data website (`8561fda`) and the Vercel changes (`62438b7` and later). All were pushed on 2026-12-07. Merged into `main` on 2026-12-07 through https://github.com/jordan-wq/krater/pull/2 (`20efa9e`). `phase-1` was kept. Since then `phase-1` has `0051860` (basket prices, charts and activity, the KRATER season docs and fork tests) and the `KraterPour` contract with its list tool and practice bot, pushed. The new Home page is on `claude/home-live-0373c4`, made from `phase-1` at `5c74d27`; merged into `main` with these commits on 2026-12-07 through https://github.com/jordan-wq/krater/pull/3 (`0cecc2c`). `phase-1` was kept and does not have the new Home page.
+Pull requests 4 to 7 (https://github.com/jordan-wq/krater/pull/7 is the last) were merged into `main` after that. https://github.com/jordan-wq/krater/pull/8 (launch words) is open and not independently reviewed. On 2026-12-08 the local `phase-1` in the main folder was moved up to `main` (`3b11861`), not pushed. Checked there that day: website 109 passed, 4 skipped, typecheck and build pass. Checked just before on the same contract and keeper code: contracts 140 passed with 80 skipped (no fork run), keeper 188 passed, 22 skipped.
 `marketing/` is another session's work and was left uncommitted. Ask the founder before each commit and push.
 
 ## What else is in the repo
@@ -164,7 +166,7 @@ Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-
 
 ## Running things
 - Foundry is in `~/.foundry/bin` (`/c/Users/mcnut/.foundry/bin` in Git Bash); add it to PATH.
-- Fork: `anvil --fork-url https://rpc.elysium.kinetiq.xyz --chain-id 99901 --port 8546`, then `cast rpc anvil_mine --rpc-url http://127.0.0.1:8546` once, or every call fails with "Excess blob gas not set".
+- Fork: `anvil --fork-url https://rpc.elysium.kinetiq.xyz --fork-block-number 18668106 --chain-id 99901 --port 8546` (pin the block, see E3), then `cast rpc anvil_mine --rpc-url http://127.0.0.1:8546` once, or every call fails with "Excess blob gas not set".
 - Testnet: Elysium testnet is chain 99801, `https://testnet-rpc.elysium.kinetiq.xyz` (answered on 2026-12-06). Montra's registry address from mainnet has no code there, and we found no Montra testnet deployment, so the full launch flow needs the mainnet fork.
 - Contracts: from `contracts/`, `ELYSIUM_FORK=true forge test --isolate`. `lib/forge-std` is git-ignored; see `contracts/README.md`.
 - Keeper: from `keeper/`, `npx vitest run`.
