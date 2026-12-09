@@ -57,7 +57,7 @@ To decide: KRATER must be in its own basket for shares to grow from its rewards,
 Launches keep the split they were made with. Launches made before version 2 never pay the 10%.
 
 ## Seasons
-- About every 3 months. Each change costs fees and slippage, so not more often.
+- First plan: about every 3 months, because each change costs fees and slippage. **The founder wants it more often (2026-12-08); how often is open. Limits: ADR 0008.**
 - **Rules make a short list:** a pool deep enough for the buys, 30 days of real trading, no frozen token, an approved source for its address. Limits to be set from data.
 - **Who chooses:** season 1 by the published rules. Later, KRATER holders vote from the short list.
 - Stocks and tokens go in directly, not other baskets.

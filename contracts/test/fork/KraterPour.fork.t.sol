@@ -115,7 +115,7 @@ contract KraterPourForkTest is SeasonsBase {
 
     function _pour() internal returns (KraterPour) {
         return new KraterPour(
-            admin, operator, factory, IMontraRegistry(REGISTRY), 12 hours, 25 minutes, 0.1 ether, 10_000 ether
+            admin, operator, factory, IMontraRegistry(REGISTRY), 12 hours, 25 minutes, 0.1 ether, 100_000 ether
         );
     }
 
@@ -136,7 +136,7 @@ contract KraterPourForkTest is SeasonsBase {
         bytes32 root = x < y ? keccak256(bytes.concat(x, y)) : keccak256(bytes.concat(y, x));
         uint64 from = pour.paidUntil();
         vm.prank(operator, operator);
-        pour.open(id, from, uint64(vm.getBlockTimestamp()), root, uint128(a + b), 10_000 ether, "list");
+        pour.open(id, from, uint64(vm.getBlockTimestamp()), root, uint128(a + b), 100_000 ether, "list");
     }
 
     function _sendBoth(uint256 id, uint256 a, uint256 b) internal returns (uint256 back) {

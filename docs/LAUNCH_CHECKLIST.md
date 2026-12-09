@@ -10,7 +10,7 @@ The build stops if `allowSearchEngines` is on while `showKrater` is on and `krat
 - [ ] Buying back and burning KRATER works live. Built and tested on a fork (`KraterBurn`), **not deployed**.
 - [ ] Shares are sent to holders with gas paid from the 1%. Built and tested on a fork (`KraterGas`), **not deployed**.
 - [ ] Season 1's basket is chosen and public, and the bot runs for real, on a server that is always on. The site says buying happens every 25 minutes; GitHub's hourly timer cannot do that.
-- [ ] The rules on the site match the contract: 10,000 KRATER on average, 12 hours to check a list, 7 public days for a new basket, 3 public days for a new bot, team wallets left out.
+- [ ] The rules on the site match the contract: 100,000 KRATER on average, 12 hours to check a list, 7 public days for a new basket, 3 public days for a new bot, team wallets left out.
 
 ## Allowed
 - [ ] The lawyer has answered about KRATER, its fees, the buy back, and these words. Terms and Privacy are no longer drafts.

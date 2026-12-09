@@ -24,7 +24,7 @@ const hold = () => `
   <section id="hold" class="wrap section" aria-labelledby="hold-title">
     <div class="head">
       <h2 id="hold-title">You hold. That is all you&nbsp;do.</h2>
-      <p>Holders of KRATER are sent basket shares, about once a day, with the gas covered from the fees. No staking, no swapping, no claiming of shares.</p>
+      <p>Wallets that hold at least 100,000 KRATER on average are sent basket shares, about once a day, with the gas covered from the fees. No staking, no swapping, no claiming of shares.</p>
     </div>
     <div class="flow-grid" role="list" aria-label="How holding KRATER works">
       ${step(1, 'Trades pay a fee', '<p>KRATER trades on Montra. Every buy or sell pays a fee, and those fees arrive in HYPE. No trades, no fees.</p>')}
@@ -37,7 +37,7 @@ const hold = () => `
       ${step(3, 'A daily list &amp; 12h check', '<p>About once a day a public list records who held KRATER, how much and for how long. Anyone gets 12 hours to check it.</p>')}
       ${step(4, 'Lands in your wallet', '<p>Then the shares go straight to holders, and the 1% gas slice pays for sending them. If buying stands still for two weeks, the waiting HYPE can go to KRATER holders instead.</p>')}
     </div>
-    <p class="risk flow-risk">${risk} Shares go only to wallets that held at least 10,000 KRATER on average since the last list.</p>
+    <p class="risk flow-risk">${risk} Shares go only to wallets that held at least 100,000 KRATER on average since the last list.</p>
   </section>
 `;
 
@@ -140,7 +140,7 @@ const seasons = () => `
   <section id="seasons" class="wrap section seasons" aria-labelledby="seasons-title">
     <div class="seasons-intro">
       <h2 id="seasons-title">The rules stay.<br>The basket changes.</h2>
-      <p>It starts with Season 1. About every three months a new basket takes over, and each new one is public for 7 days before it is used.</p>
+      <p>It starts with Season 1. From time to time a new basket takes over, with no fixed schedule. Each new one is public for at least 7 days before it is used.</p>
       <button class="btn" type="button" id="season-swap">Change the season</button>
     </div>
     <fieldset class="choices"><legend>What do you do with your old shares?</legend>
@@ -225,15 +225,15 @@ export default {
   render: () => hold() + fees() + seasons(),
   roadmap: {
     now: ['Now · Season 1', 'KRATER &amp; Season 1 basket', 'Trading fees buy Season 1 basket shares for holders of KRATER. Live figures show what the baskets hold.'],
-    then: ['Then · Season 2', 'Next three-month basket', 'About every three months a new basket takes over. Each one is public for 7 days before it starts.'],
+    then: ['Then · Season 2', 'The next basket', 'A new basket takes over, with no fixed schedule. Each one is public for at least 7 days before it starts.'],
   },
   checkRow: `<div><dt>KRATER</dt><dd>The token. A KRATER with any other address is not ours.</dd><dd class="addr">${address
     ? `<code>${address}</code>`
     : 'No address is published yet. Anything sold as KRATER before it is shown here is not ours.'}</dd></div>`,
   contract: { name: 'KRATER token', addr: address || 'Not published yet' },
   faq: [
-    { q: 'What is KRATER?', a: 'A token that trades on Montra. After Montra’s part, 80% of its trading fees buys basket shares for holders, 10% buys back and burns KRATER, 9% goes to the team and 1% pays for gas. Less trading means less, and it can be nothing.' },
-    { q: 'What do I have to do to get basket shares?', a: 'Hold KRATER. Shares go to wallets that held at least 10,000 KRATER on average since the last list, and a list is made about once a day. There is nothing to stake or claim.' },
+    { q: 'What is KRATER?', a: 'A token that trades on Montra. After Montra’s part, 80% of its trading fees buys basket shares for wallets that hold at least 100,000 KRATER on average, 10% buys back and burns KRATER, 9% goes to the team and 1% pays for gas. Less trading means less, and it can be nothing.' },
+    { q: 'What do I have to do to get basket shares?', a: 'Hold KRATER. Shares go to wallets that held at least 100,000 KRATER on average since the last list, and a list is made about once a day. There is nothing to stake or claim.' },
   ],
   trust: `
     <div class="trust"><h3>What you have to trust</h3>
