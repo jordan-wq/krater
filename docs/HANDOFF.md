@@ -1,7 +1,23 @@
 # Where Krater stands
 
-**Last updated: 2026-12-08.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
+**Last updated: 2026-12-09 (night).** Start here. Update this file after every major change (rule in `CLAUDE.md`).
 If it disagrees with the code or `git log`, trust those and fix this file.
+
+## Where we stopped (2026-12-09 night)
+**Done today, all committed on `phase-1`, nothing pushed (40 commits ahead of `origin/phase-1`):** merged `main` into `phase-1`; sanity check (tests green, no secrets, site text matches contracts); website review items fixed (old figures, Risks claims, token addresses, fake samples, a script rule that still allows inline scripts); what the Nest USDC-pool hooks are (one wallet can change them, EQNVDA differs); research on Elysium and Montra features (`docs/FEATURE_OPPORTUNITIES.md`); own chain reader steps 1 to 3 (off by default, see "Own reader"); Elysium testnet facts. Fork tests need anvil pinned to block 18668106.
+
+**Waiting on the founder**
+1. Create the Safe on mainnet (SafeL2, 2 or 3 signers) before any mainnet step. Addresses: `docs/ELYSIUM_BRIEF.md`.
+2. Alchemy credit request: applied 2026-12-09, answer in about 5 business days. Tell Claude the result.
+3. Builder code (earns on others' launches only): wanted or not? It clashes with "no fees in the first version".
+4. Reader step 4: where the sync job runs and which database (Vercel timer plus a free database, GitHub Actions, or a small server).
+5. Say whether to show "can be changed by one wallet, no delay" next to the one-pool warning (declined for now).
+6. PR 12 (3% fee plan) is open and was not read in this session.
+7. Untracked and left alone on purpose: `marketing/` (another session), `.claude/launch.json`, `docs/mockups/`.
+
+**Parked:** Elysium testnet (founder, 2026-12-09: ignore for now). The faucet is at `https://testnet.elysium.kinetiq.xyz/faucet`; Krater cannot run there (no Uniswap v4 or Montra). Mantra/mYIELD in-app staking: not recommended, see the feature doc.
+
+**Still open in the code:** the launch-form wording and unmarked pretend wallet (skipped by request); a nonce-based script rule before any wallet; the two EQTSLA-sensitive launcher fork tests only pass at the pinned block; HyperCore price reads are not live (second price source for the one-pool baskets); the saved-events file is never pruned.
 
 ## What we are building
 Krater Eruption: a person or a community launches a Montra token and a basket holding it. Trading fees are split between token holders and a
