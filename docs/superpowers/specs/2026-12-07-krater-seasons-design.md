@@ -7,6 +7,8 @@ Do not use this text on the site or in posts.
 
 **Order (founder, 2026-12-07): KRATER and its first season basket come first. Launches for everyone come later.** "Holders" below always says of which token.
 
+**Changed by the founder on 2026-12-08: KRATER's own fees go 80% basket shares, 10% buy back and burn, 9% team, 1% gas, and baskets are bought every 25 minutes (`docs/adr/0008-split-and-fast-buying.md`).** The older splits and sums for KRATER below (35/35/10/20 and 70/10/20) are history.
+
 ## Holders only hold (founder, 2026-12-07)
 **The idea:** people do nothing but hold KRATER. Half of their part of the fees is paid in HYPE and half arrives as season basket shares in their wallet. This is the edge, and it must work on launch day.
 
@@ -55,7 +57,7 @@ To decide: KRATER must be in its own basket for shares to grow from its rewards,
 Launches keep the split they were made with. Launches made before version 2 never pay the 10%.
 
 ## Seasons
-- About every 3 months. Each change costs fees and slippage, so not more often.
+- First plan: about every 3 months, because each change costs fees and slippage. **Now about every two weeks (founder, 2026-12-08). What that means: ADR 0008.**
 - **Rules make a short list:** a pool deep enough for the buys, 30 days of real trading, no frozen token, an approved source for its address. Limits to be set from data.
 - **Who chooses:** season 1 by the published rules. Later, KRATER holders vote from the short list.
 - Stocks and tokens go in directly, not other baskets.

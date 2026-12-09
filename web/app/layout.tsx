@@ -14,7 +14,7 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   title: 'Krater: basket tokens on Elysium',
-  description: 'Preview of Krater: what Montra baskets on Elysium hold, their prices and their history. Not audited. Examples marked Sample are made up.',
+  description: 'What Montra baskets on Elysium hold, their prices and their history. Open launches are coming soon. Not audited.',
 };
 
 // The shell lives in the layout so that moving between pages never remounts it.

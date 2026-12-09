@@ -5,7 +5,7 @@ import {KraterPour} from "../../src/KraterPour.sol";
 import {PourFiller} from "../../src/PourFiller.sol";
 import {IMontraZap, PoolKey} from "../../src/interfaces/IExternal.sol";
 import {MockERC20} from "../mocks/Mocks.sol";
-import {PourBase} from "./KraterPour.t.sol";
+import {PourBase} from "./PourBase.sol";
 
 /// @dev Makes shares for `cost` HYPE each and gives the rest back.
 contract MockZap {
@@ -54,8 +54,8 @@ contract PourFillerTest is PourBase {
         zap = new MockZap();
         registry.setAddress("compositeZap", address(zap));
         _fund(1 ether);
-        id = _open();
-        _skip(WAIT + AT_HALF); // the round pays 0.5, shares cost 0.4
+        id = _start();
+        _skip(AT_HALF); // the sale pays 0.5, shares cost 0.4
         vm.deal(caller, 10 ether);
     }
 
@@ -79,22 +79,22 @@ contract PourFillerTest is PourBase {
         emit PourFiller.Filled(id, caller, 2 ether, 0.8 ether, 1 ether);
         assertEq(_fill(2 ether, 3 ether, 1 ether, 0.2 ether), 0.2 ether);
         assertEq(caller.balance, 10.2 ether);
-        assertEq(pour.round(id).shares, 2 ether);
-        assertTrue(pour.round(id).settled);
+        assertEq(pour.bought().shares, 2 ether);
+        assertEq(pour.sale().left, 0);
         _empty();
     }
 
-    function test_makesOnlyWhatTheRoundStillTakes() public {
+    function test_makesOnlyWhatTheSaleStillTakes() public {
         _skip(AT_ONE - AT_HALF); // the price doubled since the caller looked
         assertEq(_fill(2 ether, 3 ether, 1 ether, 0), 0.6 ether);
-        assertEq(pour.round(id).shares, 1 ether);
+        assertEq(pour.bought().shares, 1 ether);
         assertEq(basket.balanceOf(caller), 0);
         _empty();
     }
 
-    function test_partOfARound() public {
+    function test_partOfASale() public {
         assertEq(_fill(0.5 ether, 1 ether, 1 ether, 0), 0.05 ether);
-        assertEq(pour.round(id).left, 0.75 ether);
+        assertEq(pour.sale().left, 0.75 ether);
         _empty();
     }
 

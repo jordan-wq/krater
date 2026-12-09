@@ -16,7 +16,7 @@ Original design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
 | E2 Pot contract | Built, tested and reviewed inside the project. No outside audit |
 | E3 Launcher | Built, fork-tested and reviewed inside the project. No outside audit. In `main` |
 | E4 Web page | **We are here.** On usekrater.xyz since 2026-12-07, behind the login: real figures for the five featured baskets, with token logos (see "Logos, AI Boom and the missing prices"), endpoints for launches and price readings (tried on a local fork), one file per page, and easier settings. **The founder's new Home page is live since 2026-12-07** (see "New Home page"). Reviewed once inside the project; **some findings are still open** (see "Website review"). No wallet. Sample parts stay marked |
-| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) not started. S3b (`KraterPour`, shares for holders) built and tested locally with its bot in practice mode, no outside audit |
+| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) not started. S3b (shares for holders, buy back and burn, gas paid) rebuilt on 2026-12-08 for the 80/10/9/1 split and tested locally, with its bot in practice mode, no outside audit |
 | E5 Launch form and recorder | Not started. Waits until after KRATER |
 | E6 Lawyer, outside auditor, mainnet | Not started |
 
@@ -53,8 +53,8 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 
 ## Founder decisions
 - Launches are for individuals as well as communities. Write and design for both.
-- **KRATER's fee split (founder, 2026-12-08), after Montra's part: 80% basket shares for holders, 10% buy back and burn, 9% team, 1% gas.** Burn and gas are not built, and the new shape is untested: ADR 0008.
-- Fee split: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
+- **KRATER's own fees (founder, 2026-12-08): 80% basket shares, 10% buy back and burn, 9% team, 1% gas. The season's basket is bought every 20 to 30 minutes, always; shares are sent about once a day.** Built, see "KRATER's contracts" below and ADR 0008. It replaces the splits named in older lines here.
+- Fee split of launches by others: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
 - Goal (founder, 2026-12-07): **what each basket share holds must grow over time from fees.** That is what feed does, so feed stays. A deepen-only pot was discussed and does not meet this. The feed and deepen parts may change (suggested to the founder: 30% feed, 10% deepen); not decided. Before mainnet, look again at ADR 0006 M-2 (a large holder for about 30 minutes can take most of what is fed in that time).
 - **Direction (founder, 2026-12-07): whoever holds the KRATER token gets a share in our own composite, which is replaced by a new one from time to time.** Draft design with the open decisions, lawyer questions and first test: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`. Nothing is built for the site, and the lawyer comes before any announcement.
 - **Order (founder, 2026-12-07): launch only KRATER and its basket first, and open launches to everyone later.** The pot and launcher are kept for that later step. Steps S1 to S5: `docs/EXECUTION_PLAN.md`. S1 is done: hold, earn, claim as shares, cash out and convert all worked on a fork using only Montra's contracts, at about 0.6% each way (results in the design). **Holders only hold (founder, same day): half of their part comes as HYPE and half as basket shares, sent to their wallets, on launch day.** Receipts were dropped. See "KraterPour" below and ADR 0007. The founder also wants a public roadmap: draft in `docs/ROADMAP_DRAFT.md`, **not to be published before the lawyer answers**. Next: S2, the lawyer and Montra, and the bot.
@@ -66,7 +66,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Use Montra's site for composite pool ids, not our own derived list. Contract addresses still come only from the sources in `CLAUDE.md`.
 
 ## Waiting on the founder
-- KRATER's fee split is decided (ADR 0008). Open from it: test the HYPE fallback without a holder slot, decide who gets the 1% gas slot, and build the burn contract (needs the lawyer first).
+- **A server for KRATER's bot** (see "KRATER's contracts"), and the lawyer's answer about the buy back and burn.
 - **The block explorer's address.** `elysium.kinetiq.xyz` answers our checks with a bot test, so we could not confirm it. Once someone has looked, put it in `explorer` in `web/src/site.js` and the addresses on Home become links.
 - Website: feedback on the live pages. Still needed for E4: a wallet and the launch form (E5). Settings and how to change the site: `web/README.md`. Launcher design: `docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
 
@@ -116,7 +116,7 @@ Fixed:
 Still open, do these next:
 1. **Old figures can look current** after a tab was hidden or a page is opened again, until the next answer comes (`web/src/live/store.js`).
 2. **Risks page says things the site does not do:** a country reminder, a "who holds shares" breakdown on every launch page, and how much trading is still needed (`web/src/ui/pages/risks.js`).
-3. **The launch form's pretend launch** gives a text to share that says "Launched ... on Krater", and the pretend wallet in the top bar is not marked Sample (`web/src/ui/pages/launch-form.js`, `engine.js`).
+3. Solved on 2026-12-08: the launch form cannot be sent and the pretend wallet is gone (`openLaunches` and `showWallet` in `web/src/site.js`).
 4. **A launched token can call itself "NVDA".** Show the address beside each token in a basket and mark the launch's own token (`web/src/live/views.js`).
 5. Wrong words: "not every token has a price" when the reason is another one, and "Not read" when the chain did answer.
 6. The made-up kraters come back for a moment while Explore loads another page of launches.
@@ -126,25 +126,45 @@ Still open, do these next:
 ## Website code layout (2026-12-07)
 The one large page file was split: `web/src/ui/pages/` has one file per page, `web/src/ui/shared/` the common pieces, `web/src/ui/engine.js` starts the site (the folder was `web/src/preview/`). Which file to edit: `web/README.md`. Old and new code drew identical pages in a temporary comparison test (not kept); tests, typecheck and build passed. The page files themselves were not reviewed in full. `web/src/live/views.js` was not split.
 
+### Launch words, mint and the top bar (asked for by the founder, built 2026-12-08)
+**In `main` and live behind the login since 2026-12-08 (https://github.com/jordan-wq/krater/pull/8, `525caea`), not independently reviewed.** Vercel reports the version with both pull requests ready, and signed-out visitors still get the login. The live pages themselves were not looked at. The founder wants the site to speak as if we have launched, because the public will only see it once we have.
+- **The site now says things that are not true yet. `docs/LAUNCH_CHECKLIST.md` must be done before anyone outside the team can see it.** This replaces the older notes that KRATER is marked "Planned".
+- Open launches are "coming soon" in the top bar, the headline, their own section, the roadmap, Explore, Launch, How it works and Docs.
+- The pretend wallet, Portfolio and the pretend launch are switched off, because without the "Preview" banner they looked real. "Not audited", the risk lines and the Sample marks stay.
+- Terracotta is gone. Mint is the main colour, sky blue the second one in charts. The top picture was recoloured from the original (in git).
+- Top bar: one logo on all pages, larger and level with the name, links in the middle.
+- The roadmap still promises an outside audit before any contract of ours holds people's tokens. So KRATER's payouts need that audit first.
+
 ### New Home page (founder chose it 2026-12-07, built the same day)
 **Merged and live through https://github.com/jordan-wq/krater/pull/3 (`0cecc2c`), not independently reviewed.** The founder's page is now Home, with live figures. How it works, what is live and what is an example: `web/README.md`, "The Home page".
-- KRATER, roadmap and launches are **on** in `web/src/site.js`, as in the founder's file. That is only for the team behind the login. **Switch `showKrater` and `showRoadmap` off before the site is public, until the lawyer has answered.** Off leaves the text out of the build; tried on 2026-12-07 with all three off: none of the words searched for was left in the built files.
+- KRATER, roadmap and launches are **on** in `web/src/site.js`. That is only for the team behind the login. **Before the site is public: `docs/LAUNCH_CHECKLIST.md`, or switch `showKrater` and `showRoadmap` off.** Off leaves the text out of the build; tried on 2026-12-07 with all three off: none of the words searched for was left in the built files.
 - The first site was archived at the founder's request: git tag `archive/first-site`. Its Home page about launching (`/launch-home` for a short while) was then taken off the site. Explore, the launch form and the other pages stay.
 - Words that were untrue or promised too much were corrected: the list is in the pull request.
 - Tests: website 96 passed, 6 skipped; typecheck and build pass. Looked at in a browser from a local build with real data at 375, 768, 1280 and 1440 pixels. Prices, weights, volume, trades and addresses compared with the API. Also tried: less motion, keyboard, readings that fail or get old, settings on and off, and all other pages opened from Home.
 - Private preview of `90c9630` checked the same day (https://krater-git-claude-home-live-0373c4-mcnuttjordan561-2288.vercel.app): live figures at 1440 and 375 pixels, no errors, and signed-out visitors get the login there and on usekrater.xyz.
 - Not tried: a real phone, Safari or Firefox, and a screen reader.
 - What went to `main` with it from `phase-1`: basket dollars, charts and activity (`0051860`), the KRATER season docs and fork tests, `KraterPour` with its list tool and practice bot (`b404bac`) and `PourFiller` (`5c74d27`). Nothing is deployed on chain by a merge. The bot's GitHub timer starts to exist on `main`, but every run is skipped until the repository variable `KRATER_POUR` is set.
-- Old uncommitted edits to the first Home page were set aside on 2026-12-08 (founder's OK), not deleted: `git stash list`, "Old Home page tidy-up". They will clash with today's code, so read them before using any of it.
+- The main checkout has uncommitted edits by another session to the old `home.js`, `how-it-works.js` and `state.js`. They are not in this branch and will clash: the old `home.js` is gone, and the new one is another page.
+
+## KRATER's contracts: 80/10/9/1, buying every 25 minutes, burn, gas paid (2026-12-08)
+Asked for by the founder and built the same day, merged into `main` the same day through https://github.com/jordan-wq/krater/pull/9 (`d994c83`). **Not deployed on chain, no outside audit, the lawyer has not answered.** Design, limits and settings: ADR 0008.
+- `KraterPour` (rewritten) buys basket shares every 25 minutes and hands them to a daily holder list. `KraterBurn` buys KRATER and burns it. `KraterGas` pays back the gas for sending shares.
+- Tests: all 246 contract tests pass with the fork. Keeper: 188 pass without the fork, and the fork tests of the bot and the holder list pass. The keeper's other fork tests were not run again; their code did not change. Website: 109 pass, 4 skipped, the build passes. The "You hold" part was looked at in a browser at 1440 and 375 pixels; one sentence in it changed after that.
+- Reviewed twice inside the project. No high finding; everything found was fixed or is said in ADR 0008. **The last fixes were not looked at again.**
+- **For the founder to know:** buying needs 0.1 HYPE waiting, else it waits longer. One burn is at most 0.25 HYPE, about 14 a day; more waits. Buying pauses for about 12 to 24 hours when a season changes. Launch with Montra's 2% fee.
+- **Minimum holding is now 100,000 KRATER on average (founder, 2026-12-08, was 10,000).** Set when the contract is deployed; it can be lowered later, never raised. Wallets under it get no shares, and there is no HYPE part any more. Changed in the docs, the site's words and the fork test. Why: ADR 0008.
+- **Baskets change about every two weeks (founder, 2026-12-08, was three months).** The contract does not enforce it: the admin must propose each basket at least 7 days before. Buying pauses for 12 to 24 hours each time, about 4 to 7% of the time (ADR 0008). Not planned yet: who picks and makes about 26 baskets a year.
+- **Waiting on the founder:** where the bot runs. GitHub's hourly timer is too slow; it needs a small server that always runs. It stays in practice mode until then, and its live mode is separate work.
 
 ## KraterPour: shares for people who only hold (2026-12-07)
+**The first version. Its split, rounds and HYPE payouts were replaced the next day, see above.**
 Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the holder list tool in `keeper/src/holders*.ts`. Design, limits and what people must trust: ADR 0007. **In `main`, not deployed, no outside audit.**
 - Tests: 48 unit tests for it (random sequences included), 5 fork tests with Montra's live contracts (plus the filler's), and one fork test in which the contract accepts a list made by the tool.
 - On the fork, two holders who never sent a transaction got HYPE and basket shares. The round paid 0.16% above what the shares cost to make.
 - **Minimum holding (founder, same day):** only wallets that held at least a set average amount get shares. Smaller ones still earn HYPE. It can be lowered later, never raised.
 - KRATER must launch with Montra's standard 1 billion supply, and the bot's wallet must be a plain wallet.
 - Reviewed three times by the security-auditor. No high or medium finding is open in the contract; the rest was fixed or disclosed, see ADR 0007. This is not an outside audit.
-- **Founder's choices (2026-12-07):** The split chosen then was replaced on 2026-12-08 (ADR 0008). Still standing: minimum holding 10,000 KRATER, rounds from 0.1 HYPE, 12 hours to check a list, 6 hours of sale, team wallets left out.
+- **Founder's choices (2026-12-07):** 70% of the fees after Montra's part to holders, half of that as basket shares; 10% pool, 20% team. Minimum holding 10,000 KRATER (100,000 since 2026-12-08), rounds from 0.1 HYPE, 12 hours to check a list, 6 hours of sale, team wallets left out.
 - **Bot:** `keeper/src/pour-bot.ts`, practice mode only, no key. It is meant to run on GitHub's free timer (`.github/workflows/pour-bot.yml`, on `main` now, and off until the contract's address is set). A whole round passed on a fork. Reviewed twice; findings fixed, the last fixes not re-reviewed. The free timer may run out of free minutes, and then its alarm stops too.
 - **PourFiller:** `contracts/src/PourFiller.sol` makes shares and sells them to a round in one transaction, or does nothing. No owner. 12 unit tests and 1 fork test. The internal review found no way to lose more than gas. No outside audit. In `main`, not deployed.
 - **Next for it:** an alarm outside GitHub, a check of the filler's code by the bot, a re-review of the bot, then the live mode (needs the founder's approval, a wallet the founder makes, and caps), outside audit, lawyer.
@@ -156,7 +176,6 @@ Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the h
 
 ## Git
 Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-06 through https://github.com/jordan-wq/krater/pull/1 (pot, bot removal, docs). `phase-1` was kept. Since then `phase-1` has the website preview (`6d0988e`), the launcher and pot change (`428058a`), the live-data website (`8561fda`) and the Vercel changes (`62438b7` and later). All were pushed on 2026-12-07. Merged into `main` on 2026-12-07 through https://github.com/jordan-wq/krater/pull/2 (`20efa9e`). `phase-1` was kept. Since then `phase-1` has `0051860` (basket prices, charts and activity, the KRATER season docs and fork tests) and the `KraterPour` contract with its list tool and practice bot, pushed. The new Home page is on `claude/home-live-0373c4`, made from `phase-1` at `5c74d27`; merged into `main` with these commits on 2026-12-07 through https://github.com/jordan-wq/krater/pull/3 (`0cecc2c`). `phase-1` was kept and does not have the new Home page.
-Pull requests 4 to 7 (https://github.com/jordan-wq/krater/pull/7 is the last) were merged into `main` after that. https://github.com/jordan-wq/krater/pull/8 (launch words) is open and not independently reviewed. On 2026-12-08 the local `phase-1` in the main folder was moved up to `main` (`3b11861`), not pushed. Checked there that day: website 109 passed, 4 skipped, typecheck and build pass. Checked just before on the same contract and keeper code: contracts 140 passed with 80 skipped (no fork run), keeper 188 passed, 22 skipped.
 `marketing/` is another session's work and was left uncommitted. Ask the founder before each commit and push.
 
 ## What else is in the repo

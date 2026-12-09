@@ -40,11 +40,13 @@ Settings in `src/site.js`: `showKrater`, `showRoadmap`, `showLaunches` (next sec
 
 ### Planned parts
 
-KRATER, the roadmap and launches are only planned. Their words and code are three files in `src/ui/planned/`: `krater.js` (headline, holding, fees, seasons, what people must trust), `roadmap.js` and `launches.js`.
+**These words are written for launch day. KRATER does not exist yet (founder's choice, 2026-12-08).** Before anyone outside the team sees the site, go through `docs/LAUNCH_CHECKLIST.md`.
+
+The words and code are three files in `src/ui/planned/`: `krater.js` (headline, holding, fees, seasons, what people must trust, its FAQ in Docs), `launches.js` (open launches, coming soon) and `roadmap.js`. Two more switches in `src/site.js` stay `false` until the real thing is built: `showWallet` (wallet button and Portfolio) and `openLaunches` (sending the launch form).
 
 **To leave them out of the site, not just hide them:** set `showKrater`, `showRoadmap` and `showLaunches` to `false` in `src/site.js` and build again. `next.config.ts` then puts an empty file in their place, so the text is not in the files visitors download. Their menu links go too, and the headline becomes "See what is inside."
 
-**Set `showKrater` and `showRoadmap` to `false` before the site is public, until the lawyer has answered.** Then check the result from `web/` after the build; this should print nothing:
+**If the site goes public before the checklist is done, set `showKrater` and `showRoadmap` to `false`.** Then check the result from `web/` after the build; this should print nothing:
 
 `grep -rlE "KRATER|Season 1|Buy back" .next/static .next/server/app`
 
@@ -74,7 +76,8 @@ It saves the list in `src/featured.json`. Look at it with `npm run dev`, then co
 | Which Montra baskets are shown, their order and the short text | `npm run baskets`, see "Change the baskets" below |
 | Token names and logos | `src/tokens.json`, by token address, and the pictures in `public/brand/tokens`. `npm run baskets add` fills these in. A token that is not there gets its first letter |
 | Tokens sold through USDC | `LISTED` in `src/server/usdc-pools.ts`. Their pools run code by others, so a quote counts only when it is at most 5% under the pool's own price and not above it |
-| Colours and fonts | `tailwind.config.ts` and the top of `app/globals.css` |
+| Colours and fonts | `tailwind.config.ts`, the top of `app/globals.css` and the top of `app/home.css`. Mint is the main colour, sky blue (`#7DB7F0`) the second one in charts. The cup has its own in `src/ui/shared/vessel.js` |
+| Logo next to the name | `src/ui/shared/mark.js` |
 | Home page | `src/ui/pages/home.js`; KRATER, roadmap and launch parts in `src/ui/planned/`; live figures `src/live/home-views.js` (how they are drawn) and `home-data.js` (how they are worked out); looks `app/home.css`; moving water `src/ui/shared/scene.js` |
 | Explore page | `src/ui/pages/explore.js`; its list of made-up kraters is `src/ui/shared/kraters-table.js` |
 | Launch form | `src/ui/pages/launch-form.js` |

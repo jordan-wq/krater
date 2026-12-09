@@ -16,7 +16,7 @@ export function render404View() {
             <p class="text-sm text-ash">The page or token address you looked for is not here.</p>
           </div>
           <div class="flex flex-wrap justify-center gap-3">
-            <button type="button" data-nav="home" class="px-5 h-11 rounded-lg bg-terracotta hover:bg-terracottaHover text-obsidian font-semibold text-sm">Back to Home</button>
+            <button type="button" data-nav="home" class="px-5 h-11 rounded-lg bg-accent hover:bg-accentHover text-obsidian font-semibold text-sm">Back to Home</button>
             <button type="button" data-nav="explore" class="px-5 h-11 rounded-lg bg-obsidian border border-ash/30 hover:border-mint text-parchment text-sm font-medium">Explore kraters</button>
           </div>
         </div>

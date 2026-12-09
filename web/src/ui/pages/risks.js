@@ -36,13 +36,13 @@ export function renderRisksView() {
       title: 'A creator may recover part of the seed by trading if nobody independent records prices',
       what: 'If independent price recorders go offline and only one party controls price updates, a launch could be gamed to extract value from the starting basket.',
       who: 'Early buyers of a newly launched token or basket during a recorder outage.',
-      doAbout: 'Krater will not go live until at least two independent people record prices. The contract needs readings in 4 of the last 6 ten-minute periods, but it cannot tell who is independent.'
+      doAbout: 'Open launches will not start until at least two independent people record prices. The contract needs readings in 4 of the last 6 ten-minute periods, but it cannot tell who is independent.'
     },
     {
       title: 'Contracts are not audited yet',
-      what: 'Smart contracts can contain bugs that lead to permanent loss of funds. Because Krater contracts have no owner, nobody can patch a live contract or reverse transactions.',
+      what: 'Smart contracts can contain bugs that lead to permanent loss of funds. A live contract cannot be patched, and transactions cannot be reversed.',
       who: 'Every user interacting with Krater contracts.',
-      doAbout: 'We keep a permanent banner ("Preview. Not audited.") at the top of every page and list audit status plainly in Docs.'
+      doAbout: 'We keep a permanent banner ("Not audited.") at the top of every page and list audit status plainly in Docs.'
     },
     {
       title: 'Some countries may not be allowed to use stock tokens',

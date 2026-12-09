@@ -3,9 +3,12 @@
 - `KraterPot`: the fee pot, one per launched token. Design and limits: `../docs/adr/0006-krater-eruption-direction.md`.
 - `KraterLauncher`: makes the token, basket, locked pool and pot in one transaction. Design, review and limits:
   `../docs/superpowers/specs/2026-12-06-krater-launcher-design.md`.
-- `KraterPour`: buys basket shares with part of KRATER's fees and sends them to the people who held KRATER. Design, limits and
-  what must be trusted: `../docs/adr/0007-krater-pour.md`.
-- `PourFiller`: makes basket shares and sells them to a `KraterPour` round in one transaction, or does nothing. No owner, holds nothing.
+- `KraterPour`: buys basket shares with 80% of KRATER's fees, every 25 minutes, and sends them to the people who held KRATER, about
+  once a day. Design and limits: `../docs/adr/0008-split-and-fast-buying.md`. What must be trusted: `../docs/adr/0007-krater-pour.md`.
+- `KraterBurn`: buys KRATER with 10% of the fees, in small amounts, and burns it. No owner.
+- `KraterGas`: pays back the gas for sending shares, from 1% of the fees. No owner.
+- `FeeSlot`: the part those three share, which brings their fees in.
+- `PourFiller`: makes basket shares and sells them to a running `KraterPour` sale in one transaction, or does nothing. No owner, holds nothing.
 
 Unaudited, not deployed, no deploy script.
 
@@ -37,15 +40,19 @@ of the launch. The launcher has only fork tests: without `ELYSIUM_FORK=true` the
 ## KraterPour in short
 | Call | Who | What |
 |---|---|---|
-| `wire` | the admin, once | connects it to KRATER, right after the launch |
+| `wire` | the admin, once | connects it to KRATER, right after the launch. Accepts only the 80/10/9/1 split and its own `KraterBurn` and `KraterGas` |
 | `lowerMinHolding` | the admin | lets smaller holders in from the next list on. It can never go up again |
 | `proposeOperator`, `useNextOperator` | the admin, then anyone after 3 days | the next operator. Zero removes it at once |
 | `proposeBasket`, `useNextBasket` | the admin, then anyone after 7 days | the next season's basket and its first price |
 | `collect` | anyone | brings waiting fees in |
-| `open` | the operator, a plain wallet | posts a holder list, collects, and sets all waiting HYPE aside for it. Needs `minBudget` |
-| `cancel` | the admin, before the sale | drops a wrong list |
-| `sell(id, shares)` | anyone, during the sale | sells basket shares to the round at `priceOf(id)` |
-| `settle`, `send`, `giveIdle` | anyone (`giveIdle`: plain wallets only) | ends a sale, sends holders their shares, gives HYPE to holders after 14 idle days |
+| `startSale` | any plain wallet, every 25 minutes | collects, and offers all waiting HYPE for basket shares. Needs `minBudget` |
+| `sell(id, shares)` | anyone, during the sale | sells basket shares to it at `priceOf(id)` |
+| `open` | the operator, a plain wallet | posts a holder list for all shares bought since the last one |
+| `cancel` | the admin, within the 12 hours | drops a wrong list; its shares and time go to the next one |
+| `send` | anyone, after the 12 hours | sends holders their shares. Through `KraterGas.send` the gas is paid back |
+| `giveIdle` | any plain wallet | gives waiting HYPE to holders after 14 days without working sales |
+
+`KraterBurn.buyAndBurn()`: any plain wallet, every 25 minutes. `collect()` on either helper: anyone.
 
 The list comes from `../keeper/src/holders-cli.ts`.
 

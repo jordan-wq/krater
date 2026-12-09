@@ -14,8 +14,8 @@ describe("the bot's small decisions", () => {
     for (const bad of ["", "list", "krater-list-1 from=1 exclude=0x12", "krater-list-1 from=1 exclude= and more"]) expect(() => readNote(bad)).toThrow();
   });
   it("knows when the sale pays enough", () => {
-    const r = { saleStart: 1000n, saleEnd: 2000n, startPrice: 250n, endPrice: 1500n };
-    const at = (t: bigint) => r.startPrice + ((r.endPrice - r.startPrice) * (t - r.saleStart)) / (r.saleEnd - r.saleStart); // KraterPour.priceOf
+    const r = { start: 1000n, end: 2000n, startPrice: 250n, endPrice: 1500n };
+    const at = (t: bigint) => r.startPrice + ((r.endPrice - r.startPrice) * (t - r.start)) / (r.end - r.start); // KraterPour.priceOf
     expect(priceTime(r, 100n)).toBe(1000n);
     for (let p = 251n; p < 1498n; p++) {
       const t = priceTime(r, p)!;
@@ -29,9 +29,9 @@ describe("the bot's small decisions", () => {
     expect(worthOpening(parseEther("0.1"), 100, gwei / 2n, 0n)).toBe(true); // 0.004 HYPE of gas
     expect(worthOpening(parseEther("0.1"), 1000, gwei / 2n, 0n)).toBe(false); // 0.04
     expect(worthOpening(parseEther("1"), 1000, gwei / 2n, 0n)).toBe(true);
-    expect(worthOpening(parseEther("0.1"), 1000, gwei / 2n, 7n * 86_400n)).toBe(true); // after a week it accepts up to half
-    expect(worthOpening(parseEther("0.1"), 2000, gwei / 2n, 7n * 86_400n)).toBe(false);
-    expect(worthOpening(parseEther("0.1"), 100_000, gwei / 2n, 12n * 86_400n)).toBe(true); // before the 14-day rule
+    expect(worthOpening(parseEther("0.1"), 1000, gwei / 2n, 36n * 3600n)).toBe(true); // after a day and a half it accepts up to half
+    expect(worthOpening(parseEther("0.1"), 2000, gwei / 2n, 36n * 3600n)).toBe(false);
+    expect(worthOpening(parseEther("0.1"), 100_000, gwei / 2n, 54n * 3600n)).toBe(true); // before buying stops after 3 days
   });
   it("is strict about its arguments and has no live mode", async () => {
     const ok = ["--target", "fork", "--pour", A, "--from-block", "5"];

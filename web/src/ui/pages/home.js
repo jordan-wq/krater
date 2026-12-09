@@ -1,17 +1,9 @@
 // Home page: address / . The founder's page of 2026-12-07.
-// Its planned parts (KRATER, roadmap, launches) are files in ../planned and are switched on and off in src/site.js.
+// Its parts about KRATER, the roadmap and open launches are files in ../planned and are switched on and off in src/site.js.
 // Live figures are drawn by src/live/home-views.js into the data-live slots. Styles: app/home.css, only inside .home.
 import { SITE } from '../../site';
+import { MARK } from '../shared/mark';
 import { mountScenes } from '../shared/scene';
-
-// The seal appears once, at the top.
-const MARK = `<svg class="mark" viewBox="0 0 240 224" fill="none" aria-hidden="true">
-  <circle cx="120" cy="112" r="98" stroke="#F3ECE0" stroke-width="6"/>
-  <path d="M68 88C68 74 42 74 42 92c0 11 10 18 20 28l24 26M172 88c0-14 26-14 26 4 0 11-10 18-20 28l-24 26" stroke="#F3ECE0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <polygon points="69,76 171,76 165,90 75,90" fill="#F3ECE0"/><polygon points="77,96 163,96 157,110 83,110" fill="#F3ECE0"/>
-  <polygon points="85,116 155,116 149,130 91,130" fill="#F3ECE0"/><polygon points="94,136 146,136 139,149 101,149" fill="#F3ECE0"/>
-  <path d="M107 156h26l4 10 20 9c3 1.5 2 5-2 5H85c-4 0-5-3.5-2-5l20-9z" fill="#F3ECE0"/>
-</svg>`;
 
 const PICTURE = '/brand/hero-water.jpg';
 const scene = (name, lazy = '') => `<div class="scene" data-scene="${name}" aria-hidden="true"><img src="${PICTURE}" alt="" ${lazy}/><canvas></canvas></div>`;
@@ -21,8 +13,8 @@ const lines = (all) => all.map((l) => `<span class="line"><span>${l}</span></spa
 export const homeLinks = ({ krater, roadmap, launches }) => [
   ['baskets', 'Baskets'],
   ...(krater ? krater.nav : []),
-  ...(roadmap ? [roadmap.nav] : []),
   ...(launches ? [launches.nav] : []),
+  ...(roadmap ? [roadmap.nav] : []),
   ['activity', 'Activity'],
   ['check', 'Check it'],
 ];
@@ -30,7 +22,7 @@ const anchors = (parts) => homeLinks(parts).map(([id, label]) => `<a href="#${id
 
 export const renderHomeTop = (parts) => `
   <a class="skip" href="#app-main">Skip to content</a>
-  <p class="notice"><span><strong>${SITE.banner.strong}</strong> Not audited. No wallet or transactions yet.${parts.krater ? ` ${parts.krater.notice}` : ''}</span></p>
+  <p class="notice"><span><strong>${SITE.banner.strong}</strong> ${SITE.banner.text}</span></p>
   <header class="bar">
     <a class="brand" href="#hero" aria-label="${SITE.name}, to the top">${MARK}<span>${SITE.name}</span></a>
     <nav id="home-menu" aria-label="Sections">${anchors(parts)}</nav>
@@ -39,16 +31,16 @@ export const renderHomeTop = (parts) => `
   </header>
 `;
 
-const hero = (krater) => `
+const hero = (krater, launches) => `
   <section id="hero" class="hero" aria-labelledby="hero-title">
     ${scene('hero')}
     <h1 id="hero-title">${lines(krater ? krater.title : ['See what', 'is <em>inside</em>.'])}</h1>
     <div class="hero-copy">
-      ${krater ? krater.heroTag : ''}
+      ${launches ? launches.heroTag : ''}
       <p>${krater ? krater.heroText : 'A basket share holds several tokens at once. Krater shows what each Montra basket holds, its price and its history.'}</p>
       <div class="btn-row">
         <a class="btn" href="#baskets">Explore baskets</a>
-        ${krater ? '<a class="btn btn-quiet" href="#hold">How holding would work</a>' : ''}
+        ${krater ? '<a class="btn btn-quiet" href="#hold">How holding works</a>' : ''}
       </div>
     </div>
     ${krater ? `<p class="hero-risk">${krater.risk}</p>` : ''}
@@ -96,7 +88,7 @@ const closing = `
 
 export const renderHomeView = ({ krater, roadmap, launches }) => `
   <div class="home">
-    ${hero(krater)}${numbers}${baskets}${krater ? krater.render() : ''}${roadmap ? roadmap.render(krater) : ''}${launches ? launches.render() : ''}${activity}${check(krater)}${closing}
+    ${hero(krater, launches)}${numbers}${baskets}${krater ? krater.render() : ''}${launches ? launches.render() : ''}${roadmap ? roadmap.render(krater) : ''}${activity}${check(krater)}${closing}
   </div>
 `;
 
@@ -104,7 +96,7 @@ export const renderHomeView = ({ krater, roadmap, launches }) => `
 function pageLinks() {
   const seen = new Set(['home']);
   return [...SITE.nav, ...SITE.footerLinks]
-    .filter(({ page }) => page && !seen.has(page) && seen.add(page))
+    .filter(({ page }) => page && (SITE.showWallet || page !== 'portfolio') && !seen.has(page) && seen.add(page))
     .map(({ page, label }) => `<button type="button" data-nav="${page}">${label}</button>`).join('');
 }
 
@@ -191,7 +183,7 @@ export function mountHome({ top, main, bottom, parts, moving, navigate }) {
   main.querySelectorAll('section[id]').forEach((s) => current.observe(s));
   observers.push(current);
 
-  // Planned parts and scenes
+  // KRATER part and scenes
   const stopPlan = parts.krater?.bind(main, moving);
   const stopScenes = mountScenes(main, !moving);
   const road = main.querySelector('#roadmap ol');

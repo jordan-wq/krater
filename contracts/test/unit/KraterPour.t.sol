@@ -1,29 +1,10 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.26;
 
-import {Test, console2} from "forge-std/Test.sol";
+import {FeeSlot} from "../../src/FeeSlot.sol";
 import {KraterPour} from "../../src/KraterPour.sol";
-import {ICompositeFactory, IMontraRegistry, PoolKey} from "../../src/interfaces/IExternal.sol";
-import {MockERC20, MockFactory, MockRegistry} from "../mocks/Mocks.sol";
-import {MockLaunchHook} from "../mocks/PotMocks.sol";
-
-/// @dev Plays KRATER: takes HYPE, or refuses it.
-contract HypeTaker {
-    bool public refuse;
-    uint256 public totalSupply = 1e27;
-
-    function setSupply(uint256 s) external {
-        totalSupply = s;
-    }
-
-    function setRefuse(bool r) external {
-        refuse = r;
-    }
-
-    receive() external payable {
-        require(!refuse, "refused");
-    }
-}
+import {MockERC20} from "../mocks/Mocks.sol";
+import {Part, PartSplitter, PourBase} from "./PourBase.sol";
 
 /// @dev Sells shares and tries to call back in when it is paid.
 contract GreedySeller {
@@ -51,313 +32,372 @@ contract GreedySeller {
     }
 }
 
-abstract contract PourBase is Test {
-    uint256 constant WAIT = 12 hours;
-    uint256 constant SALE = 6 hours;
-    uint256 constant PRICE = 1 ether;
-    uint256 constant MIN = 0.1 ether;
-    // The price goes from 0.25 to 1.5. These are the moments it is 0.5 and 1.
-    uint256 constant AT_HALF = SALE / 5;
-    uint256 constant AT_ONE = SALE * 3 / 5;
-
-    KraterPour pour;
-    MockFactory factory;
-    MockRegistry registry;
-    MockLaunchHook hook;
-    MockERC20 basket;
-    HypeTaker krater;
-    bytes32 constant POOL = keccak256("krater pool");
-    address admin = makeAddr("admin");
-    address operator = makeAddr("operator");
-    address seller = makeAddr("seller");
-    address stranger = makeAddr("stranger");
-    address[4] people = [makeAddr("a"), makeAddr("b"), makeAddr("c"), makeAddr("d")];
-    uint256[4] parts = [uint256(50), 30, 15, 5];
-
-    function setUp() public virtual {
-        vm.chainId(99901);
-        vm.warp(1_800_000_000);
-        factory = new MockFactory(address(1));
-        registry = new MockRegistry();
-        hook = new MockLaunchHook();
-        registry.set(address(hook), true);
-        krater = new HypeTaker();
-        basket = new MockERC20();
-        factory.set(address(basket), true);
-        pour = _new(WAIT, SALE);
-        hook.set(POOL, _key(address(krater)), address(pour), address(0));
-        vm.startPrank(admin);
-        pour.wire(address(hook), POOL, address(krater));
-        pour.proposeBasket(address(basket), PRICE);
-        vm.stopPrank();
-        basket.mint(seller, 1_000_000 ether);
-        vm.prank(seller);
-        basket.approve(address(pour), type(uint256).max);
-        _skip(1 days);
-    }
-
-    function _new(uint256 wait_, uint256 sale_) internal returns (KraterPour) {
-        return new KraterPour(
-            admin,
-            operator,
-            ICompositeFactory(address(factory)),
-            IMontraRegistry(address(registry)),
-            wait_,
-            sale_,
-            MIN,
-            10_000 ether
-        );
-    }
-
-    function _key(address token) internal view returns (PoolKey memory) {
-        return PoolKey(address(0), token, 0, 60, address(hook));
-    }
-
-    function _skip(uint256 t) internal {
-        vm.warp(vm.getBlockTimestamp() + t);
-    }
-
-    function _pair(bytes32 a, bytes32 b) internal pure returns (bytes32) {
-        return a < b ? keccak256(bytes.concat(a, b)) : keccak256(bytes.concat(b, a));
-    }
-
-    function _leaves(uint256 id) internal view returns (bytes32[4] memory l) {
-        for (uint256 i; i < 4; ++i) {
-            l[i] = pour.leaf(id, people[i], parts[i]);
-        }
-    }
-
-    function _root(uint256 id) internal view returns (bytes32) {
-        bytes32[4] memory l = _leaves(id);
-        return _pair(_pair(l[0], l[1]), _pair(l[2], l[3]));
-    }
-
-    function _proof(uint256 id, uint256 i) internal view returns (bytes32[] memory p) {
-        bytes32[4] memory l = _leaves(id);
-        p = new bytes32[](2);
-        p[0] = l[i ^ 1];
-        p[1] = i < 2 ? _pair(l[2], l[3]) : _pair(l[0], l[1]);
-    }
-
-    function _fund(uint256 amount) internal {
-        vm.deal(address(this), amount);
-        hook.accrue{value: amount}(POOL);
-        pour.collect();
-    }
-
-    function _open() internal returns (uint256 id) {
-        id = pour.rounds();
-        uint64 from = pour.paidUntil();
-        bytes32 root = _root(id);
-        uint128 least = pour.minHolding();
-        vm.prank(operator, operator);
-        pour.open(id, from, uint64(vm.getBlockTimestamp()), root, 100, least, string("ipfs://list"));
-    }
-
-    function _sell(uint256 id, uint256 shares) internal returns (uint256 taken, uint256 paid) {
-        vm.prank(seller);
-        return pour.sell(id, shares);
-    }
-
-    function _sendAll(uint256 id) internal {
-        address[] memory h = new address[](4);
-        uint256[] memory w = new uint256[](4);
-        bytes32[][] memory p = new bytes32[][](4);
-        for (uint256 i; i < 4; ++i) {
-            (h[i], w[i], p[i]) = (people[i], parts[i], _proof(id, i));
-        }
-        pour.send(id, h, w, p);
-    }
-
-    /// @dev Its own call, so `expectRevert` covers all of it.
-    function sendAll(uint256 id) external {
-        _sendAll(id);
-    }
-
-    function _sendOne(uint256 id, address who, uint256 weight, bytes32[] memory proof) internal {
-        address[] memory h = new address[](1);
-        uint256[] memory w = new uint256[](1);
-        bytes32[][] memory p = new bytes32[][](1);
-        (h[0], w[0], p[0]) = (who, weight, proof);
-        pour.send(id, h, w, p);
-    }
-}
-
 contract KraterPourTest is PourBase {
     // ---------- the normal way ----------
 
     function test_holdersGetSharesWithoutDoingAnything() public {
-        _fund(10 ether);
-        uint256 id = _open();
-        _skip(WAIT + AT_ONE); // the price has risen from 0.5 to 1
-        assertEq(pour.priceOf(id), 1 ether);
-        (uint256 taken, uint256 paid) = _sell(id, 1000 ether);
+        _accrue(12.5 ether);
+        uint256 s = _start(); // brings the fees in: 80% of them
+        assertEq(pour.sale().left, 10 ether);
+        _skip(AT_ONE);
+        assertEq(pour.priceOf(s), 1 ether);
+        (uint256 taken, uint256 paid) = _sell(s, 1000 ether);
         assertEq(taken, 10 ether);
         assertEq(paid, 10 ether);
         assertEq(seller.balance, 10 ether);
-        assertTrue(pour.round(id).settled, "sold out settles at once");
+        assertEq(pour.priceOf(s), 0, "nothing left to spend");
+        uint256 id = _open();
+        _skip(WAIT);
         vm.prank(stranger);
-        _sendAll(id);
+        assertEq(_sendAll(id), 4);
         for (uint256 i; i < 4; ++i) {
             assertEq(basket.balanceOf(people[i]), 10 ether * parts[i] / 100);
         }
         assertEq(basket.balanceOf(address(pour)), 0);
-        assertEq(pour.lastPrice(), 1 ether);
     }
 
     function test_priceRisesFromAQuarterToOneAndAHalf() public {
+        assertEq(pour.priceOf(0), 0);
         _fund(1 ether);
-        uint256 id = _open();
-        assertEq(pour.priceOf(id), 0);
-        _skip(WAIT - 1);
-        assertEq(pour.priceOf(id), 0);
-        _skip(1);
+        uint256 id = _start();
         assertEq(pour.priceOf(id), 0.25 ether);
+        assertEq(pour.priceOf(id + 1), 0);
         _skip(SALE - 1);
         assertApproxEqRel(pour.priceOf(id), 1.5 ether, 0.001e18);
         _skip(1);
         assertEq(pour.priceOf(id), 0);
     }
 
-    function test_severalSellersAndCheapLastPrice() public {
-        _fund(10 ether);
+    function test_aDayOfSalesGoesIntoOneList() public {
+        uint256 n;
+        for (uint256 end = vm.getBlockTimestamp() + 1 days - SALE; vm.getBlockTimestamp() < end; ++n) {
+            _buy(1 ether);
+        }
+        assertEq(n, 57, "every 25 minutes");
         uint256 id = _open();
-        _skip(WAIT + AT_HALF);
+        assertEq(pour.round(id).shares, 57 ether);
+        assertEq(pour.round(id).spent, 57 ether);
+        assertEq(pour.bought().shares, 0);
+        _skip(WAIT);
+        _sendAll(id);
+        assertEq(basket.balanceOf(people[0]), 28.5 ether);
+    }
+
+    function test_severalSellersInOneSale() public {
+        _fund(10 ether);
+        uint256 id = _start();
+        _skip(AT_HALF);
         _sell(id, 10 ether); // 5 HYPE at 0.5
         _skip(AT_ONE - AT_HALF);
         _sell(id, 5 ether); // 5 HYPE at 1
-        assertTrue(pour.round(id).settled);
-        assertEq(pour.round(id).shares, 15 ether);
-        assertEq(pour.lastPrice(), uint256(10 ether) * 1e18 / 15 ether);
+        assertEq(pour.bought().shares, 15 ether);
+        assertEq(pour.bought().spent, 10 ether);
     }
 
-    function test_feesArrivingDuringARoundWaitForTheNext() public {
+    function test_onlyOneSalePerInterval() public {
         _fund(10 ether);
-        uint256 id = _open();
+        uint256 id = _start();
+        _skip(AT_ONE);
+        _sell(id, 1000 ether); // sold out early
+        _fund(10 ether);
+        _skip(SALE - AT_ONE - 1);
+        vm.prank(stranger, stranger);
+        vm.expectRevert(KraterPour.SaleRunning.selector);
+        pour.startSale();
+        _skip(1);
+        assertEq(_start(), id + 1);
+    }
+
+    function test_hypeArrivingDuringASaleWaitsForTheNext() public {
+        _fund(10 ether);
+        uint256 id = _start();
         _fund(3 ether);
         assertEq(pour.waiting(), 3 ether);
-        _skip(WAIT + AT_ONE);
+        _skip(AT_ONE);
         _sell(id, 1000 ether);
         assertEq(seller.balance, 10 ether);
-        assertEq(pour.waiting(), 3 ether);
+        _skip(SALE);
+        _start();
+        assertEq(pour.sale().left, 3 ether);
+    }
+
+    function test_sharesBoughtAfterAListGoToTheNext() public {
+        _buy(1 ether);
+        _fund(2 ether);
+        uint256 s = _start();
+        uint256 id = _open(); // while a sale runs
+        _skip(AT_ONE);
+        _sell(s, 1000 ether);
+        assertEq(pour.round(id).shares, 1 ether);
+        assertEq(pour.bought().shares, 2 ether);
+        _skip(WAIT);
         uint256 next = _open();
-        assertEq(pour.round(next).budget, 3 ether);
+        assertEq(pour.round(next).shares, 2 ether);
         assertEq(pour.round(next).periodStart, pour.round(id).periodEnd, "no gap and no overlap");
+        _sendAll(id);
+        _skip(WAIT);
+        _sendAll(next);
+        assertEq(basket.balanceOf(address(pour)), 0);
     }
 
     // ---------- when shares cannot be bought ----------
 
-    function test_unsoldHypeGoesToHolders() public {
+    function test_unsoldHypeIsOfferedAgain() public {
         _fund(10 ether);
-        uint256 id = _open();
-        _skip(WAIT + AT_HALF);
+        uint256 id = _start();
+        _skip(AT_HALF);
         _sell(id, 4 ether); // 2 HYPE
-        vm.expectRevert(KraterPour.TooSoon.selector);
-        pour.settle(id);
         _skip(SALE);
         vm.expectRevert(KraterPour.NotOnSale.selector);
         _sell(id, 1 ether);
-        vm.prank(stranger);
-        pour.settle(id);
-        assertEq(address(krater).balance, 8 ether);
-        assertEq(pour.misses(), 1);
-        assertEq(pour.lastPrice(), PRICE, "only filled sales set the price");
-        _sendAll(id);
-        assertEq(basket.balanceOf(people[0]), 2 ether);
-        vm.expectRevert(KraterPour.NotReady.selector);
-        pour.settle(id);
+        assertEq(pour.waiting(), 8 ether);
+        _start();
+        assertEq(pour.sale().left, 8 ether);
+        // A seller who comes too late does not slip into the next sale at a quarter of the price.
+        vm.expectRevert(KraterPour.NotOnSale.selector);
+        _sell(id, 1 ether);
     }
 
-    function test_missesRaiseOnlyTheTopPriceAndStop() public {
-        uint256[5] memory top = [uint256(1.5 ether), 3 ether, 6 ether, 12 ether, 12 ether];
-        for (uint256 i; i < 5; ++i) {
-            _fund(1 ether);
-            uint256 id = _open();
-            assertEq(pour.round(id).startPrice, 0.25 ether);
-            assertEq(pour.round(id).endPrice, top[i]);
-            _skip(WAIT + SALE);
+    function _failADay() internal {
+        for (uint256 end = vm.getBlockTimestamp() + 1 days; vm.getBlockTimestamp() < end;) {
+            _start();
+            _skip(SALE);
         }
+    }
+
+    function test_missedDaysRaiseOnlyTheTopPriceAndStop() public {
+        uint256[5] memory top = [uint256(1.5 ether), 3 ether, 6 ether, 12 ether, 12 ether];
         _fund(1 ether);
-        uint256 last = _open();
-        _skip(WAIT);
-        _sell(last, 100 ether);
-        assertEq(pour.misses(), 0);
+        for (uint256 i; i < 5; ++i) {
+            uint256 s = vm.snapshotState();
+            _start();
+            assertEq(pour.sale().startPrice, 0.25 ether);
+            assertEq(pour.sale().endPrice, top[i]);
+            vm.revertToState(s);
+            _failADay();
+        }
+        assertEq(pour.lastPrice(), PRICE);
     }
 
-    function test_aCrumbLeftCountsAsFilled() public {
-        _fund(10 ether);
-        uint256 id = _open();
-        _skip(WAIT + AT_HALF);
-        _sell(id, 19.98 ether); // leaves 0.01 HYPE
+    /// @dev Many sales a day must not mean many price changes a day. Nobody else sells here, and one seller always waits for
+    ///      the top.
+    function test_thePriceMovesAtMostOnceADayAndAtMostTwice() public {
+        _fund(1 ether);
+        for (uint256 i; i < 3; ++i) {
+            _failADay();
+        }
+        _start();
+        assertEq(pour.misses(), 3);
+        _skip(SALE - 1);
+        _sell(0 + pour.sales() - 1, type(uint128).max);
+        _skip(1);
+        uint256 changes;
+        for (uint256 i; i < 56; ++i) {
+            _fund(1 ether);
+            uint256 before = pour.lastPrice();
+            uint256 id = _start();
+            if (pour.lastPrice() != before) ++changes;
+            _skip(SALE - 1);
+            _sell(id, type(uint128).max);
+            _skip(1);
+        }
+        assertEq(changes, 0, "less than a day");
+        _fund(1 ether);
         _skip(SALE);
-        pour.settle(id);
+        _start();
+        assertEq(pour.lastPrice(), 2 ether, "they paid about 12");
         assertEq(pour.misses(), 0);
-        assertEq(pour.lastPrice(), 0.5 ether);
-        assertEq(address(krater).balance, 0);
-        assertEq(pour.waiting(), 0.01 ether, "waits for the next round");
     }
 
-    function test_aTokenThatRefusesHypeCannotBlockRounds() public {
-        krater.setRefuse(true);
+    function test_thePriceFollowsADaysAverage() public {
         _fund(10 ether);
-        uint256 id = _open();
-        _skip(WAIT + SALE);
-        uint256 next = _open(); // settles the first
-        assertTrue(pour.round(id).settled);
-        assertEq(pour.round(next).budget, 10 ether);
+        uint256 id = _start();
+        _skip(AT_HALF);
+        _sell(id, 10 ether); // 5 HYPE at 0.5
+        _skip(AT_ONE - AT_HALF);
+        _sell(id, 5 ether); // 5 HYPE at 1
+        _skip(1 days);
+        _fund(1 ether);
+        _start();
+        assertEq(pour.lastPrice(), uint256(10 ether) * 1e18 / 15 ether);
+        assertEq(pour.lastFilled(), vm.getBlockTimestamp());
+    }
+
+    /// @dev Less than half spent: the day counts as missed, so buying a crumb does not keep the idle clock from running out.
+    function test_aCrumbDoesNotMakeAGoodDay() public {
+        _fund(10 ether);
+        uint256 since = pour.lastFilled();
+        uint256 id = _start();
+        _sell(id, 1 ether);
+        _skip(1 days);
+        _start();
+        assertEq(pour.misses(), 1);
+        assertEq(pour.lastFilled(), since);
+        assertEq(pour.lastPrice(), PRICE);
+    }
+
+    /// @dev L-3: sales start at a quarter, so a basket that lost up to three quarters in a day still gets a fair price.
+    function test_salesFollowAFallingMarket() public {
+        uint256 market = 1 ether;
+        for (uint256 i; i < 6; ++i) {
+            market = market * 2 / 5;
+            _fund(1 ether);
+            uint256 id = _start();
+            while (pour.priceOf(id) < market) {
+                _skip(1);
+            }
+            assertLe(pour.priceOf(id), market * 101 / 100);
+            _sell(id, type(uint128).max);
+            _skip(1 days);
+            _open();
+        }
     }
 
     function test_idleHypeGoesToHoldersWithoutTheTeam() public {
-        _fund(10 ether);
+        _accrue(12.5 ether);
         vm.startPrank(stranger, stranger);
         vm.expectRevert(KraterPour.TooSoon.selector);
         pour.giveIdle();
         _skip(13 days);
         pour.giveIdle();
-        vm.stopPrank();
-        assertEq(address(krater).balance, 10 ether);
-        assertEq(pour.paidUntil(), vm.getBlockTimestamp(), "that time is paid");
+        assertEq(address(krater).balance, 10 ether, "what waited at Montra too");
+        _fund(1);
+        vm.expectRevert(KraterPour.TooSoon.selector); // the clock starts again
+        pour.giveIdle();
+        vm.deal(address(pour), 0);
         _skip(14 days);
         vm.expectRevert(KraterPour.NothingToShare.selector);
-        vm.prank(stranger, stranger);
         pour.giveIdle();
+        vm.stopPrank();
     }
 
-    function test_openingAndCancellingDoesNotStopTheIdleClock() public {
+    function test_idleTakesUnsoldHypeButNotARunningSale() public {
         _fund(10 ether);
-        for (uint256 i; i < 14; ++i) {
-            uint256 id = _open();
-            vm.prank(admin);
-            pour.cancel(id);
-            _skip(1 days);
-        }
+        _skip(14 days);
+        _start();
+        vm.prank(stranger, stranger);
+        vm.expectRevert(KraterPour.SaleRunning.selector);
+        pour.giveIdle();
+        _skip(SALE);
         vm.prank(stranger, stranger);
         pour.giveIdle();
         assertEq(address(krater).balance, 10 ether);
-    }
-
-    function test_idleDoesNotTouchARunningRound() public {
-        _fund(10 ether);
-        _open();
-        _skip(20 days);
-        vm.expectRevert(KraterPour.RoundRunning.selector);
-        vm.prank(stranger, stranger);
-        pour.giveIdle();
+        assertEq(pour.waiting(), 0);
     }
 
     function test_idleRevertsIfTheTokenRefuses() public {
         krater.setRefuse(true);
         _fund(1 ether);
         _skip(14 days);
-        vm.expectRevert(KraterPour.PaymentFailed.selector);
+        vm.expectRevert(FeeSlot.PaymentFailed.selector);
         vm.prank(stranger, stranger);
         pour.giveIdle();
     }
 
+    /// @dev With the operator gone, shares nobody can send must not pile up. The HYPE then goes to holders.
+    function test_buyingStopsWhenNoListComes() public {
+        _buy(1 ether);
+        uint256 since = pour.bought().since;
+        _fund(1 ether);
+        vm.warp(since + 3 days);
+        uint256 s = vm.snapshotState();
+        _start();
+        vm.revertToState(s);
+        _skip(1);
+        vm.prank(stranger, stranger);
+        vm.expectRevert(KraterPour.ListFirst.selector);
+        pour.startSale();
+        s = vm.snapshotState();
+        _open();
+        _start();
+        vm.revertToState(s);
+        _skip(14 days);
+        vm.prank(stranger, stranger);
+        pour.giveIdle();
+        assertEq(address(krater).balance, 1 ether);
+        assertEq(pour.bought().shares, 1 ether, "bought shares still wait for a list");
+    }
+
+    /// @dev Review M-1: a rest too small for a list, older than three days, blocked both `startSale` and `open` for good.
+    function test_aSmallRestDoesNotStopBuyingForGood() public {
+        _fund(1 ether);
+        _sell(_start(), 100);
+        vm.deal(address(pour), 0);
+        _skip(30 days);
+        _fund(1 ether);
+        uint256 id = _start();
+        _skip(AT_ONE);
+        _sell(id, type(uint128).max);
+        _skip(SALE);
+        _fund(1 ether);
+        vm.prank(stranger, stranger);
+        vm.expectRevert(KraterPour.ListFirst.selector); // now there is enough for one, and it is overdue
+        pour.startSale();
+        _open();
+        _start();
+    }
+
+    /// @dev Review L-3: after a quiet time, anyone could give HYPE away although buying worked again.
+    function test_idleWaitsWhenBuyingWorksAgain() public {
+        _skip(20 days);
+        _buy(10 ether);
+        _fund(10 ether);
+        vm.prank(stranger, stranger);
+        vm.expectRevert(KraterPour.TooSoon.selector);
+        pour.giveIdle();
+        _skip(14 days); // and then nothing again
+        vm.prank(stranger, stranger);
+        pour.giveIdle();
+        assertEq(address(krater).balance, 10 ether);
+    }
+
+    /// @dev Review P-1: sale after sale, without one purchase, kept everyone from giving idle HYPE to holders.
+    function test_endlessSalesDoNotBlockIdle() public {
+        _fund(1 ether);
+        uint256 id;
+        for (uint256 i; i < 14 days / SALE + 1; ++i) {
+            id = _start();
+            _skip(SALE);
+        }
+        id = _start();
+        assertGt(pour.priceOf(id), 0);
+        vm.prank(stranger, stranger);
+        pour.giveIdle();
+        assertEq(address(krater).balance, 1 ether);
+        assertEq(pour.priceOf(id), 0);
+        assertEq(pour.waiting(), 0);
+    }
+
+    function test_startRefusals() public {
+        vm.prank(stranger, stranger);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.TooLittle.selector, 0, MIN));
+        pour.startSale();
+        _fund(1 ether);
+        vm.startPrank(stranger); // a contract
+        vm.expectRevert(FeeSlot.OnlyWallets.selector);
+        pour.startSale();
+        vm.expectRevert(FeeSlot.OnlyWallets.selector);
+        pour.giveIdle();
+        vm.stopPrank();
+        vm.etch(stranger, abi.encodePacked(hex"ef0100", address(basket))); // a wallet with code
+        vm.prank(stranger, stranger);
+        vm.expectRevert(FeeSlot.OnlyWallets.selector);
+        pour.startSale();
+    }
+
+    function test_aSaleStartsWhenCollectingFails() public {
+        _fund(1 ether);
+        hook.set(POOL, _key(address(krater)), stranger, address(0)); // calls to it fail
+        _start();
+        assertEq(pour.sale().left, 1 ether);
+        vm.expectRevert(FeeSlot.NotReady.selector);
+        pour.collectForSelf();
+    }
+
     // ---------- lists ----------
 
-    function test_cancelFreesTheHypeAndTheTime() public {
-        _fund(10 ether);
+    function test_cancelFreesTheSharesAndTheTime() public {
+        _buy(10 ether);
         uint64 from = pour.paidUntil();
         uint256 id = _open();
         vm.prank(operator, operator);
@@ -365,23 +405,25 @@ contract KraterPourTest is PourBase {
         pour.cancel(id);
         vm.startPrank(admin);
         pour.cancel(id);
-        vm.expectRevert(KraterPour.NotReady.selector);
+        vm.expectRevert(FeeSlot.NotReady.selector);
         pour.cancel(id);
         vm.stopPrank();
-        assertEq(pour.waiting(), 10 ether);
+        assertEq(pour.bought().shares, 10 ether);
+        assertEq(pour.bought().spent, 10 ether);
         assertEq(pour.paidUntil(), from);
+        _buy(1 ether); // buying went on
         _skip(WAIT);
-        vm.expectRevert(KraterPour.NotOnSale.selector);
-        _sell(id, 1 ether);
-        vm.expectRevert(KraterPour.NotSettled.selector);
+        vm.expectRevert(KraterPour.TooSoon.selector);
         this.sendAll(id);
-        vm.expectRevert(KraterPour.NotReady.selector);
-        pour.settle(id);
-        assertEq(pour.round(_open()).budget, 10 ether);
+        uint256 next = _open();
+        assertEq(pour.round(next).shares, 11 ether);
+        _skip(WAIT);
+        _sendAll(next);
+        assertEq(basket.balanceOf(address(pour)), 0);
     }
 
-    function test_noCancelOnceTheSaleStarts() public {
-        _fund(10 ether);
+    function test_noCancelOnceSharesCanBeSent() public {
+        _buy(10 ether);
         uint256 id = _open();
         _skip(WAIT);
         vm.prank(admin);
@@ -393,13 +435,17 @@ contract KraterPourTest is PourBase {
         uint64 nowT = uint64(vm.getBlockTimestamp());
         uint64 from = pour.paidUntil();
         bytes32 one = bytes32(uint256(1));
-        vm.startPrank(operator, operator);
+        vm.prank(operator, operator);
         vm.expectRevert(abi.encodeWithSelector(KraterPour.TooLittle.selector, 0, MIN));
         pour.open(0, from, nowT, one, 100, 10_000 ether, "list");
-        vm.deal(address(pour), MIN - 1);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.TooLittle.selector, MIN - 1, MIN));
+        _fund(1 ether);
+        uint256 s = _start();
+        _sell(s, 4 * MIN - 100); // at a quarter: just under the minimum
+        vm.prank(operator, operator);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.TooLittle.selector, MIN - 25, MIN));
         pour.open(0, from, nowT, one, 100, 10_000 ether, "list");
-        vm.deal(address(pour), MIN);
+        _sell(s, 100);
+        vm.startPrank(operator, operator);
         vm.expectRevert(KraterPour.BadList.selector);
         pour.open(0, from, nowT, 0, 100, 10_000 ether, "list");
         vm.expectRevert(KraterPour.BadList.selector);
@@ -415,7 +461,7 @@ contract KraterPourTest is PourBase {
         vm.expectRevert(abi.encodeWithSelector(KraterPour.NotNext.selector, 0, from));
         pour.open(0, from - 1, nowT, one, 100, 10_000 ether, "list");
         pour.open(0, from, nowT - 2 hours, one, 100, 10_000 ether, "list");
-        vm.expectRevert(KraterPour.RoundRunning.selector);
+        vm.expectRevert(KraterPour.RoundWaiting.selector);
         pour.open(1, nowT - 2 hours, nowT, one, 100, 10_000 ether, "list");
         vm.stopPrank();
         vm.prank(admin, admin);
@@ -424,12 +470,11 @@ contract KraterPourTest is PourBase {
     }
 
     function test_theSameTimeIsNeverPaidTwice() public {
-        _fund(1 ether);
+        _buy(1 ether);
         uint64 end = uint64(vm.getBlockTimestamp());
         _open();
         _skip(WAIT);
-        _sell(0, 100 ether);
-        _fund(1 ether);
+        _buy(1 ether);
         vm.prank(operator, operator);
         vm.expectRevert(KraterPour.BadList.selector);
         pour.open(1, end, end, bytes32(uint256(1)), 100, 10_000 ether, "list");
@@ -437,7 +482,7 @@ contract KraterPourTest is PourBase {
 
     /// @dev A list made before a cancel, or for another round, cannot be posted by mistake: its proofs would never work.
     function test_aListForAnotherRoundIsRefused() public {
-        _fund(1 ether);
+        _buy(1 ether);
         uint64 from = pour.paidUntil();
         uint64 nowT = uint64(vm.getBlockTimestamp());
         uint256 id = _open();
@@ -448,90 +493,37 @@ contract KraterPourTest is PourBase {
         pour.open(0, from, nowT, bytes32(uint256(1)), 100, 10_000 ether, "list");
     }
 
-    // ---------- findings of the first review ----------
-
-    /// @dev H-1: rounds worth nothing could push the price up and use up holding time. Now real fees come in first, and too
-    ///      little does not open a round.
-    function test_worthlessRoundsCannotBeOpened() public {
-        vm.deal(address(this), 100 ether);
-        hook.accrue{value: 100 ether}(POOL); // waiting at Montra, nobody collected it
-        vm.deal(address(pour), 1000);
+    function test_theMinimumHoldingCanOnlyGoDown() public {
+        _buy(1 ether);
         uint256 id = _open();
-        assertEq(pour.round(id).budget, 100 ether + 1000);
-        vm.prank(admin);
-        pour.cancel(id);
-
-        KraterPour p = _new(WAIT, SALE);
-        hook.set(POOL, _key(address(krater)), address(p), address(0));
-        vm.startPrank(admin);
-        p.wire(address(hook), POOL, address(krater));
-        p.proposeBasket(address(basket), PRICE);
-        vm.stopPrank();
-        uint64 from = p.paidUntil();
-        _skip(1 hours);
-        vm.deal(address(p), 1000);
-        vm.prank(operator, operator);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.TooLittle.selector, 1000, MIN));
-        p.open(0, from, uint64(vm.getBlockTimestamp()), bytes32(uint256(1)), 100, 10_000 ether, "list");
-    }
-
-    function test_aLateSaleMovesTheNextPriceByAtMostTwice() public {
-        for (uint256 i; i < 3; ++i) {
-            _fund(1 ether);
-            _open();
-            _skip(WAIT + SALE);
-        }
-        _fund(1 ether);
-        uint256 id = _open();
-        _skip(WAIT + SALE - 1);
-        assertGt(pour.priceOf(id), 11 ether);
-        _sell(id, 100 ether);
-        assertEq(pour.lastPrice(), 2 ether);
-    }
-
-    function test_openWorksWhenCollectingFails() public {
-        _fund(1 ether);
-        hook.set(POOL, _key(address(krater)), stranger, address(0)); // calls to it fail
-        uint256 id = _open();
-        assertEq(pour.round(id).budget, 1 ether);
-        vm.expectRevert(KraterPour.NotReady.selector);
-        pour.collectForSelf();
-    }
-
-    /// @dev M-1: one wei could wipe two weeks of holding while the fees still waited at Montra, again and again.
-    function test_idleTakesTheWaitingFeesAlongAndStartsItsClockAgain() public {
-        vm.deal(address(this), 10 ether);
-        hook.accrue{value: 10 ether}(POOL);
-        vm.deal(address(pour), 1);
-        _skip(14 days);
-        vm.prank(stranger, stranger);
-        pour.giveIdle();
-        assertEq(address(krater).balance, 10 ether + 1);
-        vm.deal(address(pour), 1);
-        vm.expectRevert(KraterPour.TooSoon.selector);
-        vm.prank(stranger, stranger);
-        pour.giveIdle();
-        _skip(1 hours);
-        _fund(1 ether);
-        _open();
-    }
-
-    /// @dev R-1: why, see `onlyWallets` and the fork test.
-    function test_onlyPlainWalletsOpenAndGiveIdle() public {
-        _fund(1 ether);
-        uint64 from = pour.paidUntil();
-        _skip(14 days);
         vm.prank(stranger);
-        vm.expectRevert(KraterPour.OnlyWallets.selector);
-        pour.giveIdle();
-        vm.prank(operator);
-        vm.expectRevert(KraterPour.OnlyWallets.selector);
-        pour.open(0, from, uint64(vm.getBlockTimestamp()), bytes32(uint256(1)), 100, 10_000 ether, "list");
-        vm.etch(operator, abi.encodePacked(hex"ef0100", address(basket))); // a wallet with code
+        vm.expectRevert(KraterPour.NotAdmin.selector);
+        pour.lowerMinHolding(5000 ether);
+        vm.startPrank(admin);
+        vm.expectRevert(KraterPour.BadSettings.selector);
+        pour.lowerMinHolding(10_000 ether);
+        vm.expectRevert(KraterPour.BadSettings.selector);
+        pour.lowerMinHolding(1000 ether - 1);
+        pour.lowerMinHolding(1000 ether);
+        vm.stopPrank();
+        assertEq(pour.round(id).minHolding, 10_000 ether, "a round keeps its rule");
+        _skip(WAIT);
+        _buy(1 ether);
+        assertEq(pour.round(_open()).minHolding, 1000 ether);
+    }
+
+    /// @dev N-1: without this the round would say 1,000 for a list made with 10,000, and the list would look wrong.
+    function test_aListMadeBeforeTheMinimumWasLoweredIsRefused() public {
+        _buy(1 ether);
+        uint64 from = pour.paidUntil();
+        vm.prank(admin);
+        pour.lowerMinHolding(1000 ether);
         vm.prank(operator, operator);
-        vm.expectRevert(KraterPour.OnlyWallets.selector);
+        vm.expectRevert(KraterPour.BadList.selector);
         pour.open(0, from, uint64(vm.getBlockTimestamp()), bytes32(uint256(1)), 100, 10_000 ether, "list");
     }
+
+    // ---------- roles ----------
 
     /// @dev R-2: a wait served long ago does not count.
     function test_anOldOperatorProposalExpires() public {
@@ -540,19 +532,6 @@ contract KraterPourTest is PourBase {
         _skip(10 days + 1);
         vm.expectRevert(KraterPour.TooOld.selector);
         pour.useNextOperator();
-    }
-
-    /// @dev R-8: the limit counts when the correction is used, too.
-    function test_aCorrectionIsCheckedAgainWhenUsed() public {
-        vm.prank(admin);
-        pour.proposeBasket(address(basket), PRICE * 4);
-        _fund(1 ether);
-        uint256 id = _open();
-        _skip(WAIT);
-        _sell(id, 100 ether);
-        _skip(7 days);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.useNextBasket();
     }
 
     /// @dev H-2: the admin can still become the operator, but only after everyone could see it coming.
@@ -565,7 +544,7 @@ contract KraterPourTest is PourBase {
         _skip(3 days);
         pour.useNextOperator();
         assertEq(pour.operator(), admin);
-        vm.expectRevert(KraterPour.NotReady.selector);
+        vm.expectRevert(FeeSlot.NotReady.selector);
         pour.useNextOperator();
 
         vm.startPrank(admin);
@@ -574,289 +553,14 @@ contract KraterPourTest is PourBase {
         vm.stopPrank();
         assertEq(pour.operator(), address(0), "a stolen key is cut off at once");
         _skip(4 days);
-        vm.expectRevert(KraterPour.NotReady.selector);
+        vm.expectRevert(FeeSlot.NotReady.selector);
         pour.useNextOperator();
-    }
-
-    /// @dev M-3 and L-1: a correction for the same basket stays near the last price, and a running round cannot undo it.
-    function test_aPriceCorrectionIsLimitedAndHolds() public {
-        vm.startPrank(admin);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.proposeBasket(address(basket), PRICE * 4 + 1);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.proposeBasket(address(basket), PRICE / 4 - 1);
-        pour.proposeBasket(address(basket), PRICE / 4);
-        vm.stopPrank();
-        _skip(7 days);
-        _fund(1 ether);
-        uint256 id = _open();
-        pour.useNextBasket();
-        _skip(WAIT + AT_ONE);
-        _sell(id, 100 ether);
-        assertEq(pour.lastPrice(), PRICE / 4);
-    }
-
-    function test_theMinimumHoldingCanOnlyGoDown() public {
-        _fund(1 ether);
-        uint256 id = _open();
-        vm.prank(stranger);
-        vm.expectRevert(KraterPour.NotAdmin.selector);
-        pour.lowerMinHolding(5000 ether);
-        vm.startPrank(admin);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.lowerMinHolding(10_000 ether);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.lowerMinHolding(20_000 ether);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.lowerMinHolding(1000 ether - 1);
-        pour.lowerMinHolding(1000 ether);
-        vm.stopPrank();
-        assertEq(pour.round(id).minHolding, 10_000 ether, "a round keeps its rule");
-        _skip(WAIT + AT_ONE);
-        _sell(id, 100 ether);
-        _fund(1 ether);
-        assertEq(pour.round(_open()).minHolding, 1000 ether);
-    }
-
-    /// @dev N-1: without this the round would say 1,000 for a list made with 10,000, and the list would look wrong.
-    function test_aListMadeBeforeTheMinimumWasLoweredIsRefused() public {
-        _fund(1 ether);
-        uint64 from = pour.paidUntil();
-        vm.prank(admin);
-        pour.lowerMinHolding(1000 ether);
-        vm.prank(operator, operator);
-        vm.expectRevert(KraterPour.BadList.selector);
-        pour.open(0, from, uint64(vm.getBlockTimestamp()), bytes32(uint256(1)), 100, 10_000 ether, "list");
-        assertEq(pour.round(_open()).minHolding, 1000 ether);
-    }
-
-    /// @dev N-2: with more tokens the minimum holding would mean nothing.
-    function test_wireRefusesAHugeSupply() public {
-        KraterPour p = _new(WAIT, SALE);
-        hook.set(POOL, _key(address(krater)), address(p), address(0));
-        krater.setSupply(1e27 + 1);
-        vm.startPrank(admin);
-        vm.expectRevert(KraterPour.BadLaunch.selector);
-        p.wire(address(hook), POOL, address(krater));
-        krater.setSupply(1e27);
-        p.wire(address(hook), POOL, address(krater));
-    }
-
-    function test_anOldProposalExpires() public {
-        factory.set(address(2), true);
-        vm.prank(admin);
-        pour.proposeBasket(address(2), 1 ether);
-        _skip(14 days + 1);
-        vm.expectRevert(KraterPour.TooOld.selector);
-        pour.useNextBasket();
-    }
-
-    /// @dev L-3: the sale starts at a quarter, so a basket that lost up to three quarters since still gets a fair price.
-    function test_aSeriesOfSalesFollowsAFallingMarket() public {
-        uint256 market = 1 ether;
-        for (uint256 i; i < 6; ++i) {
-            market = market * 2 / 5;
-            _fund(1 ether);
-            uint256 id = _open();
-            _skip(WAIT);
-            while (pour.priceOf(id) < market) _skip(30);
-            assertLe(pour.priceOf(id), market * 101 / 100);
-            _sell(id, 1e30);
-        }
-    }
-
-    // ---------- sending ----------
-
-    function _settled() internal returns (uint256 id) {
-        _fund(10 ether);
-        id = _open();
-        _skip(WAIT + AT_ONE);
-        _sell(id, 1000 ether);
-    }
-
-    function test_nobodyIsPaidTwiceAndABatchCannotBeSpoiled() public {
-        uint256 id = _settled();
-        vm.prank(stranger);
-        _sendOne(id, people[1], parts[1], _proof(id, 1));
-        _sendAll(id);
-        _sendAll(id);
-        assertEq(basket.balanceOf(people[1]), 3 ether);
-        assertEq(basket.balanceOf(address(pour)), 0);
-    }
-
-    function test_wrongProofsAreRefused() public {
-        uint256 id = _settled();
-        bytes32[] memory proof = _proof(id, 0);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, stranger));
-        _sendOne(id, stranger, parts[0], proof);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, people[0]));
-        _sendOne(id, people[0], parts[0] + 1, proof);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, people[0]));
-        _sendOne(id, people[0], parts[0], new bytes32[](0));
-    }
-
-    function test_aProofFromAnotherRoundIsRefused() public {
-        uint256 id = _settled();
-        _fund(10 ether);
-        uint256 next = _open();
-        _skip(WAIT + AT_ONE);
-        _sell(next, 1000 ether);
-        bytes32[] memory old = _proof(id, 0);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, people[0]));
-        _sendOne(next, people[0], parts[0], old);
-        _sendAll(next);
-        _sendAll(id);
-        assertEq(basket.balanceOf(address(pour)), 0);
-    }
-
-    /// @dev A list that adds up to more than it says can never reach another round's shares.
-    function test_aListThatLiesAboutItsTotalStaysInsideItsRound() public {
-        uint256 first = _settled();
-        _fund(10 ether);
-        bytes32 root = _root(1);
-        uint64 from = pour.paidUntil();
-        uint256 id = 1;
-        vm.prank(operator, operator);
-        pour.open(id, from, uint64(vm.getBlockTimestamp()), root, 60, 10_000 ether, "list");
-        _skip(WAIT + AT_ONE);
-        _sell(id, 1000 ether);
-        _sendOne(id, people[0], parts[0], _proof(id, 0));
-        bytes32[] memory proof = _proof(id, 1);
-        vm.expectRevert(KraterPour.OverTotal.selector);
-        _sendOne(id, people[1], parts[1], proof);
-        _sendAll(first);
-        assertGe(basket.balanceOf(people[3]), 0.5 ether, "the first round is whole");
-    }
-
-    function test_sendNeedsASettledRoundAndEqualLengths() public {
-        _fund(10 ether);
-        uint256 id = _open();
-        vm.expectRevert(KraterPour.NotSettled.selector);
-        this.sendAll(id);
-        vm.expectRevert(KraterPour.LengthMismatch.selector);
-        pour.send(id, new address[](1), new uint256[](0), new bytes32[][](1));
-    }
-
-    function test_aFailedTransferRevertsAndCanBeRetried() public {
-        uint256 id = _settled();
-        basket.setReturnFalse(true, false);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.TokenCallFailed.selector, address(basket)));
-        this.sendAll(id);
-        basket.setReturnFalse(false, false);
-        _sendAll(id);
-        assertEq(basket.balanceOf(people[0]), 5 ether);
-    }
-
-    // ---------- selling ----------
-
-    function test_sellRefusals() public {
-        _fund(10 ether);
-        uint256 id = _open();
-        vm.expectRevert(KraterPour.NotOnSale.selector);
-        _sell(id, 1 ether);
-        _skip(WAIT);
-        vm.expectRevert(KraterPour.TooSmall.selector);
-        _sell(id, 1);
-        vm.prank(stranger);
-        vm.expectRevert(abi.encodeWithSelector(KraterPour.TokenCallFailed.selector, address(basket)));
-        pour.sell(id, 1 ether);
-        basket.setFee(100, address(0), address(pour));
-        vm.expectRevert(KraterPour.ShortDelivery.selector);
-        _sell(id, 1 ether);
-    }
-
-    function test_reentryIsRefused() public {
-        GreedySeller g = new GreedySeller(pour, basket);
-        basket.mint(address(g), 100 ether);
-        _fund(10 ether);
-        uint256 id = _open();
-        _skip(WAIT + AT_HALF);
-        g.set(abi.encodeCall(KraterPour.sell, (id, 1 ether)), false);
-        g.sell(id, 1 ether);
-        assertFalse(g.innerOk());
-        assertEq(address(g).balance, 0.5 ether);
-        g.set("", true);
-        vm.expectRevert(KraterPour.PaymentFailed.selector);
-        g.sell(id, 1 ether);
-    }
-
-    /// @dev Never pays more than the price, never more than the budget, and only for shares that arrived.
-    function testFuzz_sell(uint96 budget, uint128 shares, uint256 at) public {
-        budget = uint96(bound(budget, MIN, type(uint96).max));
-        at = bound(at, 0, SALE - 1);
-        basket.mint(seller, type(uint128).max);
-        _fund(budget);
-        uint256 id = _open();
-        _skip(WAIT + at);
-        uint256 price = pour.priceOf(id);
-        assertGe(price, PRICE / 4);
-        assertLe(price, PRICE * 3 / 2);
-        if (uint256(shares) * price / 1e18 == 0) {
-            vm.expectRevert(KraterPour.TooSmall.selector);
-            _sell(id, shares);
-            return;
-        }
-        uint256 had = basket.balanceOf(address(pour));
-        (uint256 taken, uint256 paid) = _sell(id, shares);
-        assertLe(taken, shares);
-        assertLe(paid, budget);
-        assertLe(paid * 1e18, taken * price);
-        assertEq(basket.balanceOf(address(pour)) - had, taken);
-        assertEq(address(pour).balance, budget - paid);
-    }
-
-    // ---------- baskets and roles ----------
-
-    function test_aNewBasketWaitsSevenDaysAndLeavesOldRoundsAlone() public {
-        MockERC20 two = new MockERC20();
-        vm.prank(admin);
-        vm.expectRevert(KraterPour.BadBasket.selector);
-        pour.proposeBasket(address(two), 2 ether);
-        factory.set(address(two), true);
-        vm.prank(admin);
-        pour.proposeBasket(address(two), 2 ether);
-        _skip(7 days - 1);
-        vm.expectRevert(KraterPour.TooSoon.selector);
-        pour.useNextBasket();
-        assertEq(pour.basket(), address(basket));
-
-        _fund(10 ether);
-        uint256 id = _open();
-        _skip(WAIT + AT_ONE);
-        vm.prank(stranger);
-        pour.useNextBasket();
-        _sell(id, 1000 ether); // the running round still buys the old basket
-        assertEq(basket.balanceOf(address(pour)), 10 ether);
-        assertEq(pour.lastPrice(), 2 ether, "the old basket's price does not overwrite the new one's");
-        _sendAll(id);
-        assertEq(basket.balanceOf(people[0]), 5 ether);
-        vm.expectRevert(KraterPour.NotReady.selector);
-        pour.useNextBasket();
-    }
-
-    function test_aProposalCanBeDropped() public {
-        factory.set(address(2), true);
-        vm.startPrank(admin);
-        pour.proposeBasket(address(2), 1 ether);
-        pour.dropBasketProposal();
-        vm.stopPrank();
-        _skip(8 days);
-        vm.expectRevert(KraterPour.NotReady.selector);
-        pour.useNextBasket();
-    }
-
-    function test_badBasketPrices() public {
-        vm.startPrank(admin);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.proposeBasket(address(basket), 1e6 - 1);
-        vm.expectRevert(KraterPour.BadSettings.selector);
-        pour.proposeBasket(address(basket), uint256(type(uint96).max) + 1);
     }
 
     function test_onlyTheAdminHasItsPowers() public {
         vm.startPrank(stranger);
         vm.expectRevert(KraterPour.NotAdmin.selector);
-        pour.wire(address(hook), POOL, address(krater));
+        pour.wire(address(hook), POOL, address(krater), burner, gasTank);
         vm.expectRevert(KraterPour.NotAdmin.selector);
         pour.proposeOperator(stranger);
         vm.expectRevert(KraterPour.NotAdmin.selector);
@@ -883,6 +587,278 @@ contract KraterPourTest is PourBase {
         assertEq(pour.nextOperator(), seller);
     }
 
+    // ---------- sending ----------
+
+    function _ready() internal returns (uint256 id) {
+        _buy(10 ether);
+        id = _open();
+        _skip(WAIT);
+    }
+
+    function test_nobodyIsPaidTwiceAndABatchCannotBeSpoiled() public {
+        uint256 id = _ready();
+        vm.prank(stranger);
+        _sendOne(id, people[1], parts[1], _proof(id, 1));
+        assertEq(_sendAll(id), 3);
+        assertEq(_sendAll(id), 0);
+        assertEq(basket.balanceOf(people[1]), 3 ether);
+        assertEq(basket.balanceOf(address(pour)), 0);
+    }
+
+    function test_wrongProofsAreRefused() public {
+        uint256 id = _ready();
+        bytes32[] memory proof = _proof(id, 0);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, stranger));
+        _sendOne(id, stranger, parts[0], proof);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, people[0]));
+        _sendOne(id, people[0], parts[0] + 1, proof);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, people[0]));
+        _sendOne(id, people[0], parts[0], new bytes32[](0));
+    }
+
+    function test_aProofFromAnotherRoundIsRefused() public {
+        uint256 id = _ready();
+        uint256 next = _ready();
+        bytes32[] memory old = _proof(id, 0);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.WrongProof.selector, people[0]));
+        _sendOne(next, people[0], parts[0], old);
+        _sendAll(next);
+        _sendAll(id);
+        assertEq(basket.balanceOf(address(pour)), 0);
+    }
+
+    /// @dev A list that adds up to more than it says can never reach another round's shares, or those on no list yet.
+    function test_aListThatLiesAboutItsTotalStaysInsideItsRound() public {
+        uint256 first = _ready();
+        _buy(10 ether);
+        bytes32 root = _root(1);
+        uint64 from = pour.paidUntil();
+        vm.prank(operator, operator);
+        pour.open(1, from, uint64(vm.getBlockTimestamp()), root, 60, 10_000 ether, "list");
+        _skip(WAIT);
+        _buy(10 ether);
+        _sendOne(1, people[0], parts[0], _proof(1, 0));
+        bytes32[] memory proof = _proof(1, 1);
+        vm.expectRevert(KraterPour.OverTotal.selector);
+        _sendOne(1, people[1], parts[1], proof);
+        _sendAll(first);
+        assertGe(basket.balanceOf(address(pour)), pour.bought().shares);
+    }
+
+    function test_sendWaitsForTheListAndNeedsEqualLengths() public {
+        _buy(10 ether);
+        uint256 id = _open();
+        _skip(WAIT - 1);
+        vm.expectRevert(KraterPour.TooSoon.selector);
+        this.sendAll(id);
+        vm.expectRevert(KraterPour.LengthMismatch.selector);
+        pour.send(id, new address[](1), new uint256[](0), new bytes32[][](1));
+        _skip(1);
+        _sendAll(id);
+    }
+
+    function test_aFailedTransferRevertsAndCanBeRetried() public {
+        uint256 id = _ready();
+        basket.setReturnFalse(true, false);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.TokenCallFailed.selector, address(basket)));
+        this.sendAll(id);
+        basket.setReturnFalse(false, false);
+        _sendAll(id);
+        assertEq(basket.balanceOf(people[0]), 5 ether);
+    }
+
+    // ---------- selling ----------
+
+    function test_sellRefusals() public {
+        _fund(10 ether);
+        vm.expectRevert(KraterPour.NotOnSale.selector);
+        _sell(0, 1 ether);
+        uint256 id = _start();
+        vm.expectRevert(KraterPour.TooSmall.selector);
+        _sell(id, 1);
+        vm.prank(stranger);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.TokenCallFailed.selector, address(basket)));
+        pour.sell(id, 1 ether);
+        basket.setFee(100, address(0), address(pour));
+        vm.expectRevert(KraterPour.ShortDelivery.selector);
+        _sell(id, 1 ether);
+    }
+
+    function test_reentryIsRefused() public {
+        GreedySeller g = new GreedySeller(pour, basket);
+        basket.mint(address(g), 100 ether);
+        _fund(10 ether);
+        uint256 id = _start();
+        _skip(AT_HALF);
+        g.set(abi.encodeCall(KraterPour.sell, (id, 1 ether)), false);
+        g.sell(id, 1 ether);
+        assertFalse(g.innerOk());
+        assertEq(address(g).balance, 0.5 ether);
+        g.set("", true);
+        vm.expectRevert(FeeSlot.PaymentFailed.selector);
+        g.sell(id, 1 ether);
+    }
+
+    /// @dev Never pays more than the price, never more than the budget, and only for shares that arrived.
+    function testFuzz_sell(uint96 budget, uint128 shares, uint256 at) public {
+        budget = uint96(bound(budget, MIN, type(uint96).max));
+        at = bound(at, 0, SALE - 1);
+        _fund(budget);
+        uint256 id = _start();
+        _skip(at);
+        uint256 price = pour.priceOf(id);
+        assertGe(price, PRICE / 4);
+        assertLe(price, PRICE * 3 / 2);
+        if (uint256(shares) * price / 1e18 == 0) {
+            vm.expectRevert(KraterPour.TooSmall.selector);
+            _sell(id, shares);
+            return;
+        }
+        (uint256 taken, uint256 paid) = _sell(id, shares);
+        assertLe(taken, shares);
+        assertLe(paid, budget);
+        assertLe(paid * 1e18, taken * price);
+        assertEq(basket.balanceOf(address(pour)), taken);
+        assertEq(pour.bought().shares, taken);
+        assertEq(address(pour).balance, budget - paid);
+    }
+
+    // ---------- seasons ----------
+
+    function _second(uint256 price) internal returns (MockERC20 two) {
+        two = new MockERC20();
+        factory.set(address(two), true);
+        vm.prank(admin);
+        pour.proposeBasket(address(two), price);
+    }
+
+    function test_aNewBasketWaitsSevenDaysAndLeavesOldSharesAlone() public {
+        vm.prank(admin);
+        vm.expectRevert(KraterPour.BadBasket.selector);
+        pour.proposeBasket(address(2), 2 ether);
+        MockERC20 two = _second(2 ether);
+        _skip(7 days - SALE);
+        vm.expectRevert(KraterPour.TooSoon.selector);
+        pour.useNextBasket();
+        _buy(10 ether);
+        // The wait is over. Buying stops until the old shares are on a list that is final.
+        _fund(1 ether);
+        vm.prank(stranger, stranger);
+        vm.expectRevert(KraterPour.ListFirst.selector);
+        pour.startSale();
+        vm.expectRevert(KraterPour.ListFirst.selector);
+        pour.useNextBasket();
+        uint256 id = _open();
+        vm.prank(stranger, stranger);
+        vm.expectRevert(KraterPour.RoundWaiting.selector);
+        pour.startSale();
+        _skip(WAIT);
+        _start();
+        assertEq(pour.basket(), address(two));
+        assertEq(pour.sale().startPrice, 0.5 ether);
+        _sendAll(id);
+        assertEq(basket.balanceOf(people[0]), 5 ether);
+        vm.expectRevert(FeeSlot.NotReady.selector);
+        pour.useNextBasket();
+    }
+
+    /// @dev A list that is cancelled brings its shares back, so the basket must still be theirs.
+    function test_aCancelledListKeepsItsBasket() public {
+        _second(2 ether);
+        _buy(10 ether);
+        _skip(7 days);
+        uint256 id = _open();
+        vm.prank(admin);
+        pour.cancel(id);
+        vm.expectRevert(KraterPour.ListFirst.selector);
+        pour.useNextBasket();
+        id = _open();
+        _skip(WAIT);
+        pour.useNextBasket();
+        _sendAll(id);
+        assertEq(basket.balanceOf(people[0]), 5 ether);
+    }
+
+    /// @dev A rest too small for a list of its own must not block the next season.
+    function test_aSmallRestCanBeListedBeforeASeasonChange() public {
+        _second(2 ether);
+        _fund(1 ether);
+        _sell(_start(), 100);
+        uint64 from = pour.paidUntil();
+        vm.prank(operator, operator);
+        vm.expectRevert(abi.encodeWithSelector(KraterPour.TooLittle.selector, 25, MIN));
+        pour.open(0, from, uint64(vm.getBlockTimestamp()), bytes32(uint256(1)), 100, 10_000 ether, "list");
+        _skip(7 days);
+        assertEq(pour.round(_open()).shares, 100);
+        _skip(WAIT);
+        pour.useNextBasket();
+    }
+
+    function test_noSwitchWhileASaleRuns() public {
+        MockERC20 two = _second(2 ether);
+        _skip(7 days - 1);
+        _fund(1 ether);
+        uint256 id = _start();
+        _skip(1);
+        vm.expectRevert(KraterPour.SaleRunning.selector);
+        pour.useNextBasket();
+        _sell(id, 1 ether); // still the old basket
+        assertEq(basket.balanceOf(address(pour)), 1 ether);
+        assertEq(two.balanceOf(address(pour)), 0);
+    }
+
+    /// @dev R-8 and M-3: a correction for the same basket stays near the last price, also when it is used.
+    function test_aPriceCorrectionIsLimited() public {
+        vm.startPrank(admin);
+        vm.expectRevert(KraterPour.BadSettings.selector);
+        pour.proposeBasket(address(basket), PRICE * 4 + 1);
+        vm.expectRevert(KraterPour.BadSettings.selector);
+        pour.proposeBasket(address(basket), PRICE / 4 - 1);
+        pour.proposeBasket(address(basket), PRICE * 4);
+        vm.stopPrank();
+        _fund(1 ether);
+        _sell(_start(), type(uint128).max); // at a quarter
+        _skip(1 days);
+        _open();
+        _fund(1 ether);
+        _start();
+        assertEq(pour.lastPrice(), PRICE / 4);
+        _skip(7 days);
+        vm.expectRevert(KraterPour.BadSettings.selector);
+        pour.useNextBasket();
+        _start(); // drops it and goes on
+        assertEq(pour.nextBasket(), address(0));
+        assertEq(pour.basket(), address(basket));
+        assertEq(pour.season(), 1);
+    }
+
+    function test_anOldProposalExpiresAndBuyingGoesOn() public {
+        _second(1 ether);
+        _skip(14 days + 1);
+        vm.expectRevert(KraterPour.TooOld.selector);
+        pour.useNextBasket();
+        _fund(1 ether);
+        _start();
+        assertEq(pour.basket(), address(basket));
+    }
+
+    function test_aProposalCanBeDropped() public {
+        _second(1 ether);
+        vm.prank(admin);
+        pour.dropBasketProposal();
+        _skip(8 days);
+        vm.expectRevert(FeeSlot.NotReady.selector);
+        pour.useNextBasket();
+    }
+
+    function test_badBasketPrices() public {
+        vm.startPrank(admin);
+        vm.expectRevert(KraterPour.BadSettings.selector);
+        pour.proposeBasket(address(basket), 1e6 - 1);
+        vm.expectRevert(KraterPour.BadSettings.selector);
+        pour.proposeBasket(address(basket), uint256(type(uint96).max) + 1);
+    }
+
     // ---------- setup ----------
 
     function test_constructorRefusals() public {
@@ -891,9 +867,9 @@ contract KraterPourTest is PourBase {
         vm.expectRevert(KraterPour.BadSettings.selector);
         _new(7 days + 1, SALE);
         vm.expectRevert(KraterPour.BadSettings.selector);
-        _new(WAIT, 1 hours - 1);
+        _new(WAIT, 20 minutes - 1);
         vm.expectRevert(KraterPour.BadSettings.selector);
-        _new(WAIT, 7 days + 1);
+        _new(WAIT, 30 minutes + 1);
         admin = address(0);
         vm.expectRevert(KraterPour.BadSettings.selector);
         _new(WAIT, SALE);
@@ -904,168 +880,78 @@ contract KraterPourTest is PourBase {
 
     function test_wireRefusals() public {
         KraterPour p = _new(WAIT, SALE);
-        vm.expectRevert(KraterPour.NotReady.selector);
+        vm.expectRevert(FeeSlot.NotReady.selector);
         p.collect();
-        vm.expectRevert(KraterPour.NotReady.selector);
-        vm.prank(stranger, stranger);
+        vm.startPrank(stranger, stranger);
+        vm.expectRevert(FeeSlot.NotReady.selector);
         p.giveIdle();
+        vm.expectRevert(FeeSlot.NotReady.selector);
+        p.startSale();
+        vm.stopPrank();
         vm.prank(operator, operator);
-        vm.expectRevert(KraterPour.NotReady.selector);
+        vm.expectRevert(FeeSlot.NotReady.selector);
         p.open(0, 0, uint64(vm.getBlockTimestamp()), bytes32(uint256(1)), 1, 10_000 ether, "list");
+
+        (burner, gasTank) = (address(new Part(address(p))), address(new Part(address(p))));
+        address right = _splitter(p);
         vm.startPrank(admin);
         vm.expectRevert(abi.encodeWithSelector(KraterPour.UnknownHook.selector, stranger));
-        p.wire(stranger, POOL, address(krater));
-        hook.set(POOL, _key(address(krater)), stranger, address(0));
-        vm.expectRevert(KraterPour.BadLaunch.selector); // pays someone else
-        p.wire(address(hook), POOL, address(krater));
-        hook.set(POOL, _key(address(krater)), address(p), address(9)); // not paired with HYPE
+        p.wire(stranger, POOL, address(krater), burner, gasTank);
+        hook.set(POOL, _key(address(krater)), right, address(9)); // not paired with HYPE
         vm.expectRevert(KraterPour.BadLaunch.selector);
-        p.wire(address(hook), POOL, address(krater));
-        hook.set(POOL, _key(address(krater)), address(p), address(0));
+        p.wire(address(hook), POOL, address(krater), burner, gasTank);
+        hook.set(POOL, _key(address(krater)), right, address(0));
         vm.expectRevert(KraterPour.BadLaunch.selector); // someone else's launch that pays this contract
-        p.wire(address(hook), POOL, stranger);
-        p.wire(address(hook), POOL, address(krater));
+        p.wire(address(hook), POOL, stranger, burner, gasTank);
+        krater.setSupply(1e27 + 1); // N-2: the minimum holding would mean nothing
+        vm.expectRevert(KraterPour.BadLaunch.selector);
+        p.wire(address(hook), POOL, address(krater), burner, gasTank);
+        krater.setSupply(1e27);
+        p.wire(address(hook), POOL, address(krater), burner, gasTank);
         vm.expectRevert(KraterPour.AlreadyWired.selector);
-        p.wire(address(hook), POOL, address(krater));
-    }
-}
-
-/// @dev Random order of everything anyone can do, with the books kept outside the contract.
-contract PourHandler is PourBase {
-    uint256 public funded;
-    uint256 public paidToSellers;
-    uint256 public sends;
-
-    constructor() {
-        setUp();
+        p.wire(address(hook), POOL, address(krater), burner, gasTank);
     }
 
-    function fund(uint96 a) external {
-        uint256 amount = bound(a, 1, 1000 ether);
-        _fund(amount);
-        funded += amount;
-    }
-
-    function open() external {
-        try this.openIt() {} catch {}
-    }
-
-    function openIt() external {
-        _open();
-    }
-
-    function cancel() external {
-        uint256 n = pour.rounds();
-        if (n == 0) return;
+    function _trySplit(KraterPour p, address[] memory to, uint16[] memory part, bool ok) internal {
+        hook.set(POOL, _key(address(krater)), address(new PartSplitter(hook, POOL, to, part)), address(0));
         vm.prank(admin);
-        try pour.cancel(n - 1) {} catch {}
+        if (!ok) vm.expectRevert(KraterPour.BadSplit.selector);
+        p.wire(address(hook), POOL, address(krater), burner, gasTank);
     }
 
-    function sell(uint128 shares) external {
-        uint256 n = pour.rounds();
-        if (n == 0) return;
-        // Usually go to the sale first, or almost no random run would have one.
-        uint256 start = pour.round(n - 1).saleStart;
-        if (shares % 4 != 0 && vm.getBlockTimestamp() < start) vm.warp(start + shares % SALE);
-        vm.prank(seller);
-        try pour.sell(n - 1, bound(shares, 1, 5000 ether)) returns (uint256, uint256 paid) {
-            paidToSellers += paid;
-        } catch {}
-    }
+    /// @dev 80% shares, 10% burned, 9% team, 1% gas. Nothing else can be connected.
+    function test_onlyTheRightSplitCanBeWired() public {
+        KraterPour p = _new(WAIT, SALE);
+        (burner, gasTank) = (address(new Part(address(p))), address(new Part(address(p))));
+        address[] memory to = new address[](4);
+        uint16[] memory part = new uint16[](4);
+        (to[0], to[1], to[2], to[3]) = (team, gasTank, address(p), burner); // any order
+        (part[0], part[1], part[2], part[3]) = (901, 100, 7999, 1000);
+        _trySplit(p, to, part, false);
+        (part[0], part[1], part[2], part[3]) = (100, 900, 8000, 1000);
+        _trySplit(p, to, part, false);
+        (part[0], part[1], part[2], part[3]) = (900, 100, 8000, 1000);
+        to[3] = team;
+        _trySplit(p, to, part, false);
+        to[3] = burner;
+        address[] memory three = new address[](3);
+        uint16[] memory threeParts = new uint16[](3);
+        (three[0], three[1], three[2]) = (address(p), burner, gasTank);
+        (threeParts[0], threeParts[1], threeParts[2]) = (8900, 1000, 100);
+        _trySplit(p, three, threeParts, false);
 
-    function settle() external {
-        uint256 n = pour.rounds();
-        if (n != 0) {
-            try pour.settle(n - 1) {} catch {}
-        }
-    }
+        address real = burner;
+        burner = address(new Part(stranger)); // belongs to another pour
+        to[3] = burner;
+        _trySplit(p, to, part, false);
+        (burner, to[3]) = (real, real);
+        hook.set(POOL, _key(address(krater)), stranger, address(0)); // pays one wallet
+        vm.prank(admin);
+        vm.expectRevert(KraterPour.BadSplit.selector);
+        p.wire(address(hook), POOL, address(krater), burner, gasTank);
 
-    function send(uint256 seed, uint256 who) external {
-        uint256 n = pour.rounds();
-        if (n == 0) return;
-        uint256 id = seed % n;
-        who %= 4;
-        try this.sendIt(id, who) {
-            ++sends;
-        } catch {}
-    }
-
-    function sendIt(uint256 id, uint256 who) external {
-        _sendOne(id, people[who], parts[who], _proof(id, who));
-    }
-
-    function idle() external {
-        vm.prank(stranger, stranger);
-        try pour.giveIdle() {} catch {}
-    }
-
-    function pass(uint32 t) external {
-        _skip(bound(t, 1 minutes, 1 days));
-    }
-
-    function roundCount() external view returns (uint256) {
-        return pour.rounds();
-    }
-
-    /// @dev Shares the contract still owes to lists.
-    function owedShares() external view returns (uint256 owed) {
-        for (uint256 id; id < pour.rounds(); ++id) {
-            KraterPour.Round memory r = pour.round(id);
-            owed += uint256(r.shares) * (r.totalWeight - r.sentWeight) / r.totalWeight;
-        }
-    }
-
-    function check() external view {
-        assertEq(funded, address(pour).balance + paidToSellers + address(krater).balance, "HYPE went elsewhere");
-        uint256 n = pour.rounds();
-        if (n != 0) assertGe(address(pour).balance, pour.round(n - 1).left, "a round's HYPE is missing");
-        assertGe(basket.balanceOf(address(pour)), this.owedShares(), "holders' shares are missing");
-    }
-}
-
-contract KraterPourInvariantTest is Test {
-    PourHandler handler;
-
-    function setUp() public {
-        handler = new PourHandler();
-        bytes4[] memory s = new bytes4[](9);
-        s[0] = PourHandler.fund.selector;
-        s[1] = PourHandler.open.selector;
-        s[2] = PourHandler.cancel.selector;
-        s[3] = PourHandler.sell.selector;
-        s[4] = PourHandler.settle.selector;
-        s[5] = PourHandler.send.selector;
-        s[6] = PourHandler.idle.selector;
-        s[7] = PourHandler.pass.selector;
-        s[8] = PourHandler.pass.selector;
-        targetContract(address(handler));
-        targetSelector(FuzzSelector(address(handler), s));
-    }
-
-    /// @dev The random runs are only worth something if sales and sends really happen in them.
-    function afterInvariant() public view {
-        // Checked over a fixed run in test_theRandomHandlerReallySellsAndSends.
-        console2.log(
-            "rounds / HYPE paid to sellers / sends", handler.roundCount(), handler.paidToSellers(), handler.sends()
-        );
-    }
-
-    function test_theRandomHandlerReallySellsAndSends() public {
-        for (uint256 i; i < 5; ++i) {
-            handler.fund(10 ether);
-            handler.open();
-            handler.sell(4001 ether + 1);
-            handler.pass(type(uint32).max);
-            handler.settle();
-            handler.send(i, i);
-            handler.check();
-        }
-        assertEq(handler.roundCount(), 5);
-        assertGt(handler.paidToSellers(), 0);
-        assertEq(handler.sends(), 5);
-    }
-
-    function invariant_moneyOnlyGoesToSellersAndHolders() public view {
-        handler.check();
+        _trySplit(p, to, part, true);
+        assertEq(p.burner(), burner);
+        assertEq(p.gasTank(), gasTank);
     }
 }

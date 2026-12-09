@@ -27,7 +27,7 @@ void main(){
  float lum=dot(c,vec3(.3,.6,.1));
  float ray=fbm(vec2(dot(uv,shaft)*9.,t*.07))-.5;
  c*=1.+ray*1.05*smoothstep(.08,.42,lum)*(.35+.65*sky);
- vec3 side=mix(vec3(.55,.25,.15),vec3(.25,.5,.43),smoothstep(0.,.75,uv.x));
+ vec3 side=mix(vec3(.22,.47,.42),vec3(.25,.5,.43),smoothstep(0.,.75,uv.x));
  float band=exp(-pow((uv.y-mistY)/.085,2.));
  float m=fbm(vec2(uv.x*asp*2.2-t*.035,uv.y*8.+t*.012));
  c+=side*band*smoothstep(.36,.85,m)*.2;
@@ -35,7 +35,7 @@ void main(){
  c+=w*gl*(c*1.3+side*.03);
  vec2 ga=(uv-glowA.xy)*vec2(asp,1.),gb=(uv-glowB.xy)*vec2(asp,1.);
  float rip=.6+.4*wave;
- c+=w*rip*glowA.z*vec3(.88,.36,.2)*exp(-dot(ga*vec2(5.5,3.2),ga*vec2(5.5,3.2)));
+ c+=w*rip*glowA.z*vec3(.3,.8,.66)*exp(-dot(ga*vec2(5.5,3.2),ga*vec2(5.5,3.2)));
  c+=w*rip*glowB.z*vec3(.3,.9,.7)*exp(-dot(gb*vec2(5.5,3.2),gb*vec2(5.5,3.2)));
  c*=mix(.28,1.,light);
  vec3 bg=vec3(.047,.0588,.0549);

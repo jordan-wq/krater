@@ -13,10 +13,9 @@ Draft design: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`.
 | S1 Prove it | Fork test: hold, earn HYPE, turn it into basket shares, convert to a second basket; measure what is lost | Each step works from a plain wallet; losses recorded | Done 2026-12-07: 13 fork tests pass, about 0.6% lost each way. Founder to confirm the gate |
 | S2 Lawyer and Montra | Questions in the design | Written answers; founder decides | Not started |
 | S3 Season 1 basket | Selection rules from data; basket rehearsed on a fork; its pool, filled over time from part of KRATER's fees | Founder approves the list, and any spending | Not started |
-| S3c Buy back and burn | Burn contract, the 1% gas slot, and the ADR 0008 split on a fork, including the HYPE fallback | Lawyer's answer; failure-path and fork tests; security-auditor review; outside audit | Not started |
-| S3b Shares for holders | `KraterPour` (ADR 0007), the holder list tool, and the bot that posts, sells and sends | Failure-path, fuzz and fork tests; security-auditor review; outside audit; a full rehearsal on a fork | Contract, `PourFiller` and list tool built and tested locally 2026-12-07. Bot built in practice mode, a full round passed on a fork. No live mode |
+| S3b Shares for holders | `KraterPour`, `KraterBurn` and `KraterGas` (ADR 0007 and 0008), the holder list tool, and the bot that posts, sells and sends | Failure-path, fuzz and fork tests; security-auditor review; outside audit; a full rehearsal on a fork | Rebuilt on 2026-12-08 for the 80/10/9/1 split, buying every 25 minutes, the burn and paid gas. Tested locally, reviewed inside the project. Bot in practice mode. Missing: outside audit, live mode, a server for the bot |
 | S4 Site | Wallet, KRATER page, season page, what each holder was sent, cash out and convert, risks | Works on a fork; security and claims review | Not started |
-| S5 Launch | `KraterPour`, then KRATER, then its basket and pool | Founder approves each mainnet action in chat | Not started |
+| S5 Launch | `KraterPour` with its burn and gas contracts, then KRATER, then its basket and pool | Founder approves each mainnet action in chat | Not started |
 | S6 Open launches | E5 and E6 below, with part of the fees for KRATER holders | As below | Later |
 
 ## Krater Eruption
