@@ -35,7 +35,7 @@ const SUMMARY_POINTS = 48;
 const ACTIVITY = 40;
 const SHARE = 10n ** 18n;
 
-type Item = Activity & { /** Pool price after a trade. */ price: number | null };
+export type Item = Activity & { /** Pool price after a trade. */ price: number | null };
 interface State { to: bigint; items: Map<string, Item[]>; useBackup: boolean }
 const states = new WeakMap<Chain['logs'], State>();
 
@@ -52,7 +52,10 @@ async function inParts<T>(from: bigint, to: bigint, read: (from: bigint, to: big
 
 interface Where { blockNumber: bigint; logIndex: number; transactionHash: Hex }
 
-async function scan(c: Chain, client: PublicClient, from: bigint, to: bigint): Promise<Map<string, Item[]>> {
+export interface Targets { baskets: Map<string, string>; pools: Map<string, string> }
+
+/** Which basket each share-token address and each pool id belongs to (featured baskets whose pool is the one on Montra's site). */
+export function targets(c: Chain): Targets {
   const baskets = new Map<string, string>();
   const pools = new Map<string, string>();
   BASKET_INFOS.forEach((info, i) => {
@@ -61,32 +64,55 @@ async function scan(c: Chain, client: PublicClient, from: bigint, to: bigint): P
     const pool = poolId(sortedKey(zeroAddress, info.address, 3000, 60));
     if (c.sitePools.get(info.address.toLowerCase()) === pool) pools.set(pool, id);
   });
-  const time = (l: Where): number => {
-    const t = (l as { blockTimestamp?: bigint | Hex | null }).blockTimestamp;
-    if (t === undefined || t === null) throw new Error('the node does not say when events happened');
-    return Number(t);
-  };
-  const base = (l: Where) => ({ block: l.blockNumber.toString(), logIndex: l.logIndex, time: time(l), tx: l.transactionHash });
-  const out = new Map<string, Item[]>(BASKET_IDS.map((id) => [id, []]));
+  return { baskets, pools };
+}
 
+type Stamped = Where & { blockTimestamp?: bigint | Hex | null };
+const time = (l: Stamped): number => {
+  const t = l.blockTimestamp;
+  if (t === undefined || t === null) throw new Error('the node does not say when events happened');
+  return Number(t);
+};
+const base = (l: Stamped) => ({ block: l.blockNumber.toString(), logIndex: l.logIndex, time: time(l), tx: l.transactionHash });
+const abs = (x: bigint) => (x < 0n ? -x : x);
+
+/** A pool trade as an activity item, or null if it is not one of ours (or the pool has no price yet). */
+export function swapItem(
+  l: Stamped & { args: { id: Hex; amount0: bigint; amount1: bigint; sqrtPriceX96: bigint } }, t: Targets,
+): { basket: string; item: Item } | null {
+  const { id, amount0, amount1, sqrtPriceX96 } = l.args;
+  const basket = t.pools.get(id.toLowerCase());
+  if (!basket || sqrtPriceX96 === 0n) return null;
+  // Amounts are the trader's: HYPE (currency0) paid means shares bought.
+  return { basket, item: { ...base(l), kind: amount0 < 0n ? 'buy' : 'sell', shares: hype(abs(amount1)), hype: hype(abs(amount0)), price: hype(midOut(sqrtPriceX96, false, SHARE)) } };
+}
+
+/** A mint or redeem as an activity item, or null if the basket is not one of ours. */
+export function shareItem(l: Stamped & { address: Address; eventName: string; args: { shares: bigint } }, t: Targets): { basket: string; item: Item } | null {
+  const basket = t.baskets.get(l.address.toLowerCase());
+  if (!basket) return null;
+  return { basket, item: { ...base(l), kind: l.eventName === 'Minted' ? 'mint' : 'redeem', shares: hype(l.args.shares), hype: null, price: null } };
+}
+
+export const readSwaps = (c: Chain, client: PublicClient, t: Targets, fromBlock: bigint, toBlock: bigint) =>
+  client.getLogs({ address: c.resolved.addresses.poolManager, event: swapEvent, args: { id: [...t.pools.keys()] as Hex[] }, strict: true, fromBlock, toBlock });
+export const readShares = (client: PublicClient, t: Targets, fromBlock: bigint, toBlock: bigint) =>
+  client.getLogs({ address: [...t.baskets.keys()] as Address[], events: shareEvents, strict: true, fromBlock, toBlock });
+
+export async function scan(c: Chain, client: PublicClient, from: bigint, to: bigint): Promise<Map<string, Item[]>> {
+  const t = targets(c);
+  const out = new Map<string, Item[]>(BASKET_IDS.map((id) => [id, []]));
   const [swaps, shares] = await Promise.all([
-    inParts(from, to, (fromBlock, toBlock) =>
-      client.getLogs({ address: c.resolved.addresses.poolManager, event: swapEvent, args: { id: [...pools.keys()] as Hex[] }, strict: true, fromBlock, toBlock })),
-    inParts(from, to, (fromBlock, toBlock) =>
-      client.getLogs({ address: [...baskets.keys()] as Address[], events: shareEvents, strict: true, fromBlock, toBlock })),
+    inParts(from, to, (a, b) => readSwaps(c, client, t, a, b)),
+    inParts(from, to, (a, b) => readShares(client, t, a, b)),
   ]);
   for (const l of swaps) {
-    const { id, amount0, amount1, sqrtPriceX96 } = l.args;
-    const list = out.get(pools.get(id.toLowerCase()) ?? '');
-    if (!list || sqrtPriceX96 === 0n) continue;
-    const abs = (x: bigint) => (x < 0n ? -x : x);
-    // Amounts are the trader's: HYPE (currency0) paid means shares bought.
-    list.push({ ...base(l), kind: amount0 < 0n ? 'buy' : 'sell', shares: hype(abs(amount1)), hype: hype(abs(amount0)), price: hype(midOut(sqrtPriceX96, false, SHARE)) });
+    const x = swapItem(l, t);
+    if (x) out.get(x.basket)?.push(x.item);
   }
   for (const l of shares) {
-    out.get(baskets.get(l.address.toLowerCase()) ?? '')?.push({
-      ...base(l), kind: l.eventName === 'Minted' ? 'mint' : 'redeem', shares: hype(l.args.shares), hype: null, price: null,
-    });
+    const x = shareItem(l, t);
+    if (x) out.get(x.basket)?.push(x.item);
   }
   return out;
 }
