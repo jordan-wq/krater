@@ -12,7 +12,7 @@ Split after Montra's part, using all 4 of Montra's fee slots:
 | 9% | Team |
 | 1% | `KraterGas`: pays the gas for sending shares |
 
-- The same season basket is bought every 20 to 30 minutes instead of about once a day, always, not only at launch. Baskets change more often than every three months (founder, later the same day; see "Seasons" below).
+- The same season basket is bought every 20 to 30 minutes instead of about once a day, always, not only at launch. Baskets change about every two weeks (founder, later the same day, was three months; see "Seasons" below).
 - Shares are sent about once a day, after the 12-hour check of the list.
 - No HYPE goes to holders directly any more, and no part goes to the basket's pool.
 
@@ -33,9 +33,9 @@ The first three rows and the minimum holding are the founder's. The last two are
 - At most 10,000 wallets can be on one list, instead of 100,000. Fewer, larger payouts cost less gas to send.
 - **Smaller holders now get nothing sent to them.** In ADR 0007 they still earned HYPE; this split has no HYPE part. Their part goes to the larger holders. The site says the minimum where it explains how to get shares.
 
-**Seasons: more often than every three months (founder, 2026-12-08).** How often is not decided, so the site names no schedule. The contract has no season length, so nothing in it changed. What limits it:
-- A new basket is public for 7 days before it can be used, and only one can wait at a time. So at most about one change a week.
-- Buying pauses for about 12 to 24 hours at each change. Once a month that is 2 to 3% of the time, once a week 7 to 14%.
+**Seasons: about every two weeks (founder, 2026-12-08, was three months).** The contract has no season length and does not enforce this, so nothing in it changed: the admin must propose each new basket in time. What it means:
+- A new basket is public for 7 days before it can be used, and only one can wait at a time. So each next basket must be ready and proposed about a week after the last change. About 26 baskets a year.
+- Buying pauses for about 12 to 24 hours at each change. Every two weeks that is about 4 to 7% of the time.
 - Holders who convert their old shares each time pay fees twice (about 0.6% each way on the fork). Holders who keep them collect many small old baskets.
 - Each basket needs its own pool with enough depth, and the admin picks each basket and its first price. More changes mean more moments to trust the admin.
 

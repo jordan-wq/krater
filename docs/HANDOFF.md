@@ -147,8 +147,8 @@ Asked for by the founder and built the same day, merged into `main` the same day
 - Reviewed twice inside the project. No high finding; everything found was fixed or is said in ADR 0008. **The last fixes were not looked at again.**
 - **For the founder to know:** buying needs 0.1 HYPE waiting, else it waits longer. One burn is at most 0.25 HYPE, about 14 a day; more waits. Buying pauses for about 12 to 24 hours when a season changes. Launch with Montra's 2% fee.
 - **Minimum holding is now 100,000 KRATER on average (founder, 2026-12-08, was 10,000).** Set when the contract is deployed; it can be lowered later, never raised. Wallets under it get no shares, and there is no HYPE part any more. Changed in the docs, the site's words and the fork test. Why: ADR 0008.
-- **Baskets will change more often than every three months (founder, 2026-12-08).** How often is not decided; the site now names no schedule. The contract allows about one change a week at most, and buying pauses for 12 to 24 hours each time (ADR 0008).
-- **Waiting on the founder:** how often baskets change, and where the bot runs. GitHub's hourly timer is too slow; it needs a small server that always runs. It stays in practice mode until then, and its live mode is separate work.
+- **Baskets change about every two weeks (founder, 2026-12-08, was three months).** The contract does not enforce it: the admin must propose each basket at least 7 days before. Buying pauses for 12 to 24 hours each time, about 4 to 7% of the time (ADR 0008). Not planned yet: who picks and makes about 26 baskets a year.
+- **Waiting on the founder:** where the bot runs. GitHub's hourly timer is too slow; it needs a small server that always runs. It stays in practice mode until then, and its live mode is separate work.
 
 ## KraterPour: shares for people who only hold (2026-12-07)
 **The first version. Its split, rounds and HYPE payouts were replaced the next day, see above.**

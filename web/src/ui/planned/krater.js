@@ -140,7 +140,7 @@ const seasons = () => `
   <section id="seasons" class="wrap section seasons" aria-labelledby="seasons-title">
     <div class="seasons-intro">
       <h2 id="seasons-title">The rules stay.<br>The basket changes.</h2>
-      <p>It starts with Season 1. From time to time a new basket takes over, with no fixed schedule. Each new one is public for at least 7 days before it is used.</p>
+      <p>It starts with Season 1. About every two weeks a new basket takes over. Each new one is public for at least 7 days before it is used.</p>
       <button class="btn" type="button" id="season-swap">Change the season</button>
     </div>
     <fieldset class="choices"><legend>What do you do with your old shares?</legend>
@@ -225,7 +225,7 @@ export default {
   render: () => hold() + fees() + seasons(),
   roadmap: {
     now: ['Now · Season 1', 'KRATER &amp; Season 1 basket', 'Trading fees buy Season 1 basket shares for holders of KRATER. Live figures show what the baskets hold.'],
-    then: ['Then · Season 2', 'The next basket', 'A new basket takes over, with no fixed schedule. Each one is public for at least 7 days before it starts.'],
+    then: ['Then · Season 2', 'The next basket', 'About every two weeks a new basket takes over. Each one is public for at least 7 days before it starts.'],
   },
   checkRow: `<div><dt>KRATER</dt><dd>The token. A KRATER with any other address is not ours.</dd><dd class="addr">${address
     ? `<code>${address}</code>`
