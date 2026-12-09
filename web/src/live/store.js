@@ -16,6 +16,8 @@ const TICK_MS = 1_000;
 const SOON_MS = 15_000;
 // The server's first read after a start can take tens of seconds.
 const TIMEOUT_MS = 90_000;
+// A good answer older than this, with no newer one, is shown as old (a hidden tab, a stalled request).
+const AGED_MS = Math.max(POLL_MS, PRICE_MS) * 3;
 const STATES = ['ok', 'stale', 'not-deployed', 'unavailable'];
 
 /** A list in which some launches are still being read. */
@@ -61,8 +63,9 @@ export function createStore(onChange) {
       return failed(view, body.error || 'The chain could not be read.', body.network);
     }
     const old = body.state === 'stale';
-    if (view.phase === 'ready' && view.network === body.network && isEarlier(body.read, view.read)) return old ? { ...view, old, note: body.error } : view;
-    return { phase: 'ready', data: body.data, read: body.read, network: body.network, old, note: old ? body.error : null };
+    const receivedAt = Date.now();
+    if (view.phase === 'ready' && view.network === body.network && isEarlier(body.read, view.read)) return { ...view, old, receivedAt, note: old ? body.error : null };
+    return { phase: 'ready', data: body.data, read: body.read, network: body.network, old, receivedAt, note: old ? body.error : null };
   }
 
   async function load(e) {
@@ -119,11 +122,20 @@ export function createStore(onChange) {
     entries.forEach(cancel);
   }
 
-  const onVisibility = () => (document.hidden ? pause() : start());
+  // Coming back to a tab, redraw at once so figures that aged while it was hidden are marked old before the new answer.
+  const onVisibility = () => {
+    if (document.hidden) return pause();
+    entries.forEach((e) => e.view.phase === 'ready' && onChange(e));
+    start();
+  };
   document.addEventListener('visibilitychange', onVisibility);
 
   return {
-    view: (url) => entry(url).view,
+    view(url) {
+      const { view } = entry(url);
+      if (view.phase !== 'ready' || view.old || Date.now() - (view.receivedAt ?? Date.now()) < AGED_MS) return view;
+      return { ...view, old: true, note: view.note || 'Showing an earlier reading while a new one loads.' };
+    },
     want(urls) {
       wanted = [...new Set(urls)];
       for (const e of entries.values()) if (!wanted.includes(e.url)) cancel(e);

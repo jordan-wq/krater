@@ -126,13 +126,17 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions, onPaint
     paintChrome();
   }
 
+  let sawLaunches = false;
+
   // Once real launches exist, the made-up ones standing in for them go away.
   function hideStandIns() {
     const urls = [...mainEl.querySelectorAll('[data-live="launches"]')].flatMap(urlsFor);
-    const real = SITE.hideSamplesOnceLaunchesExist && urls.some((url) => {
-      const vm = store.view(url);
-      return vm.phase === 'ready' && Number(vm.data.total) > 0;
-    });
+    const views = urls.map((url) => store.view(url));
+    const ready = views.filter((vm) => vm.phase === 'ready');
+    // While another page of launches loads, keep the made-up ones hidden. A ready answer with none clears it.
+    if (ready.some((vm) => Number(vm.data.total) > 0)) sawLaunches = true;
+    else if (ready.length > 0) sawLaunches = false;
+    const real = SITE.hideSamplesOnceLaunchesExist && sawLaunches;
     for (const zone of mainEl.querySelectorAll('[data-stand-in]')) zone.hidden = real;
   }
 

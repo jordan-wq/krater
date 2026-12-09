@@ -5,9 +5,13 @@ import { SITE } from './src/site.js';
 // Server code imports the chain-reading code in ../keeper/src, whose ".js" import paths mean its ".ts" files.
 // Turbopack cannot do that mapping yet, so dev and build use webpack (see package.json).
 // Sent with every page, picture and API answer. frame-ancestors stops other sites from showing ours inside theirs.
-// There is no script-src: Next writes scripts into the page, so a useful rule needs a new code for every visit.
+// Scripts, connections, pictures and fonts may come only from this site, so nothing can be loaded from another host.
+// Next writes small scripts into each page, so scripts need 'unsafe-inline': this rule does NOT stop an injected inline
+// script. Before a wallet is added, replace it with a per-visit code (nonce) set in middleware. Dev needs 'unsafe-eval'.
+const dev = process.env.NODE_ENV !== 'production';
+const SCRIPT_SRC = `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`;
 const HEADERS = [
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+  { key: 'Content-Security-Policy', value: `default-src 'self'; ${SCRIPT_SRC}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'` },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

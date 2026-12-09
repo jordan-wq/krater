@@ -119,15 +119,14 @@ Fixed:
 - During an outage a new launch is no longer called "not a Krater launch". A hanging node no longer holds a page when there is an older answer.
 - "May be spent now" is 0 while payouts cannot happen. The basket cache setting works. A bad setting no longer crashes the basket addresses. Error texts no longer show node addresses.
 
-Still open, do these next:
-1. **Old figures can look current** after a tab was hidden or a page is opened again, until the next answer comes (`web/src/live/store.js`).
-2. **Risks page says things the site does not do:** a country reminder, a "who holds shares" breakdown on every launch page, and how much trading is still needed (`web/src/ui/pages/risks.js`).
-3. Solved on 2026-12-08: the launch form cannot be sent and the pretend wallet is gone (`openLaunches` and `showWallet` in `web/src/site.js`).
-4. **A launched token can call itself "NVDA".** Show the address beside each token in a basket and mark the launch's own token (`web/src/live/views.js`).
-5. Wrong words: "not every token has a price" when the reason is another one, and "Not read" when the chain did answer.
-6. The made-up kraters come back for a moment while Explore loads another page of launches.
-7. Browser security headers: basic ones added on 2026-12-07 (no showing inside other sites, no type guessing, camera and the like off). **Still missing: a rule for which scripts may run.** Needed before there is a wallet.
-8. A second look at the fixes above, and tests for `web/src/live`.
+Done 2026-12-09 (checked in a local build; not independently reviewed): items 1, 2, 4, 5, 6, 7 (partly) and 8 (partly) of the earlier list.
+- Old figures: a good answer older than three poll periods with nothing newer is shown as old, and a tab coming back redraws at once (`web/src/live/store.js`).
+- Risks page: removed the claims the site did not meet (three confirmations, countdown/volume wording, "Who holds shares" breakdown, country reminder); the large-holder risk now says it cannot be prevented.
+- Basket tables show a short address under each token and "Not a featured token" for tokens we do not know. "Not every token has a price" and "Not read" were reworded.
+- Explore: the made-up kraters stay hidden while another page of launches loads.
+- **Scripts rule (partly):** `next.config.ts` now allows scripts, connections, images and fonts only from the site itself (checked: home, Explore and a basket page load, no violations). It still has `'unsafe-inline'` for scripts, so it does **not** stop an injected inline script. **Before a wallet is added, replace it with a per-visit code (nonce) set in middleware.**
+- Tests: `web/test/live-store.test.ts` (4 tests) covers the store. `views.js`, `live.js` and the other live files still have none.
+- Left out on purpose (founder, 2026-12-09): the "Launched ... on Krater" text and the unmarked pretend wallet in the launch form.
 
 ## Website code layout (2026-12-07)
 The one large page file was split: `web/src/ui/pages/` has one file per page, `web/src/ui/shared/` the common pieces, `web/src/ui/engine.js` starts the site (the folder was `web/src/preview/`). Which file to edit: `web/README.md`. Old and new code drew identical pages in a temporary comparison test (not kept); tests, typecheck and build passed. The page files themselves were not reviewed in full. `web/src/live/views.js` was not split.
