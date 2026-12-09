@@ -119,6 +119,7 @@ Set these in `web/.env.local` (git-ignored) or in the host's settings, then rest
 | `KRATER_CACHE_PRICES_SECONDS` | 3 | How often basket prices are read while someone is looking. Pages ask at the pace in `src/site.js` (`priceSeconds`) |
 | `KRATER_CACHE_BASKETS_SECONDS` | 600 | How long the slow part of a basket is reused |
 | `KRATER_CACHE_HISTORY_SECONDS` | 15 | How often basket trades are read while someone is looking. At least 5 |
+| `KRATER_EVENTS_DB` | empty | A SQLite file filled by `npm run sync-events` (in `web/`; add `-- --once` for one run). When set, and the file is fresh (within about 3 minutes) and covers the whole week, trades and activity come from it instead of the chain. Empty or any problem: the chain is read as before. Never pruned |
 | `KRATER_CACHE_INDEX_SECONDS` | 30 | How long the list of launches and pot events is reused. Cheap to read |
 | `KRATER_CACHE_LAUNCHES_SECONDS` | 240 | How long the figures of one launch are reused. Also read again as soon as its pot has a new event |
 | `KRATER_CACHE_RECORDERS_SECONDS` | 300 | How long the price reading status is reused |

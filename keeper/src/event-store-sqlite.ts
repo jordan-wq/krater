@@ -11,6 +11,15 @@ export class SqliteEventStore implements EventStore {
   /** `path` is a file, or ":memory:" in tests. */
   constructor(path: string) {
     this.db = new DatabaseSync(path);
+    try {
+      this.setup();
+    } catch (e) {
+      this.db.close(); // a file that is not a database must not stay open
+      throw e;
+    }
+  }
+
+  private setup(): void {
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       CREATE TABLE IF NOT EXISTS events (
@@ -19,6 +28,7 @@ export class SqliteEventStore implements EventStore {
         PRIMARY KEY (job, block, log_index)
       ) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS cursors (job TEXT PRIMARY KEY, block INTEGER NOT NULL, hash TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
     `);
   }
 
@@ -50,6 +60,16 @@ export class SqliteEventStore implements EventStore {
       job, block: r.block as bigint, logIndex: Number(r.log_index), tx: r.tx as Hex, blockHash: (r.block_hash as Hex | null) ?? null,
       time: r.time === null ? null : Number(r.time), kind: r.kind as string, address: r.address as string, data: JSON.parse(r.data as string),
     }));
+  }
+
+  /** Small facts about the file, e.g. the oldest block it was asked to cover. */
+  async getMeta(key: string): Promise<string | null> {
+    const r = this.db.prepare("SELECT value FROM meta WHERE key = ?").get(key) as { value: string } | undefined;
+    return r?.value ?? null;
+  }
+
+  async setMeta(key: string, value: string): Promise<void> {
+    this.db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").run(key, value);
   }
 
   close(): void {

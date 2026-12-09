@@ -7,6 +7,7 @@ import { BASKET_IDS, BASKET_INFOS } from './baskets';
 import { pin, type Chain } from './chain';
 import { defaultDeps, settings, type Deps } from './deps';
 import type { Activity, BasketHistory, Envelope, HistorySummary } from './types';
+import { readSaved } from './basket-events';
 import { hype } from './valuation';
 
 // Swap: Uniswap v4 PoolManager. Minted and Redeemed: Montra publishes the names; the parameters were worked out from
@@ -22,13 +23,13 @@ const shareEvents = [getAbiItem({ abi: historyAbi, name: 'Minted' }), getAbiItem
 const DAY = 24 * 3600;
 const WEEK = 7 * DAY;
 /** More than 7 days at the fastest pace in the Elysium brief (a block every 100 ms). */
-const WINDOW_BLOCKS = 6_100_000n;
+export const WINDOW_BLOCKS = 6_100_000n;
 /** About 15 minutes: read again every time, for a node that was behind and for blocks that changed. */
 const OVERLAP = 8_000n;
 /** A refused range is cut in half this often before giving up. */
 const MAX_CUTS = 5;
 /** Anyone can make events for the price of the gas, so memory needs a limit. */
-const KEEP = 20_000;
+export const KEEP = 20_000;
 /** For the last day, and for the days before it. */
 const POINTS = 240;
 const SUMMARY_POINTS = 48;
@@ -176,7 +177,10 @@ function all(deps: Deps): Promise<Envelope<Record<string, BasketHistory>>> | Env
   return deps.cached('history', config.cacheSeconds.history * 1000, config.network, async () => {
     const c = await deps.chain('index');
     const { block, read } = await pin(c);
-    const { items } = await refresh(c, block);
+    // A fresh saved copy (npm run sync-events) saves the chain reads. Anything less than fresh and complete: read the chain.
+    const start = block > WINDOW_BLOCKS ? block - WINDOW_BLOCKS : 0n;
+    const saved = config.eventsDb ? await readSaved(config.eventsDb, block, start) : null;
+    const items = saved ? new Map([...saved].map(([id, list]) => [id, list.slice(-KEEP)] as const)) : (await refresh(c, block)).items;
     return { read, data: Object.fromEntries([...items].map(([id, list]) => [id, summarize(list, read.time)])) };
   }, { wait: true, fromStart: true });
 }

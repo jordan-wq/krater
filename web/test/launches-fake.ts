@@ -184,6 +184,7 @@ export function fake(over: Partial<Config> = {}) {
     parallel: 3,
     cacheSeconds: { prices: 3, history: 15, baskets: 60, index: 30, launches: 30, recorders: 60 },
     dataDir: mkdtempSync(join(tmpdir(), 'krater-test-')),
+    eventsDb: null,
     ...over,
   };
   Object.assign(chain, { config });
