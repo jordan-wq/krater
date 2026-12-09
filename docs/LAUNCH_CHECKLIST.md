@@ -1,5 +1,7 @@
 # Before the website is public
 
+The full ordered path to launching KRATER is `docs/KRATER_LAUNCH_PATH.md`. This file is its phase 6.
+
 **The website speaks as if KRATER has launched (founder, 2026-12-08). Today that is not true.** Only the team can see the site, behind Vercel's login. Keep the login on, and share no preview or bypass link, until every box is ticked. If the site must open earlier, set `showKrater` and `showRoadmap` to `false` in `web/src/site.js`.
 
 The build stops if `allowSearchEngines` is on while `showKrater` is on and `kraterAddress` is empty. Nothing in the code checks the login: that is up to us.
