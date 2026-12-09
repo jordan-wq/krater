@@ -203,7 +203,7 @@ Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-
 ## Running things
 - Foundry is in `~/.foundry/bin` (`/c/Users/mcnut/.foundry/bin` in Git Bash); add it to PATH.
 - Fork: `anvil --fork-url https://rpc.elysium.kinetiq.xyz --fork-block-number 18668106 --chain-id 99901 --port 8546` (pin the block, see E3), then `cast rpc anvil_mine --rpc-url http://127.0.0.1:8546` once, or every call fails with "Excess blob gas not set".
-- Testnet: Elysium testnet is chain 99801, `https://testnet-rpc.elysium.kinetiq.xyz` (answered on 2026-12-06). Montra's registry address from mainnet has no code there, and we found no Montra testnet deployment, so the full launch flow needs the mainnet fork.
+- Testnet (checked 2026-12-09): chain 99801 is up at `https://testnet-rpc.elysium.kinetiq.xyz`, no faucet or addresses published. Multicall3, Permit2, CreateX and Safe 1.3.0 exist at the mainnet addresses; Uniswap v4, WHYPE, USDC and Montra do not exist there, so our contracts and the site cannot run on it. Details, fork command and Foundry alias `elysium_testnet`: `docs/ELYSIUM_BRIEF.md`, "Testnet". Useful for a practice Safe. Nothing is deployed there.
 - Contracts: from `contracts/`, `ELYSIUM_FORK=true forge test --isolate`. `lib/forge-std` is git-ignored; see `contracts/README.md`.
 - Keeper: from `keeper/`, `npx vitest run`.
 - Website: from `web/`, `npm test`, `npm run typecheck`, `npm run build`, `npm start`. The website reuses `keeper/src`.

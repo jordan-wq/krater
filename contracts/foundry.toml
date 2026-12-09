@@ -16,6 +16,11 @@ remappings = ["forge-std/=lib/forge-std/src/"]
 ffi = false
 fs_permissions = []
 
+[rpc_endpoints]
+# Read-only fork sources. No keys here: secrets live in .env (git-ignored).
+elysium = "https://rpc.elysium.kinetiq.xyz"
+elysium_testnet = "https://testnet-rpc.elysium.kinetiq.xyz"
+
 [fuzz]
 runs = 1000
 

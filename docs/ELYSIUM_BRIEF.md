@@ -36,6 +36,12 @@ Safe 1.3.0 is deployed. From Kinetiq's contract-addresses page, each confirmed t
 
 Re-verify every address against its official source before use.
 
+## Testnet (chain 99801), checked 2026-12-09
+- RPC `https://testnet-rpc.elysium.kinetiq.xyz` (public, shared, not for production; answered: chain 99801, block about 35.2 million, same Nitro build as mainnet). Alchemy testnet endpoint needs a key. Explorer `https://elysium.kinetiq.xyz/testnet-explorer`. Settles to HyperEVM testnet (998). Kinetiq says "same stack as mainnet; only the endpoints and deployed addresses differ".
+- **No faucet is published**, and **no testnet addresses are published.** Probed the mainnet addresses on the testnet RPC: Multicall3, Permit2, CreateX and the Safe 1.3.0 contracts (SafeL2, singleton, proxy factory) **have code at the mainnet addresses**. WHYPE, USDC, Uniswap v4 (PoolManager, PositionManager, Quoter, StateView, UniversalRouter) and Montra's registry **have no code there**.
+- So the Krater contracts and the site cannot run on the testnet as they are: they need Uniswap v4 pools and Montra. Use the mainnet fork for those tests. The testnet is useful for the Safe (a practice multisig before the real one) and for anything that needs only Multicall3, Permit2 or CreateX.
+- Fork it for read-only work: `anvil --fork-url https://testnet-rpc.elysium.kinetiq.xyz --chain-id 99801 --port 8547`, then `cast rpc anvil_mine --rpc-url http://127.0.0.1:8547` once. The keeper defines the chain as `elysiumTestnetChain` (`keeper/src/chains.ts`); Foundry has the alias `elysium_testnet` in `contracts/foundry.toml`.
+
 ## Blocks, fees, ordering
 - Target 100-200 ms blocks, 300 Mgas/s. Fees in HYPE, low.
 - One sequencer (Conduit), priority-fee ordering, no public mempool. Keeper lane and Timeboost will change ordering later.
