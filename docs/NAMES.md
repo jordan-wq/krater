@@ -24,4 +24,8 @@ Deleted 2026-12-11 (founder's yes), all fully inside `main`. To bring one back: 
 | Exit helper | Gets a holder out of a basket | Planned (C2) |
 | `CompositeValuer` | Values a share from what it holds (C1) | Built, no price source, not deployed, not audited |
 | Depth panel | Shows how much can be sold (C1) | Built on `phase-1`, not live |
+| Cheaper-way buying | Pool or mint, whichever gives more shares (next plan 1) | Planned |
+| Claim and skip handling | Harvest and exit around a broken or frozen part (next plan 2) | Planned |
+| Season vault | Holds several baskets for depositors (next plan 4) | Planned, needs its own founder decision |
+| `QuoteGuard` | HyperCore check on pool prices (next plan 5) | On hold |
 | Lending market, `Liquidator` | Lending against baskets | Planned (C3), needs its own founder decision |
