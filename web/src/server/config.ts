@@ -37,9 +37,14 @@ export interface Config {
   launchers: readonly LauncherRef[];
   /** Where the event index is saved. */
   dataDir: string;
+  /**
+   * A SQLite file filled by `npm run sync-events`. When set, and its saved events are fresh and cover the whole week,
+   * the history answers come from it instead of reading the chain. Empty: always read the chain.
+   */
+  eventsDb: string | null;
 }
 
-/** USDC on Elysium, 6 decimals. From Kinetiq's contract-addresses page (docs/ELYSIUM_BRIEF.md). */
+/** USDC on Elysium, 6 decimals. From Kinetiq's contract-addresses page (docs/REFERENCE.md). */
 export const USDC: Address = '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65';
 
 /** PLACEHOLDER: below this many HYPE for a 2% price move, a pool is called thin. */
@@ -97,5 +102,6 @@ export function readConfig(env: Env = process.env): Config {
     },
     launchers: launcherList(env.KRATER_LAUNCHERS ?? ''),
     dataDir: env.KRATER_DATA_DIR?.trim() || '.data',
+    eventsDb: env.KRATER_EVENTS_DB?.trim() || null,
   };
 }

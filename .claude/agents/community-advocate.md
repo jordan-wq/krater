@@ -1,6 +1,6 @@
 ---
 name: community-advocate
-description: Skeptic for holders, launch buyers and composite depositors, and guardian of docs/MISSION.md. Use to review features, fee designs and copy.
+description: Skeptic for holders, launch buyers and composite depositors, and guardian of docs/KRATER.md. Use to review features, fee designs and copy.
 tools: Read, Grep, Glob
 skills: krater-claims
 ---

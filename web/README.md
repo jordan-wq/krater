@@ -1,6 +1,6 @@
 # Krater website
 
-The founder's design in Next.js, with real figures read from Elysium on top. **Read-only: there is no wallet, no signing and no transaction code.** Parts marked **Sample** are made up. It had one review round inside the project, and not every finding is fixed yet (`docs/HANDOFF.md`, "Website review"). Not audited.
+The founder's design in Next.js, with real figures read from Elysium on top. **Read-only: there is no wallet, no signing and no transaction code.** Parts marked **Sample** are made up. It had one review round inside the project, and not every finding is fixed yet (`docs/REFERENCE.md`, "Website review"). Not audited.
 
 ## Run it
 
@@ -40,7 +40,9 @@ Settings in `src/site.js`: `showKrater`, `showRoadmap`, `showLaunches` (next sec
 
 ### Planned parts
 
-**These words are written for launch day. KRATER does not exist yet (founder's choice, 2026-12-08).** Before anyone outside the team sees the site, go through `docs/LAUNCH_CHECKLIST.md`.
+**KRATER does not exist yet. Home says its launch is coming soon (founder, 2026-12-11).** Every line must stay true.
+
+**Home only (`homeOnly` in `src/site.js`, on since 2026-12-11).** Home is the only open page. `next.config.ts` swaps every other page, the sample kraters, their table and the made-up wallet history for `src/ui/pages/in-development.js`, so their words are not in the files visitors download. Set it to `false` on your own computer to work on those pages. Home's "How it is built" part (in `src/ui/pages/home.js`, KRATER's lines in `krater.js`) lists what is live, built and planned.
 
 The words and code are three files in `src/ui/planned/`: `krater.js` (headline, holding, fees, seasons, what people must trust, its FAQ in Docs), `launches.js` (open launches, coming soon) and `roadmap.js`. Two more switches in `src/site.js` stay `false` until the real thing is built: `showWallet` (wallet button and Portfolio) and `openLaunches` (sending the launch form).
 
@@ -119,6 +121,7 @@ Set these in `web/.env.local` (git-ignored) or in the host's settings, then rest
 | `KRATER_CACHE_PRICES_SECONDS` | 3 | How often basket prices are read while someone is looking. Pages ask at the pace in `src/site.js` (`priceSeconds`) |
 | `KRATER_CACHE_BASKETS_SECONDS` | 600 | How long the slow part of a basket is reused |
 | `KRATER_CACHE_HISTORY_SECONDS` | 15 | How often basket trades are read while someone is looking. At least 5 |
+| `KRATER_EVENTS_DB` | empty | A SQLite file filled by `npm run sync-events` (in `web/`; add `-- --once` for one run). When set, and the file is fresh (within about 3 minutes) and covers the whole week, trades and activity come from it instead of the chain. Empty or any problem: the chain is read as before. Never pruned |
 | `KRATER_CACHE_INDEX_SECONDS` | 30 | How long the list of launches and pot events is reused. Cheap to read |
 | `KRATER_CACHE_LAUNCHES_SECONDS` | 240 | How long the figures of one launch are reused. Also read again as soon as its pot has a new event |
 | `KRATER_CACHE_RECORDERS_SECONDS` | 300 | How long the price reading status is reused |

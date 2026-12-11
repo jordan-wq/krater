@@ -175,7 +175,12 @@ describe('Home planned parts', () => {
 
   it('puts the warning beside each KRATER part, marks made-up figures, and says open launches are coming soon', () => {
     const html = renderHomeView(all);
-    expect(html).not.toMatch(/Planned|In development/);
+    expect(html).not.toMatch(/In development/);
+    // "How it is built" names what is planned and what is built but not launched (founder, 2026-12-11).
+    const build = html.slice(html.indexOf('<section id="build"')).split('</section>')[0]!;
+    expect(build).toContain('tag-soon">Planned');
+    expect(build).toContain('Not launched');
+    expect(html.replace(build, '')).not.toMatch(/Planned/);
     expect(krater.render()).not.toContain('would');
     for (const id of ['hero', 'launches', 'roadmap']) expect(html.slice(html.indexOf(`<section id="${id}"`)).split('</section>')[0]!, id).toMatch(/coming&?.*soon/i);
     for (const id of ['fees', 'seasons']) expect(html.slice(html.indexOf(`<section id="${id}"`)).split('</section>')[0]!, id).toContain('tag-sample');

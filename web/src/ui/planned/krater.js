@@ -1,6 +1,6 @@
 // Home and Docs: everything about the KRATER token. On or off: `showKrater` in src/site.js.
-// WRITTEN FOR LAUNCH DAY (founder, 2026-12-08). KRATER does not exist yet, and some of this is not built. Nobody outside
-// the team may see it before every line is true: docs/LAUNCH_CHECKLIST.md. Keep every word about KRATER in this file.
+// KRATER does not exist yet: the page says its launch is coming soon (founder, 2026-12-11). Every line must stay true.
+// Keep every word about KRATER in this file.
 // No buy button, no date, no address except `kraterAddress` in src/site.js. How it works: docs/adr/0008-split-and-fast-buying.md.
 import { SITE } from '../../site';
 import { SAMPLE } from '../shared/tags';
@@ -50,7 +50,7 @@ const SPLIT = [
   { id: 'burn', pct: 10, title: 'Buy back & burn', color: '#7DB7F0',
     text: 'Buys KRATER from its Montra pool in small amounts and burns it, so fewer exist. That is no promise about the price.' },
   { id: 'team', pct: 9, title: 'Team', color: '#8C9690',
-    text: 'Pays for building, outside audits, and running Krater. Team wallets are left out of the share payouts.' },
+    text: 'Pays for building and running Krater. Team wallets are left out of the share payouts.' },
   { id: 'gas', pct: 1, title: 'Gas', color: '#E2A84B',
     text: 'Covers the gas for sending shares straight to holder wallets, so nobody has to claim them.' },
 ];
@@ -220,11 +220,31 @@ function bindSeasons(sec, moving) {
 export default {
   nav: [['hold', 'Just hold'], ['fees', 'Fees'], ['seasons', 'Seasons']],
   title: ['Just hold.', 'The basket <em>comes</em> to you.'],
+  heroTag: '<a class="tag tag-soon tag-large" href="#hold">KRATER launch · Coming soon</a>',
+  // For "How it is built" on Home. Sources: docs/KRATER.md, docs/adr/0007-krater-pour.md, docs/adr/0008-split-and-fast-buying.md.
+  build: {
+    card: `
+      <article class="panel build-card">
+        <p class="when"><span class="tag tag-built">Built and tested · Not launched</span></p>
+        <h3>KRATER’s contracts</h3>
+        <ul>
+          <li><b>KraterPour</b> takes in the 80%, offers it for basket shares about every 25 minutes, and runs the daily holder list with its 12-hour check.</li>
+          <li><b>KraterBurn</b> buys KRATER from its Montra pool in small amounts and burns it.</li>
+          <li><b>KraterGas</b> pays the gas for sending shares to holders.</li>
+          <li><b>PourFiller</b> makes basket shares with Montra’s mint and sells them to the pour.</li>
+          <li>A holder-list tool, a practice-mode bot and a deploy script.</li>
+        </ul>
+        <p class="build-note">Tested on a local copy of Elysium, including tests that make things go wrong on purpose. The bot cannot send transactions yet, and nothing is deployed.</p>
+      </article>`,
+    parts: `
+      <div><dt>Montra launches</dt><dd>KRATER will launch on Montra. Each trade pays a fee; Montra takes its part and KRATER’s contracts get the rest.</dd></div>
+      <div><dt>Safe</dt><dd>The admin wallet in KRATER’s design. It needs 2 of 3 signers before it controls anything.</dd></div>`,
+  },
   heroText: 'Every KRATER trade pays a fee. After Montra’s part, 80% buys basket shares for holders and 10% buys back and burns KRATER.',
   risk,
   render: () => hold() + fees() + seasons(),
   roadmap: {
-    now: ['Now · Season 1', 'KRATER &amp; Season 1 basket', 'Trading fees buy Season 1 basket shares for holders of KRATER. Live figures show what the baskets hold.'],
+    now: ['First · Season 1', 'KRATER &amp; Season 1 basket', 'KRATER launches on Montra. Its trading fees buy Season 1 basket shares for holders.'],
     then: ['Then · Season 2', 'The next basket', 'About every two weeks a new basket takes over. Each one is public for at least 7 days before it starts.'],
   },
   checkRow: `<div><dt>KRATER</dt><dd>The token. A KRATER with any other address is not ours.</dd><dd class="addr">${address

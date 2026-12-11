@@ -284,3 +284,39 @@ export const AVAILABLE_TOKENS = [
   { sym: 'wQQQx', name: 'Nasdaq-100 Stock Token', isStock: true, poolDepth: 510, color: '#6EF2C4' },
   { sym: 'KNTQ', name: 'Kinetiq Token', isStock: false, poolDepth: 195, color: '#E2A84B' }
 ];
+
+// Made-up parts of what the visitor has clicked or typed (src/ui/shared/state.js): a fresh copy each time.
+export const sampleState = () => ({
+  claimedRewards: { olive: false, marble: false, agora: false },
+  portfolioActivity: [
+    { type: 'Claim', desc: 'Claimed 0.31 HYPE holder fees from OLIVE', time: '2d ago', tx: '0x91e2...4a11' },
+    { type: 'Buy', desc: 'Bought 4.20 GROVE basket shares on Montra', time: '4d ago', tx: '0x4c08...8d22' },
+    { type: 'Launch', desc: 'Launched Olive Cat (OLIVE) + Olive Grove (20.00 HYPE seed)', time: '7d ago', tx: '0x7a3f...19c0' }
+  ],
+  // Round 2: Launch flow state
+  launch: {
+    name: 'Olive Cat',
+    symbol: 'OLIVE',
+    emblem: 'amphora',
+    description: 'A community cat token backed by HYPE, Tesla, and Nasdaq-100 stock tokens.',
+    website: 'https://olivecat.example',
+    xHandle: '@olivecat_elysium',
+    basketName: 'Olive Grove',
+    basketSymbol: 'GROVE',
+    pack: 'custom', // 'elon' | 'megacap' | 'simple' | 'custom'
+    newTokenPct: 30,
+    hypePct: 40,
+    extras: [
+      { sym: 'EQTSLA', pct: 10 },
+      { sym: 'wQQQx', pct: 20 }
+    ],
+    seedHype: 6,
+    feePct: 2,
+    antiSnipeSec: 60,
+    checks: { c1: false, c2: false, c3: false },
+    phase: 'form', // 'form' | 'progress' | 'success' | 'error'
+    progressStep: 0,
+    errorType: 'readings', // 'readings' | 'price' | 'thin' | 'seed' | 'smart_wallet' | 'blocked'
+    createdKraterId: null
+  },
+});

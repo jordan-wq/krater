@@ -12,6 +12,9 @@ export const CODEHASH_PINS: Readonly<Record<string, `0x${string}`>> = {
   router: "0x35e5e98060a3b8a42191f80b5e24b2201008b28984e8cec0950ce1f60b1682e1",
   quoteRegistry: "0x1050f968e1bb8c677d10fa3e64081de5a6e2afbdb60507944e270ebf98e96a80",
   compositeFactory: "0x2838f71d9da34617ef2654f038f04bdcd519127e6d984f559be4c42c94f17247",
+  // Montra's CompositeZapV3 at 0x8D92...0490, as the registry named it at block 22226244 of the live chain (2026-12-11).
+  // Read by hand: scripts/derive-codehashes.ts does not print this one. It held no proxy slot.
+  compositeZap: "0x77962559d2828ae008943b02d6e27b71bd2e4dfc508d3d933e16928a5e7815d9",
   stateView: "0x213962cb8e24945a420ab6e609f9fee79a539472c952f12b8bfcbbbead5e8eba",
   whype: "0x5706be52f64875fee65a2cec0d80e47a23d8793cbe85d214b48445e2d05f5353",
   "impl:whype": "0x5c8bd8778c99ee1d97fcf871bc2888edc3300657713f7f4fe608e05ce8e7b01f", // WHYPE's implementation

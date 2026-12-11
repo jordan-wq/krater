@@ -47,7 +47,7 @@ export interface BootOverrides extends ResolveOptions {
 }
 
 export function readerFor(url: string, timeout: number): Reader {
-  // Public Elysium RPC batches are limited to 4 (docs/PRIOR_ART.md): no JSON-RPC batching here, calls are paced by the caller.
+  // Public Elysium RPC batches are limited to 4 (docs/REFERENCE.md): no JSON-RPC batching here, calls are paced by the caller.
   const client = readOnlyClient(url, { retryCount: 0, timeout });
   return makeReader(client as never, { maxRequests: 200_000, windowMs: 3_600_000, retries: 2 });
 }

@@ -8,6 +8,7 @@
     "build": "next build --webpack",
     "start": "next start --port 3100",
     "baskets": "node scripts/baskets.mjs",
+    "sync-events": "node ../keeper/node_modules/tsx/dist/cli.mjs scripts/sync-events.mts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

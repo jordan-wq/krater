@@ -2,6 +2,8 @@
 
 Estimates are guesses for one founder with Claude Code, not commitments.
 
+**Changed 2026-12-11 (founder):** v1 is just launching KRATER (S2 to S5). Everything else, including collateral and lending below, is v2 backlog: `docs/KRATER_V1_FOCUS.md`.
+
 **Changed 2026-12-06 (ADR 0006):** Krater Eruption comes first. Phases 1 and 1b are paused where they stood, and their gates are not closed.
 
 **Changed 2026-12-07 (founder):** KRATER and its first season basket come before open launches. E5 and the pot's part of E6 wait until after S5.
@@ -17,6 +19,22 @@ Draft design: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`.
 | S4 Site | Wallet, KRATER page, season page, what each holder was sent, cash out and convert, risks | Works on a fork; security and claims review | Not started |
 | S5 Launch | `KraterPour` with its burn and gas contracts, then KRATER, then its basket and pool | Founder approves each mainnet action in chat | Not started |
 | S6 Open launches | E5 and E6 below, with part of the fees for KRATER holders | As below | Later |
+
+## Collateral and lending (added 2026-12-11)
+**Founder's decision, 2026-12-11:** this order is part of the plan. It was chosen over the research advice (`docs/research/2026-12-11-montra-ideas-plan.md`), which was not to build a share-value contract or lending, because other people can lose money with them. No outside audit or lawyer review will happen, so nothing here may be called safe or audited. Only the share-value contract is written (C1); nothing is deployed. It runs beside the KRATER launch steps above and does not replace them.
+
+| Step | Work | Gate | State |
+|---|---|---|---|
+| C1 Now | `CompositeValuer` contract: checks the factory and a reviewed list; values a share from `previewRedeem(1e18)`; reverts if any part has no price; a value to lend against that is the middle of the last three spaced readings and never above the current value (this replaced a rise-speed limit after review). A replaceable `ITokenPrices` behind it (one pool or stale = 0). A panel on basket pages: what a share holds, weakest token, whether every part has a price, how much the thinnest pool takes | Fork tests below; `security-auditor` review; founder approves any deployment | In progress: `contracts/src/CompositeValuer.sol` written, tested and reviewed twice, not deployed. Exit depth panel built on the basket pages (reviewed once, fixes not re-reviewed, not live). No price source yet |
+| C2 Next | Exit helper for holders (and later liquidators): harvest the claim legs that work, then `zapOut` or `redeem`, unwrap `WHYPE`, skip a frozen token with a warning that its slice is lost | Same, plus the wallet work of S4 | Not started |
+| C3 Later | An isolated lending market with `Liquidator.sol` and per-basket limits (loan limit at or under the riskiest token, debt cap from the shallowest pool), or give the valuer to an existing Elysium lender | A founder decision of its own before any work; security review; each mainnet action approved in chat | Not started |
+| Later still | Price the parts from HyperCore through the read precompile, by swapping `ITokenPrices` | The precompile is live (it was not on 2026-12-11) | Waiting |
+
+Before C3: never liquidate on the steady value alone (a fall counts at once, so it can be pushed down and used in one transaction); a part with no price, or a reverting basket, leaves no value and would block liquidations; frozen parts are still counted.
+
+Fork tests before any deployment: a part with no price reverts; `previewRedeem` reverts mid-call; a gift of tokens cannot jump the borrow limit; a frozen token exits with `skipMask`; a broken claim leg does not block the rest; `redeem` pays `WHYPE` and it is unwrapped.
+
+Known problems to solve in the C1 design (planning session's findings, on branch `claude/practical-heyrovsky-0c3e52`, not re-checked here): a "created before number N" rule accepts baskets nobody reviewed, so list addresses; there is no on-chain token price on Elysium, and "one pool = 0" leaves most listed baskets without a value; a rise limit needs someone to keep updating it; `zapOut` does not collect waiting rewards, so harvest first.
 
 ## Krater Eruption
 | Step | Work | Lead agents | Gate | State |

@@ -1,5 +1,5 @@
 // The words and settings of the website that change most often. Edit here; no other file needs touching.
-// Claims about safety, audits or returns must be true (see docs/MISSION.md).
+// Claims about safety, audits or returns must be true (see docs/KRATER.md).
 export const SITE = {
   name: 'Krater',
 
@@ -37,9 +37,12 @@ export const SITE = {
   // Full https:// addresses. While one is empty, its button only says the link is not live yet.
   links: { GitHub: '', X: '' },
 
+  // true: Home is the only open page. Every other page shows "In development", and its words are not in the files
+  // sent to visitors (next.config.ts). Set false on your own computer to work on the other pages.
+  homeOnly: true,
+
   // Parts of the Home page. One that is false is not in the files sent to visitors at all (web/README.md, "Planned parts").
-  // They are written as if KRATER had launched. Before the site is public, every line must be true (docs/LAUNCH_CHECKLIST.md),
-  // or showKrater and showRoadmap must be false.
+  // They say KRATER's launch is coming soon. Every line must stay true.
   showKrater: true,
   showRoadmap: true,
   showLaunches: true,

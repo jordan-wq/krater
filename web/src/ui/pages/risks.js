@@ -6,25 +6,25 @@ export function renderRisksView() {
       title: 'You can lose all the money you put in',
       what: 'Tokens, basket shares, and launch seed HYPE can drop to zero. Markets on Elysium move fast and liquidity can dry up.',
       who: 'Anyone who buys a token, buys basket shares, or spends HYPE to launch a krater.',
-      doAbout: 'We never promise returns or prices, we show real value next to pool price on every screen, and we require three explicit confirmations before any launch.'
+      doAbout: 'We never promise returns or prices. Open launches are not live yet, so nothing on this site asks you to spend HYPE to launch.'
     },
     {
       title: 'If nobody trades, the krater never fills',
       what: 'The krater only fills from trading fees on the token. If trading stops, the vessel stays at its current level and never erupts.',
       who: 'Token holders and basket share holders expecting future feeds or deeper liquidity.',
-      doAbout: 'We never show predicted eruption dates or countdown timers—only the current HYPE in the vessel and how much trading volume is still needed.'
+      doAbout: 'We never show predicted eruption dates or countdown timers. We cannot make people trade.'
     },
     {
       title: 'Large holders get most of a feed',
       what: 'When a krater erupts and feeds the basket, every share gains proportionally. Whoever holds the most basket shares at that moment receives the largest slice, even if they bought about half an hour earlier.',
       who: 'Smaller basket holders when one wallet or creator holds a large share of supply.',
-      doAbout: 'Every Krater page shows a "Who holds shares" breakdown (Locked pool, Creator, Others) and Explore surfaces warning chips like "Creator holds 12% of shares".'
+      doAbout: 'We cannot prevent this. Payouts are spread over time, which limits it, but a large holder can still take most of what is fed in that window. Check who holds the shares before you buy.'
     },
     {
       title: 'Payouts can be delayed',
       what: 'Eruptions pay out slowly, over about a day or longer, and pause automatically whenever price readings are stale or a pool is too thin.',
       who: 'Basket holders and traders waiting for an active eruption to finish.',
-      doAbout: 'The Vessel switches clearly to an amber Waiting state with the plain-English reason shown right beside it and on the Network status page.'
+      doAbout: 'Pages show when a reading is old or missing, and say so instead of showing a figure as current.'
     },
     {
       title: 'A frozen stock token can hold up payouts for weeks',
@@ -42,13 +42,13 @@ export function renderRisksView() {
       title: 'Contracts are not audited yet',
       what: 'Smart contracts can contain bugs that lead to permanent loss of funds. A live contract cannot be patched, and transactions cannot be reversed.',
       who: 'Every user interacting with Krater contracts.',
-      doAbout: 'We keep a permanent banner ("Not audited.") at the top of every page and list audit status plainly in Docs.'
+      doAbout: 'Home and Docs say plainly that nothing here is audited, and we do not call any part of Krater safe.'
     },
     {
       title: 'Some countries may not be allowed to use stock tokens',
       what: 'Local laws or third-party issuer rules may restrict residents of certain jurisdictions from holding or trading tokenized stocks.',
       who: 'Users in restricted regions interacting with baskets containing stock tokens.',
-      doAbout: 'We remind users plainly before launch and on basket pages, and offer a "Just my token + HYPE" pack with no stock tokens.'
+      doAbout: 'We cannot check where you live or what you are allowed to hold. Check your local rules first. Launches can use a mix with no stock tokens.'
     }
   ];
 

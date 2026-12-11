@@ -7,6 +7,8 @@
 ## Decision (founder, 2026-12-07)
 Holders do nothing but hold KRATER. Part of the fees buys shares of the season basket, and the shares are sent to their wallets. No swap, deposit, claim or signature. This replaces receipts, and it must be ready when KRATER launches, because the fee split is set then.
 
+**Replaced on 2026-12-08 by ADR 0008 (80% shares, 10% buy back and burn, 9% team, 1% gas).** The split below is the one this contract was built and fork-tested with.
+
 Split after Montra's part, using all 4 of Montra's fee slots (founder, 2026-12-07): **70% to holders, half of it paid as basket shares**, 10% basket pool, 20% team.
 
 | Part | Goes to |

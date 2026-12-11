@@ -1,6 +1,6 @@
-import { getAddress, parseEther, type Address } from "viem";
+import { getAddress, keccak256, parseEther, type Address, type PublicClient } from "viem";
 import { describe, expect, it } from "vitest";
-import { main, parseBotArgs, plan, priceTime, readNote, worthOpening, writeNote } from "../src/pour-bot.js";
+import { assertZapCode, main, parseBotArgs, plan, priceTime, readNote, worthOpening, writeNote } from "../src/pour-bot.js";
 
 const A = getAddress("0x00000000000000000000000000000000000000a1");
 const B = getAddress("0x00000000000000000000000000000000000000b2");
@@ -48,5 +48,20 @@ describe("the bot's small decisions", () => {
     const cfg = { pour: A, fromBlock: 1n, exclude: [], step: 10n, maxBuy: 1n, maxDay: 1n, maxGasPrice: 1n };
     await expect(plan({ getChainId: async () => 1 } as never, cfg)).rejects.toThrow(/wrong chain/);
     await expect(plan({ getChainId: async () => 99901, readContract: async () => B } as never, cfg)).rejects.toThrow(/not a KraterPour/);
+  });
+});
+
+describe("the zap's code is checked before the bot uses it", () => {
+  const zap = getAddress("0x8D92c4691A737840C7555Fc00FbbB84df5190490");
+  const chain = (code: `0x${string}` | undefined) => ({ getCode: async () => code }) as unknown as PublicClient;
+
+  it("accepts the code that matches the saved fingerprint", async () => {
+    await expect(assertZapCode(chain("0x6001"), zap, keccak256("0x6001"))).resolves.toBeUndefined();
+  });
+  it("refuses other code than the saved one", async () => {
+    await expect(assertZapCode(chain("0x6001"), zap)).rejects.toThrow(/zap .*code .*saved/i);
+  });
+  it("refuses an address with no code", async () => {
+    await expect(assertZapCode(chain(undefined), zap)).rejects.toThrow(/no code/i);
   });
 });

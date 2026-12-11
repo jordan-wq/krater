@@ -2,7 +2,7 @@
 name: krater-montra
 description: Use when writing or reviewing any code, design or fee route that touches Montra contracts, Composites, holder rewards, keepers, the API or the builder programme.
 ---
-1. Read `docs/MONTRA_BRIEF.md`. Re-check live values on chain (fees, configs, addresses) before relying on them.
+1. Read `docs/REFERENCE.md`. Re-check live values on chain (fees, configs, addresses) before relying on them.
 2. Resolve addresses by name from the registry `0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7`. Check chain id 99901, that the registry has code, and `isKnownHook` for any pool.
 3. Rewards: a contract holding launch tokens must call `claimRewards()` itself and accept native HYPE. Tokens in v4 pools earn nothing.
 4. Composites: recipes are immutable; `mint` takes WHYPE and harvests first; `redeem` does not harvest; one failing harvest leg reverts all; unmarked rewards are stranded; frozen assets need `skipMask`.

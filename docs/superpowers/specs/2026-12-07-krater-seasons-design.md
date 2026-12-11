@@ -14,7 +14,7 @@ Do not use this text on the site or in posts.
 
 Built and tested locally: the contract `KraterPour` and a tool that makes the list of holders. How it works, what can go wrong and what people must trust: `docs/adr/0007-krater-pour.md`.
 
-**Split (founder, 2026-12-07):** 35% HYPE for holders, 35% basket shares for holders, 10% basket pool, 20% team. Below, "70% holders" means both halves together.
+**Split (founder, 2026-12-08, ADR 0008):** 80% basket shares for holders, 10% buy back and burn, 9% team, 1% gas. It replaces 35% HYPE, 35% shares, 10% pool, 20% team. **The rest of this draft was written for the old split** (half in HYPE, a basket pool, the model and the first test).
 
 **Looked at and dropped:** receipts (swap KRATER for a token that a contract pays). They need no list, but people would have to swap first and leave their KRATER in a contract.
 
@@ -156,5 +156,5 @@ Not tested: several real wallets over days, tokens with thinner pools, a price m
 ## For the founder to decide
 1. Only KRATER holders earn season shares. (Assumed; a launched token's holders keep their own rewards.)
 2. When launches open: 15% for creators? This changes "no fees for the creator or for Krater in the first version".
-3. Decided 2026-12-07: KRATER's own fees go 70% to holders (half as HYPE, half as basket shares), 10% to the basket pool, 20% to the team.
+3. Decided 2026-12-08: KRATER's fee split, see ADR 0008.
 4. What happens to the old season's liquidity, and whether the team makes a first buy of KRATER.

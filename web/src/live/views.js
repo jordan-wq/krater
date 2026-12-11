@@ -57,6 +57,9 @@ function notReady(vm, url, what) {
 const checkedStamp = (b) =>
   `<p class="text-[11px] tnum ${b.checkedOld ? 'text-amberMuted' : 'text-ash'}">Amounts, pool depth and warnings ${b.checkedOld ? 'last checked' : 'checked'}: ${esc(readAt(b.checked))}${b.checkedOld ? '. A newer check is due.' : ''}</p>`;
 
+/** 0x1234…abcd: tokens are told apart by address, since anyone can make a token and call it NVDA. */
+const shortAddress = (a) => (/^0x[0-9a-fA-F]{40}$/.test(String(a)) ? `${a.slice(0, 6)}…${a.slice(-4)}` : '');
+
 const stamp = (vm) =>
   `<p class="text-[11px] tnum ${vm.old ? 'text-amberMuted' : 'text-ash'}">${vm.old ? 'Old read' : 'Read'}: ${esc(readAt(vm.read))}${vm.network === 'local-fork' ? ' · local test chain' : ''}</p>`;
 
@@ -78,7 +81,7 @@ function mix(holdings, legend = true) {
           </li>
         `).join('')}
       </ul>
-      <p class="text-[11px] text-ash mt-1.5">No weights or total: not every token has a price.</p>
+      <p class="text-[11px] text-ash mt-1.5">No weights or total while a token has no price.</p>
     `;
   }
   const pct = (h) => Math.max(0, Math.min(100, h.weightPct));
@@ -188,7 +191,7 @@ const TRADES = {
 function activityList(history) {
   if (history.phase !== 'ready') return '';
   const rows = list(history.data.activity).filter((a) => Object.hasOwn(TRADES, a.kind));
-  const shares = (n) => (isNum(n) ? n.toLocaleString('en-US', { maximumSignificantDigits: 5 }) : 'Not read');
+  const shares = (n) => (isNum(n) ? n.toLocaleString('en-US', { maximumSignificantDigits: 5 }) : 'Not shown');
   return `
     <section class="card-surface p-4 sm:p-6 space-y-3 min-w-0">
       <h2 class="font-display text-xl font-normal text-parchment">Activity</h2>
@@ -327,7 +330,7 @@ function holdingsTable(rows, hypeUsd) {
               <td class="py-2.5 pr-2 font-medium text-parchment">
                 <span class="inline-flex items-center gap-2.5 token-big">
                   ${tokenLogo(h, color(i))}
-                  <span class="live-text">${esc(h.symbol)}<span class="block text-[11px] font-normal text-ash">${esc(tokenName(h.address))}</span></span>
+                  <span class="live-text">${esc(h.symbol)}<span class="block text-[11px] font-normal text-ash">${tokenName(h.address) ? esc(tokenName(h.address)) : '<span class="text-amberMuted">Not a featured token</span>'} · <span class="tnum" title="${esc(h.address)}">${esc(shortAddress(h.address))}</span></span></span>
                 </span>
               </td>
               <td class="py-2.5 px-2 text-right">${amount(h.amount)}</td>
@@ -345,7 +348,7 @@ function holdingsTable(rows, hypeUsd) {
   `;
 }
 
-export function basketView(vm, url, { id, canUseMix, history, historyUrl, range }) {
+export function basketView(vm, url, { id, canUseMix, history, historyUrl, range, depth = '' }) {
   const early = notReady(vm, url, 'this basket');
   if (early !== null) return early;
   const item = list(vm.data.items).find((i) => i.id === id);
@@ -388,6 +391,8 @@ export function basketView(vm, url, { id, canUseMix, history, historyUrl, range 
       ${isNum(vm.data.hypeUsd) ? `<p class="text-[11px] text-ash">${DOLLAR_NOTE}</p>` : ''}
 
       ${priceHistory(b, vm, history, historyUrl, range)}
+
+      ${depth}
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section class="lg:col-span-7 card-surface p-4 sm:p-6 space-y-4 min-w-0">

@@ -1,7 +1,32 @@
 # Where Krater stands
 
-**Last updated: 2026-12-08.** Start here. Update this file after every major change (rule in `CLAUDE.md`).
+**Last updated: 2026-12-11 (night).** Start here. Update this file after every major change (rule in `CLAUDE.md`).
 If it disagrees with the code or `git log`, trust those and fix this file.
+
+## Start here (2026-12-11 night)
+**Founder: v1 is just launching KRATER; everything else is v2.** Read `docs/KRATER_V1_FOCUS.md` first: what is left before launch, the decisions waiting, the backlog and the state of GitHub. Where older text below disagrees with it, it wins. Note two things it found: pull request 12 records a 3% fee decision that older lines here (2%) do not have, and there is no deploy script.
+
+## Earlier: where we stopped (2026-12-09 night)
+**Done today, all committed on `phase-1`, nothing pushed (40 commits ahead of `origin/phase-1`):** merged `main` into `phase-1`; sanity check (tests green, no secrets, site text matches contracts); website review items fixed (old figures, Risks claims, token addresses, fake samples, a script rule that still allows inline scripts); what the Nest USDC-pool hooks are (one wallet can change them, EQNVDA differs); research on Elysium and Montra features (`docs/FEATURE_OPPORTUNITIES.md`); own chain reader steps 1 to 3 (off by default, see "Own reader"); Elysium testnet facts. Fork tests need anvil pinned to block 18668106.
+
+**Zap code check (2026-12-11).** Montra's build guide (https://composites.montramarkets.xyz/docs/build) was compared with our code by reading it. The one gap found, no saved fingerprint for the zap, is closed in the pour bot (`assertZapCode`, pin in `keeper/src/codehashes.ts`): other code means an alert and no sale. Unit tests, the bot's fork test and a `security-auditor` review (nothing above low) were done. Left open: the check runs when the bot plans, while `PourFiller` reads the zap from the registry again at execution, so recheck before any live send; a future proxy zap would also need its proxy slots checked (today's zap has none); a changed zap is only noticed during a sale.
+
+**Basket check before naming it (2026-12-11).** `npm run preflight -- --target rpc --basket 0x...` in `keeper/` (read-only): two prices per part (our pools and HyperCore's public API), what each pool takes within 5%, and a first price or a refusal. Unit tests pass; tried live on ELON and MEGACAP (sources within about 1%) and on COMPUTE (within about 2.2%). Tokens sold through Nest USDC pools are priced with the website's method, moved to `keeper/src/usdc-pools.ts` so there is one copy; the check also quotes buying through them, warns about them, and refuses one with no second price. A `security-auditor` review (static, not an audit) found the buying quotes were never compared and thin pools or failed lookups still passed; all five findings are fixed with tests. Not stopped on purpose: a "low" confidence quote, since the minimum pool depth is a founder choice. The fixes were not re-reviewed; no fork test (a fork cannot copy HyperCore); the 3% gap limit and book limits are placeholders the founder has not chosen; slow on baskets with many tokens.
+
+**Collateral and lending are now planned (founder, 2026-12-11).** Steps C1 to C3 in `docs/EXECUTION_PLAN.md`, the founder's version rather than the research's. C1 has its share-value contract (`contracts/src/CompositeValuer.sol`: unit and fork tests, two internal reviews, not deployed, not audited). It has no price source to read. The exit depth panel is built (`web/src/server/depth.ts`, `web/src/live/depth-panel.js`): one internal review, its fixes not re-reviewed, production build passed before the push, not live. It takes 15% of the site's chain-request limit (the baskets, launches and rest shares each went down), and five baskets do not all fit in one quarter hour, so a later one can show "used up its chain reads" for a while. The founder said not to build the HyperCore adapter yet. The founder's next plan is in `docs/NEXT_PLAN.md` (work on part of it starts 2026-12-12).
+
+**Waiting on the founder** (the full ordered path is `docs/KRATER_LAUNCH_PATH.md`). **Founder, 2026-12-10: no outside audit and no lawyer review.** Details and what on the site becomes untrue: phase 7 there. Older lines in this file and the plans that wait on a lawyer or auditor are overtaken by this
+1. Create the Safe on mainnet. **Designed 2026-12-10, founder chose 1-of-1 first, to be created later** (`docs/superpowers/specs/2026-12-10-mainnet-safe-design.md`; design not yet approved). Needs from the founder: a wallet (hardware wallet recommended) and its public address only, a little HYPE on Elysium for gas, and approval in chat for the transaction. Claude's condition: go to 2-of-3 before the Safe becomes `KraterPour` admin or holds funds. Addresses: `docs/ELYSIUM_BRIEF.md`.
+2. Alchemy credits: **the founder reports we got them** (said in chat, after applying 2026-12-09). Amount and terms not recorded yet. The node has not been changed to use them yet.
+3. Builder code (earns on others' launches only): wanted or not? It clashes with "no fees in the first version".
+4. Reader step 4: where the sync job runs and which database (Vercel timer plus a free database, GitHub Actions, or a small server).
+5. Say whether to show "can be changed by one wallet, no delay" next to the one-pool warning (declined for now).
+6. PR 12 (3% fee plan) is open and was not read in this session.
+7. Untracked and left alone on purpose: `marketing/` (another session), `.claude/launch.json`, `docs/mockups/`.
+
+**Parked:** Elysium testnet (founder, 2026-12-09: ignore for now). The faucet is at `https://testnet.elysium.kinetiq.xyz/faucet`; Krater cannot run there (no Uniswap v4 or Montra). Mantra/mYIELD in-app staking: not recommended, see the feature doc.
+
+**Still open in the code:** the launch-form wording and unmarked pretend wallet (skipped by request); a nonce-based script rule before any wallet; the two EQTSLA-sensitive launcher fork tests only pass at the pinned block; HyperCore price reads are not live (second price source for the one-pool baskets); the saved-events file is never pruned.
 
 ## What we are building
 Krater Eruption: a person or a community launches a Montra token and a basket holding it. Trading fees are split between token holders and a
@@ -16,7 +41,7 @@ Original design: `docs/superpowers/specs/2026-12-06-krater-eruption-design.md`.
 | E2 Pot contract | Built, tested and reviewed inside the project. No outside audit |
 | E3 Launcher | Built, fork-tested and reviewed inside the project. No outside audit. In `main` |
 | E4 Web page | **We are here.** On usekrater.xyz since 2026-12-07, behind the login: real figures for the five featured baskets, with token logos (see "Logos, AI Boom and the missing prices"), endpoints for launches and price readings (tried on a local fork), one file per page, and easier settings. **The founder's new Home page is live since 2026-12-07** (see "New Home page"). Reviewed once inside the project; **some findings are still open** (see "Website review"). No wallet. Sample parts stay marked |
-| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) not started. S3b (shares for holders, buy back and burn, gas paid) rebuilt on 2026-12-08 for the 80/10/9/1 split and tested locally, with its bot in practice mode, no outside audit |
+| S1 to S5 KRATER and its season basket | **Next (founder, 2026-12-07).** S1 fork test done, on `phase-1`. S2 (lawyer and Montra questions) **done per the founder, 2026-12-09; Montra's answers are not recorded here yet**. S3b (shares for holders, buy back and burn, gas paid) rebuilt on 2026-12-08 for the 80/10/9/1 split and tested locally, with its bot in practice mode, no outside audit |
 | E5 Launch form and recorder | Not started. Waits until after KRATER |
 | E6 Lawyer, outside auditor, mainnet | Not started |
 
@@ -39,7 +64,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 
 ## E3: done and left
 - Done: `contracts/src/KraterLauncher.sol`. At fork block 18668106 all 141 contract tests passed (80 unit and invariant, 61 fork).
-- **At today's chain (block 19534091, 2026-12-07) 139 pass and 2 fail, with unchanged contracts:** `attack_launchAtAPushedUpPrice` and `oneHonestReadingAnHourIsEnough`. Both pass again at the old block. They push EQTSLA's price with a fixed 80 HYPE, and the pool has changed: that push, plus the launcher's 10 HYPE trial buy, now makes EQTSLA only about 4.5% dearer, inside the 5% the launcher allows. In the first test the price was traced; the second uses the same push and was not traced. Fix the tests (push until the price is past the limit), or pin the fork block.
+- **Fork block must be pinned to 18668106 (checked 2026-12-08, no contract changes).** At the live chain (block 20598602) the same two tests, `attack_launchAtAPushedUpPrice` and `oneHonestReadingAnHourIsEnough`, fail with `PoolTooThin(EQTSLA)` on their *control* launch: the EQTSLA pool is now too shallow for a 20 HYPE, 70%-EQTSLA basket, so it is a market change, not a test bug, and a bigger push would not help. Pinned: 220 passed, 0 failed, 0 skipped (all suites, `--isolate`). The launcher's EQTSLA listing should be re-checked before any deploy (see item 5 under speed work).
 - Guard-removal check on the launcher: 70 protections or steps changed one at a time. The tests missed 1, which a corrected test now catches.
 - Three review rounds inside the project. The last confirmed the final price rule. Findings and what stays open are in the launcher design.
 - **Most important open point:** the "locked" seed is only protected against a creator trading part of it back if independent people record prices. Two recorders at random times are a condition for deployment, and the page must show real current values, not the seed. Details: the launcher design.
@@ -52,6 +77,8 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Search engines are asked not to list the site (`allowSearchEngines` in `web/src/site.js`).
 
 ## Founder decisions
+- **Vision (founder, 2026-12-11):** Krater is the operating layer for Montra Composites. `docs/VISION.md` has it, with what is really built. It approves nothing that was waiting for its own yes.
+- **Docs first (founder, 2026-12-11):** a strict Montra and Elysium doc-adherence rule is now in `CLAUDE.md`. Its Montra invariants were checked against `composites.montramarkets.xyz/docs` that day. Existing code has not been reviewed against the rule. Open: `ITokenPrices` is only a sample interface, and the keeper prices parts with executable sell quotes.
 - Launches are for individuals as well as communities. Write and design for both.
 - **KRATER's own fees (founder, 2026-12-08): 80% basket shares, 10% buy back and burn, 9% team, 1% gas. The season's basket is bought every 20 to 30 minutes, always; shares are sent about once a day.** Built, see "KRATER's contracts" below and ADR 0008. It replaces the splits named in older lines here.
 - Fee split of launches by others: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
@@ -96,6 +123,24 @@ The founder wants speed first, then more tokens such as Amazon.
 - **Token logos, amounts and values** on Home, Explore and the basket pages. The pictures come from Montra's site and belong to the companies. **The founder says the lawyer allows them** if the docs say that we do not represent the companies (2026-12-08; we have no written copy). That text is in the site's Docs under "Company names and logos", in the FAQ and the draft Terms, and in short on Home and the basket pages. Do not remove it while logos are shown.
 - **Cost:** a price read is 6 requests instead of 4, so Alchemy's free plan covers about 5 hours a day with a page open instead of about 7 (estimate).
 
+### What the Nest hooks are (read on chain 2026-12-08, block ~20.6M; no source code was available, so this is from storage and calls only)
+- Each USDC-pool hook is a tiny proxy (same 203 bytes of code in all eight we looked at) that forwards to an implementation set in the standard EIP-1967 slot. It is a UUPS contract (it has `upgradeToAndCall`) managed by OpenZeppelin `AccessManaged`; its `authority()` is `0x7ea6ecbb533cb34aca1ca427cf60bf05caa3e8cb` (checked for EQANT and EQNVDA only).
+- **It can be changed.** Role 4 in that access manager may call `upgradeToAndCall`. Today one holder has it: `0xeaf38993240ab0a5d4823eb8410bd11bb6c23ca5`, a plain wallet (no code), with **no execution delay**. An earlier holder (`0xfd93...cb06`) was revoked at block 7593953. So one key can swap the hook's code at once. Not checked: who holds the admin role (0), and the guardian role (2). The 86,400 s delay seen is the target admin delay (changing which role may call what), not a delay on upgrades.
+- **Seven hooks share one implementation, EQNVDA's does not.** EQANT, EQMU, EQMSFT, EQGOOG, EQMETA, EQAMZN and the eighth listed hook point to `0xbb17...2ddf` (20,403 bytes). EQNVDA's hook `0x005a...bde3` points to `0x6dbc540577afc158c6f7759f5016088b9d00d565` (14,093 bytes). The function lists are almost the same (the shared one has one extra selector, `0x8c8b5709`, unknown). Earlier notes said the EQNVDA hook has "exactly the same code": true for the proxy, **not** for what it runs. Treat EQNVDA as less established.
+- What this means for the price: the "one pool, code by others" warning is right and now has a reason. The existing guard still holds in part: a quote counts only if within 5% of the pool's own price kept by Uniswap's contract, which the hook cannot change on its own. Not a replacement for a second source.
+
+## Own reader, steps 1 to 3 (2026-12-09)
+`keeper/src/event-sync.ts` saves chain events with a cursor, reorg detection, gap reporting and a flood limit. `keeper/src/event-store-sqlite.ts` keeps them in a SQLite file (Node's built-in `node:sqlite`). `web/src/server/basket-events.ts` saves the five baskets' trades, mints and redeems. On the fork the saved copy equals the live history exactly (348 items). Tests: 13 + 11 in `keeper/test`, one fork test in `web/test/fork`. **Not used by the website yet**, no outside review; reorg and a killed job are not tried on a fork. **Step 3 is built and off by default:** set `KRATER_EVENTS_DB` and run `npm run sync-events` in `web/`; history answers then come from the file when it is fresh and complete, else from the chain. The file is never pruned. The script has not been run to completion on a fork. Next: step 4, where it runs (founder's call). The database and host are still the founder's call; `node:sqlite` needs a recent Node, and Vercel's is unchecked.
+
+## Alchemy credits (2026-12-09)
+The founder applied to Alchemy's Elysium credit program on 2026-12-09 (up to $10,000, approval is Alchemy's call, answer expected within about 5 business days). Draft text: `docs/ALCHEMY_APPLICATION.md`. The usage estimate given was rough: about 8 million requests a month now, 20 to 30 million at launch scale (not measured). **Result (founder, in chat): credits received.** Amount and terms not recorded; `docs/FEATURE_OPPORTUNITIES.md` not updated yet.
+
+## Sanity check (2026-12-09, after merging `main` into `phase-1`)
+- Contracts: 246 passed, 0 failed (with fork tests, anvil pinned to block 18668106). Keeper: 188 passed, 22 skipped, typecheck clean. Website: 109 passed, 4 skipped, typecheck and build clean.
+- No secrets or key files in tracked files. No hardcoded addresses in `contracts/src`; the keeper holds only code hashes. No "audited", "guaranteed" or "risk-free" claims in the website.
+- Site text for KRATER (80/10/9/1, 100,000 minimum, baskets every two weeks, buys every 25 minutes) matches the contracts and ADR 0008. The 60/20/20 split on the site is for launches by others and is correct.
+- Not covered: the website's open review items (see "Website review"), the EQTSLA pool being too thin on the live chain (see E3), PR 12 (3% fee plan, open, not read here), and the one-wallet upgrade power over the Nest hooks. No outside audit; nothing here is deployed.
+
 ## Website review (2026-12-07, paused by the founder to commit)
 Three reviews inside the project (security, bug testing, code) of `web/src/server`, `web/src/live` and `web/app/api`. The fixes have **not** had a second look.
 
@@ -107,15 +152,14 @@ Fixed:
 - During an outage a new launch is no longer called "not a Krater launch". A hanging node no longer holds a page when there is an older answer.
 - "May be spent now" is 0 while payouts cannot happen. The basket cache setting works. A bad setting no longer crashes the basket addresses. Error texts no longer show node addresses.
 
-Still open, do these next:
-1. **Old figures can look current** after a tab was hidden or a page is opened again, until the next answer comes (`web/src/live/store.js`).
-2. **Risks page says things the site does not do:** a country reminder, a "who holds shares" breakdown on every launch page, and how much trading is still needed (`web/src/ui/pages/risks.js`).
-3. Solved on 2026-12-08: the launch form cannot be sent and the pretend wallet is gone (`openLaunches` and `showWallet` in `web/src/site.js`).
-4. **A launched token can call itself "NVDA".** Show the address beside each token in a basket and mark the launch's own token (`web/src/live/views.js`).
-5. Wrong words: "not every token has a price" when the reason is another one, and "Not read" when the chain did answer.
-6. The made-up kraters come back for a moment while Explore loads another page of launches.
-7. Browser security headers: basic ones added on 2026-12-07 (no showing inside other sites, no type guessing, camera and the like off). **Still missing: a rule for which scripts may run.** Needed before there is a wallet.
-8. A second look at the fixes above, and tests for `web/src/live`.
+Done 2026-12-09 (checked in a local build; not independently reviewed): items 1, 2, 4, 5, 6, 7 (partly) and 8 (partly) of the earlier list.
+- Old figures: a good answer older than three poll periods with nothing newer is shown as old, and a tab coming back redraws at once (`web/src/live/store.js`).
+- Risks page: removed the claims the site did not meet (three confirmations, countdown/volume wording, "Who holds shares" breakdown, country reminder); the large-holder risk now says it cannot be prevented.
+- Basket tables show a short address under each token and "Not a featured token" for tokens we do not know. "Not every token has a price" and "Not read" were reworded.
+- Explore: the made-up kraters stay hidden while another page of launches loads.
+- **Scripts rule (partly):** `next.config.ts` now allows scripts, connections, images and fonts only from the site itself (checked: home, Explore and a basket page load, no violations). It still has `'unsafe-inline'` for scripts, so it does **not** stop an injected inline script. **Before a wallet is added, replace it with a per-visit code (nonce) set in middleware.**
+- Tests: `web/test/live-store.test.ts` (4 tests) covers the store. `views.js`, `live.js` and the other live files still have none.
+- Left out on purpose (founder, 2026-12-09): the "Launched ... on Krater" text and the unmarked pretend wallet in the launch form.
 
 ## Website code layout (2026-12-07)
 The one large page file was split: `web/src/ui/pages/` has one file per page, `web/src/ui/shared/` the common pieces, `web/src/ui/engine.js` starts the site (the folder was `web/src/preview/`). Which file to edit: `web/README.md`. Old and new code drew identical pages in a temporary comparison test (not kept); tests, typecheck and build passed. The page files themselves were not reviewed in full. `web/src/live/views.js` was not split.
@@ -185,13 +229,13 @@ Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-
 
 ## Running things
 - Foundry is in `~/.foundry/bin` (`/c/Users/mcnut/.foundry/bin` in Git Bash); add it to PATH.
-- Fork: `anvil --fork-url https://rpc.elysium.kinetiq.xyz --chain-id 99901 --port 8546`, then `cast rpc anvil_mine --rpc-url http://127.0.0.1:8546` once, or every call fails with "Excess blob gas not set".
-- Testnet: Elysium testnet is chain 99801, `https://testnet-rpc.elysium.kinetiq.xyz` (answered on 2026-12-06). Montra's registry address from mainnet has no code there, and we found no Montra testnet deployment, so the full launch flow needs the mainnet fork.
+- Fork: `anvil --fork-url https://rpc.elysium.kinetiq.xyz --fork-block-number 18668106 --chain-id 99901 --port 8546` (pin the block, see E3), then `cast rpc anvil_mine --rpc-url http://127.0.0.1:8546` once, or every call fails with "Excess blob gas not set".
+- Testnet (checked 2026-12-09): chain 99801 is up at `https://testnet-rpc.elysium.kinetiq.xyz`, no faucet or addresses published. Multicall3, Permit2, CreateX and Safe 1.3.0 exist at the mainnet addresses; Uniswap v4, WHYPE, USDC and Montra do not exist there, so our contracts and the site cannot run on it. Details, fork command and Foundry alias `elysium_testnet`: `docs/ELYSIUM_BRIEF.md`, "Testnet". Useful for a practice Safe. Nothing is deployed there.
 - Contracts: from `contracts/`, `ELYSIUM_FORK=true forge test --isolate`. `lib/forge-std` is git-ignored; see `contracts/README.md`.
 - Keeper: from `keeper/`, `npx vitest run`.
 - Website: from `web/`, `npm test`, `npm run typecheck`, `npm run build`, `npm start`. The website reuses `keeper/src`.
 
 ## Founder's standing points
 - Explain things in plain words, about a 10th grade reading level.
-- The founder has a lawyer and an auditor who will review later. Nothing is called safe or audited until they have.
+- **No outside audit and no lawyer review will happen (founder, 2026-12-10; replaces the earlier plan).** So nothing is ever called safe or audited. The founder's wording: you can always lose money, and this is not financial advice.
 - No mainnet transaction, deployment or launch without approval in chat for that specific action.

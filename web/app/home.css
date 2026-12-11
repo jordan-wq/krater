@@ -456,6 +456,25 @@ body.on-home #app-main { max-width: none; padding: 0; }
 .home .wont { margin-top: 56px; display: grid; grid-template-columns: 1fr 2fr; gap: 12px 0; padding-top: 26px; border-top: 1px solid var(--line); }
 .home .wont p { max-width: 66ch; font-size: .95rem; }
 
+/* ---------- 7b. How it is built ---------- */
+.home .build-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; align-items: stretch; }
+.home .build-card { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.home .build-card .when { font-size: 1rem; }
+.home .build-card ul, .home .build-card ol { display: grid; gap: 10px; padding-left: 1.1em; font-size: .92rem; }
+.home .build-card ul { list-style: disc; }
+.home .build-card ol { list-style: decimal; }
+.home .build-card li::marker { color: var(--quiet); }
+.home .build-card b { color: var(--parchment); }
+.home .build-note { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); color: var(--quiet); font-size: .85rem; }
+.home .build code { font-size: .85em; padding: 1px 5px; border-radius: 4px; background: rgba(12, 15, 14, .72); border: 1px solid var(--line); color: var(--parchment); }
+.home .tag-live { color: var(--obsidian, #0C0F0E); background: var(--mint); border: 1px solid var(--mint); }
+.home .tag-built { color: #7DB7F0; background: rgba(125, 183, 240, .1); border: 1px solid rgba(125, 183, 240, .45); }
+.home .build-sub { margin: 48px 0 18px; }
+.home .build-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; border-top: 1px solid var(--line); }
+.home .build-parts > div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.home .build-parts dt { color: var(--parchment); font-weight: 600; margin-bottom: 4px; }
+.home .build-parts dd { color: var(--quiet); font-size: .92rem; max-width: 52ch; }
+
 .home .launches { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px 64px; align-items: end; }
 .home .launches p { margin-bottom: 20px; }
 

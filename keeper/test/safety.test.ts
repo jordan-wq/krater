@@ -17,7 +17,8 @@ const sources = () => [...walk(join(ROOT, "src")), ...walk(join(ROOT, "scripts")
 
 const BANNED =
   /privateKey|privateKeyToAccount|mnemonicToAccount|hdKeyToAccount|createWalletClient|walletActions|signTransaction|signMessage|signTypedData|signAuthorization|eth_sign|personal_sign|sendTransaction|sendRawTransaction|sendCalls|wallet_sendCalls|sendBundle|writeContract|deployContract|mnemonic|\bPRIVATE_KEY\b/i;
-const ALLOWED_IMPORTS = new Set(["viem", "node:fs", "node:path", "node:url"]);
+// node:sqlite is a local file database (event-store-sqlite.ts): no signing, no network. Added 2026-12-09.
+const ALLOWED_IMPORTS = new Set(["viem", "node:fs", "node:path", "node:url", "node:sqlite"]);
 
 describe("read-only guarantees", () => {
   it("scans a non-empty source tree", () => {

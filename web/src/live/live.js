@@ -8,6 +8,7 @@ import { RANGES, watchCharts } from './chart';
 import { KINDS } from './home-data';
 import { homeActivityView, homeBasketsView, homeCheckView, homeNumbersView } from './home-views';
 import { BASKETS, createStore, HISTORY, HISTORY_ACTIVITY } from './store';
+import { depthPanel } from './depth-panel';
 import { basketsView, basketView, launchesView, launchView, networkName, recordersView, statsView, tickerView } from './views';
 
 const HOME_LIMIT = SITE.launchesOnHome;
@@ -36,7 +37,7 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions, onPaint
     const { live, id, variant } = slot.dataset;
     if (live === 'stats') return [BASKETS, launchesUrl('home')];
     if (live === 'baskets') return [BASKETS, HISTORY];
-    if (live === 'basket') return BASKET_IDS.includes(id) ? [BASKETS, `${HISTORY}/${id}`] : [];
+    if (live === 'basket') return BASKET_IDS.includes(id) ? [BASKETS, `${HISTORY}/${id}`, `/api/depth/${id}`] : [];
     if (live === 'launches') return [launchesUrl(variant)];
     if (live === 'launch') return isAddress(id) ? [`/api/launches/${id}`] : [];
     if (live === 'recorders') return ['/api/recorders'];
@@ -64,7 +65,7 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions, onPaint
     if (type === 'basket') {
       const b = vm.phase === 'ready' ? vm.data.items.find((i) => i.id === id)?.basket : null;
       if (b) baskets.set(id, b);
-      return basketView(vm, url, { id, canUseMix, history: second, historyUrl: `${HISTORY}/${id}`, range });
+      return basketView(vm, url, { id, canUseMix, history: second, historyUrl: `${HISTORY}/${id}`, range, depth: third && depthPanel(third, `/api/depth/${id}`) });
     }
     if (type === 'launches') return launchesView(vm, url, { vessel, paged: variant === 'explore', quiet: variant === 'home' });
     if (type === 'launch') return launchView(vm, url, { vessel });
@@ -126,13 +127,17 @@ export function createLive({ mainEl, signal, vessel, canUseMix, actions, onPaint
     paintChrome();
   }
 
+  let sawLaunches = false;
+
   // Once real launches exist, the made-up ones standing in for them go away.
   function hideStandIns() {
     const urls = [...mainEl.querySelectorAll('[data-live="launches"]')].flatMap(urlsFor);
-    const real = SITE.hideSamplesOnceLaunchesExist && urls.some((url) => {
-      const vm = store.view(url);
-      return vm.phase === 'ready' && Number(vm.data.total) > 0;
-    });
+    const views = urls.map((url) => store.view(url));
+    const ready = views.filter((vm) => vm.phase === 'ready');
+    // While another page of launches loads, keep the made-up ones hidden. A ready answer with none clears it.
+    if (ready.some((vm) => Number(vm.data.total) > 0)) sawLaunches = true;
+    else if (ready.length > 0) sawLaunches = false;
+    const real = SITE.hideSamplesOnceLaunchesExist && sawLaunches;
     for (const zone of mainEl.querySelectorAll('[data-stand-in]')) zone.hidden = real;
   }
 

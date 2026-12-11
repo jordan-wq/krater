@@ -67,6 +67,14 @@ describe.skipIf(!on)("KRATER bot against a fork", () => {
         const without = await think({ filler: undefined });
         expect(without.alerts.join()).toMatch(/no filler/);
         expect(names(without)).not.toContain("fill");
+        // Other code at the zap's address: the bot alerts and buys nothing.
+        const zap = "0x8D92c4691A737840C7555Fc00FbbB84df5190490";
+        const real = (await c.getCode({ address: zap }))!;
+        await c.request({ method: "anvil_setCode", params: [zap, "0x6001"] } as never);
+        const swapped = await think();
+        await c.request({ method: "anvil_setCode", params: [zap, real] } as never);
+        expect(swapped.alerts.join()).toMatch(/runs other code/);
+        expect(names(swapped)).not.toContain("fill");
       }
       expect(names(p)).toEqual(["fill"]); // the rest later: quotes get old
       const before = await c.getBalance({ address: operator });

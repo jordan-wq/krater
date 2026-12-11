@@ -26,7 +26,7 @@ interface ILaunchHook {
 abstract contract ForkBase is Test {
     // The one pinned Montra address; everything Montra is resolved from it by name.
     address constant REGISTRY = 0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7;
-    // Kinetiq contract-addresses page via docs/ELYSIUM_BRIEF.md (not in Montra's registry).
+    // Kinetiq contract-addresses page via docs/REFERENCE.md (not in Montra's registry).
     address constant STATE_VIEW = 0x27eD73aE0652fdCf71d6793412A7525f32bE9dfE;
 
     IPoolManager pm;

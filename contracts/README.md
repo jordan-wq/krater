@@ -10,7 +10,7 @@
 - `FeeSlot`: the part those three share, which brings their fees in.
 - `PourFiller`: makes basket shares and sells them to a running `KraterPour` sale in one transaction, or does nothing. No owner, holds nothing.
 
-Unaudited, not deployed, no deploy script.
+Unaudited, not deployed. Deploy steps: `script/Krater.s.sol` (four steps, each refuses to send without `--broadcast` and `KRATER_CONFIRM=yes`; read-only checks between them). Practice-run on a fork 2026-12-11; fork tests in `test/fork/KraterDeploy.fork.t.sol`. Reviewed once inside the project; its fixes are not re-reviewed. The sending wallet must be a plain wallet and becomes KRATER's creator; `KRATER_SALT` has no default.
 
 ## KraterPot in short
 | Call | Who | What |
@@ -64,4 +64,4 @@ forge test                                   # unit, fuzz, invariant; fork tests
 ELYSIUM_FORK=true forge test --isolate       # also fork tests, against anvil at http://127.0.0.1:8546
 ```
 `ELYSIUM_FORK_URL` overrides the fork URL. Start a fork with
-`anvil --fork-url https://rpc.elysium.kinetiq.xyz --chain-id 99901 --port 8546`.
+`anvil --fork-url https://rpc.elysium.kinetiq.xyz --fork-block-number 18668106 --chain-id 99901 --port 8546`. Pin the block: the launcher fork tests depend on the EQTSLA pool's depth at that block, and at the live chain (20598602 on 2026-12-08) the pool is too thin for them.
