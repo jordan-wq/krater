@@ -29,6 +29,7 @@ Everything that stops the launch, the money, the checklist and launch day: `LAUN
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Vercel now skips builds for pushes that change only notes (Ignored Build Step, founder's yes; command in `REFERENCE.md`). Tested locally; not yet seen on Vercel. Committed locally, not pushed.
 - 2026-12-11: Merged `phase-1` into `main` (pull request 13, `956bb86`, founder's yes); Vercel built it. Vercel protection set to Standard (founder's yes): `usekrater.xyz` is public, previews need the login. Checked signed out: the live files have the new Home and none of the hidden pages' words. This note is committed locally, not pushed.
 - 2026-12-11: Founder approved merging `phase-1` into `main` (pull request), so the public Home replaces the live site; Vercel's setting changes after that. All of `phase-1` goes with it, the deploy script work too. Nothing on chain changes.
 - 2026-12-11: Added `homeOnly` and "How it is built" to `docs/NAMES.md` (missed when they were built). No new branch: the work rides on `phase-1`, since `main` is far behind. Not pushed.
