@@ -19,14 +19,16 @@ Draft design: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`.
 | S6 Open launches | E5 and E6 below, with part of the fees for KRATER holders | As below | Later |
 
 ## Collateral and lending (added 2026-12-11)
-**Founder's decision, 2026-12-11:** this order is part of the plan. It was chosen over the research advice (`docs/research/2026-12-11-montra-ideas-plan.md`), which was not to build a share-value contract or lending, because other people can lose money with them. No outside audit or lawyer review will happen, so nothing here may be called safe or audited. Nothing below is built. It runs beside the KRATER launch steps above and does not replace them.
+**Founder's decision, 2026-12-11:** this order is part of the plan. It was chosen over the research advice (`docs/research/2026-12-11-montra-ideas-plan.md`), which was not to build a share-value contract or lending, because other people can lose money with them. No outside audit or lawyer review will happen, so nothing here may be called safe or audited. Only the share-value contract is written (C1); nothing is deployed. It runs beside the KRATER launch steps above and does not replace them.
 
 | Step | Work | Gate | State |
 |---|---|---|---|
-| C1 Now | `CompositeValuer` contract: checks the factory and a reviewed list; values a share from `previewRedeem(1e18)`; reverts if any part has no price; limits how fast the value may rise. A replaceable `ITokenPrices` behind it (one pool or stale = 0). A panel on basket pages: what a share holds, weakest token, whether every part has a price, how much the thinnest pool takes | Fork tests below; `security-auditor` review; founder approves any deployment | Not started |
+| C1 Now | `CompositeValuer` contract: checks the factory and a reviewed list; values a share from `previewRedeem(1e18)`; reverts if any part has no price; a value to lend against that is the middle of the last three spaced readings and never above the current value (this replaced a rise-speed limit after review). A replaceable `ITokenPrices` behind it (one pool or stale = 0). A panel on basket pages: what a share holds, weakest token, whether every part has a price, how much the thinnest pool takes | Fork tests below; `security-auditor` review; founder approves any deployment | In progress: `contracts/src/CompositeValuer.sol` written, tested and reviewed twice, not deployed. No price source and no panel yet |
 | C2 Next | Exit helper for holders (and later liquidators): harvest the claim legs that work, then `zapOut` or `redeem`, unwrap `WHYPE`, skip a frozen token with a warning that its slice is lost | Same, plus the wallet work of S4 | Not started |
 | C3 Later | An isolated lending market with `Liquidator.sol` and per-basket limits (loan limit at or under the riskiest token, debt cap from the shallowest pool), or give the valuer to an existing Elysium lender | A founder decision of its own before any work; security review; each mainnet action approved in chat | Not started |
 | Later still | Price the parts from HyperCore through the read precompile, by swapping `ITokenPrices` | The precompile is live (it was not on 2026-12-11) | Waiting |
+
+Before C3: never liquidate on the steady value alone (a fall counts at once, so it can be pushed down and used in one transaction); a part with no price, or a reverting basket, leaves no value and would block liquidations; frozen parts are still counted.
 
 Fork tests before any deployment: a part with no price reverts; `previewRedeem` reverts mid-call; a gift of tokens cannot jump the borrow limit; a frozen token exits with `skipMask`; a broken claim leg does not block the rest; `redeem` pays `WHYPE` and it is unwrapped.
 
