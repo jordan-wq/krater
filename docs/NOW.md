@@ -11,6 +11,7 @@ Read every session (`CLAUDE.md` imports this file). Rule: `CLAUDE.md`, "Update l
 | v1 write-up, draft posts, AI brief, this log | `phase-1` | Merged locally, not pushed; nothing posted |
 
 ## Log (newest first, one line each)
+- 2026-12-11: Founder put collateral and lending into the official plan (C1 valuer and panel, C2 exit helper, C3 lending), over the research advice. Plan only, nothing built. Committed locally.
 - 2026-12-11: The Alchemy credits note is now committed (`4c6eb4a`) on top of the merge. Local only, not pushed.
 - 2026-12-11: Merged `claude/laughing-lamport-b1b7ff` into local `phase-1`, not pushed. An Alchemy credits note in `docs/HANDOFF.md` (main checkout) was left uncommitted.
 - 2026-12-11: Founder approved merging `claude/laughing-lamport-b1b7ff` into `phase-1`. Waiting for the uncommitted edits in the main checkout to be committed. Not a push.

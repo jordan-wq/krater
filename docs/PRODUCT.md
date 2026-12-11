@@ -51,4 +51,6 @@ Elysium has no oracle, and lending, managed composites and other apps will need 
 - Builder share is void for launches whose fees route to Krater beyond a 20% slot, and for Krater's own token. Design around that (see OPEN_QUESTIONS).
 
 ## Out of scope until later gates
-Krater Harvest, Krater Index, HyperCore hedging (precompile not live), lending.
+Krater Harvest, Krater Index, HyperCore hedging (precompile not live).
+
+Collateral and lending moved into the plan by the founder on 2026-12-11: see "Collateral and lending" in `docs/EXECUTION_PLAN.md`. The lending market itself is the last step and needs its own go-ahead.

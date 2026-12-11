@@ -18,6 +18,20 @@ Draft design: `docs/superpowers/specs/2026-12-07-krater-seasons-design.md`.
 | S5 Launch | `KraterPour` with its burn and gas contracts, then KRATER, then its basket and pool | Founder approves each mainnet action in chat | Not started |
 | S6 Open launches | E5 and E6 below, with part of the fees for KRATER holders | As below | Later |
 
+## Collateral and lending (added 2026-12-11)
+**Founder's decision, 2026-12-11:** this order is part of the plan. It was chosen over the research advice (`docs/research/2026-12-11-montra-ideas-plan.md`), which was not to build a share-value contract or lending, because other people can lose money with them. No outside audit or lawyer review will happen, so nothing here may be called safe or audited. Nothing below is built. It runs beside the KRATER launch steps above and does not replace them.
+
+| Step | Work | Gate | State |
+|---|---|---|---|
+| C1 Now | `CompositeValuer` contract: checks the factory and a reviewed list; values a share from `previewRedeem(1e18)`; reverts if any part has no price; limits how fast the value may rise. A replaceable `ITokenPrices` behind it (one pool or stale = 0). A panel on basket pages: what a share holds, weakest token, whether every part has a price, how much the thinnest pool takes | Fork tests below; `security-auditor` review; founder approves any deployment | Not started |
+| C2 Next | Exit helper for holders (and later liquidators): harvest the claim legs that work, then `zapOut` or `redeem`, unwrap `WHYPE`, skip a frozen token with a warning that its slice is lost | Same, plus the wallet work of S4 | Not started |
+| C3 Later | An isolated lending market with `Liquidator.sol` and per-basket limits (loan limit at or under the riskiest token, debt cap from the shallowest pool), or give the valuer to an existing Elysium lender | A founder decision of its own before any work; security review; each mainnet action approved in chat | Not started |
+| Later still | Price the parts from HyperCore through the read precompile, by swapping `ITokenPrices` | The precompile is live (it was not on 2026-12-11) | Waiting |
+
+Fork tests before any deployment: a part with no price reverts; `previewRedeem` reverts mid-call; a gift of tokens cannot jump the borrow limit; a frozen token exits with `skipMask`; a broken claim leg does not block the rest; `redeem` pays `WHYPE` and it is unwrapped.
+
+Known problems to solve in the C1 design (planning session's findings, on branch `claude/practical-heyrovsky-0c3e52`, not re-checked here): a "created before number N" rule accepts baskets nobody reviewed, so list addresses; there is no on-chain token price on Elysium, and "one pool = 0" leaves most listed baskets without a value; a rise limit needs someone to keep updating it; `zapOut` does not collect waiting rewards, so harvest first.
+
 ## Krater Eruption
 | Step | Work | Lead agents | Gate | State |
 |---|---|---|---|---|
