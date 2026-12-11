@@ -11,7 +11,7 @@ If this disagrees with the code or `git log`, trust those and fix this file.
 |---|---|---|
 | v1: launching KRATER | below | Not ready |
 | v2 module 1, cheaper-way buying | `KRATER.md` | Picked, not started; not needed to launch |
-| Depth tool and lending design (v2) | `claude/practical-heyrovsky-0c3e52` | Unreviewed, only on this computer, waits on the founder |
+| Depth tool and lending design (v2) | `claude/practical-heyrovsky-0c3e52` | Unreviewed, backed up on GitHub as `feature/depth-tool`, waits on the founder |
 
 ## Decisions only the founder can make
 1. **Trading fee 2% or 3%,** and the anti-snipe window. Pull request 12 records 3% (2026-12-08), never merged; ADR 0008 plans 2%. Set once, at launch.
@@ -58,6 +58,7 @@ The site speaks as if KRATER had launched. Keep the login on and share no previe
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Backed up the lending branch to GitHub as `feature/depth-tool` (founder approved). Not merged, not reviewed. This note is committed locally, not pushed.
 - 2026-12-11: Merged the docs into `KRATER.md`, `NOW.md` and `REFERENCE.md`; originals in `docs/archive/`; `CLAUDE.md` and `README.md` updated. Not reviewed. Pushed to `phase-1` (founder approved).
 - 2026-12-11: Founder: v1 is just KRATER, everything else v2. Notes tidied, `README.md` rewritten. Pushed to `phase-1`.
 - 2026-12-11: Founder gave the vision; reworded and checked against the repo. His pasted test list was cut off.

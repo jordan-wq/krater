@@ -7,7 +7,7 @@ One row per branch, tool or planned thing. Rule: `CLAUDE.md`, "Names". Last chec
 |---|---|---|
 | `main` | The live website (private) | keep |
 | `phase-1` | Newest work, not live | `develop` |
-| `claude/practical-heyrovsky-0c3e52` | Depth tool, lending plans | `feature/depth-tool` |
+| `claude/practical-heyrovsky-0c3e52` | Depth tool, lending plans. Backed up on GitHub as `feature/depth-tool` | `feature/depth-tool` |
 | `claude/three-percent-fee` | Open pull request 12 | keep until it closes |
 | `claude/laughing-lamport-b1b7ff` | v1 write-up, merged into `phase-1` | delete |
 
