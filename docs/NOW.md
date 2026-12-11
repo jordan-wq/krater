@@ -58,7 +58,7 @@ The site speaks as if KRATER had launched. Keep the login on and share no previe
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
-- 2026-12-11: Merged the docs into `KRATER.md`, `NOW.md` and `REFERENCE.md`; originals in `docs/archive/`; `CLAUDE.md` and `README.md` updated. Not reviewed. Committed locally, not pushed.
+- 2026-12-11: Merged the docs into `KRATER.md`, `NOW.md` and `REFERENCE.md`; originals in `docs/archive/`; `CLAUDE.md` and `README.md` updated. Not reviewed. Pushed to `phase-1` (founder approved).
 - 2026-12-11: Founder: v1 is just KRATER, everything else v2. Notes tidied, `README.md` rewritten. Pushed to `phase-1`.
 - 2026-12-11: Founder gave the vision; reworded and checked against the repo. His pasted test list was cut off.
 - 2026-12-11: Founder picked cheaper-way buying as the first v2 item. Nothing built.
