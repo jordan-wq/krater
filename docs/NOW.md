@@ -4,7 +4,7 @@ Read every session (`CLAUDE.md` imports this file). Direction: `KRATER.md`. Fact
 If this disagrees with the code or `git log`, trust those and fix this file.
 
 ## Where we are (2026-12-11)
-**v1 is launching KRATER. It is not ready:** the bot cannot send, wallets and decisions are open (`LAUNCH_ROADBLOCKS.md`). A deploy script exists, uncommitted when written. Nothing is deployed. The site is private (`main` is live behind a login and is far behind `phase-1`).
+**v1 is launching KRATER. It is not ready:** the bot cannot send, wallets and decisions are open (`LAUNCH_ROADBLOCKS.md`). A deploy script exists, reviewed once and fixed, fixes not re-reviewed. Nothing is deployed. The site is private (`main` is live behind a login and is far behind `phase-1`).
 
 ## Being worked on
 | What | Where | State |
@@ -29,6 +29,7 @@ Everything that stops the launch, the money, the checklist and launch day: `LAUN
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Deploy script committed and reviewed once (`security-auditor`, internal): 3 medium, 5 low. Fixed: creator, fee, name and address checks on the token, real-Safe check, no second launch, full final check. 10 fork tests and a practice run passed. Fixes not re-reviewed; 3% launch setting not found or tested. Committed locally, not pushed.
 - 2026-12-11: Drafted 15 X posts and a standard disclosure reply (`marketing/x/2026-12-11-mechanics/posts.md`, untracked) from a pasted brief. Fixed the brief where the repo disagrees (site is private, seasons are about two weeks, no automatic HYPE fallback, no mutation tests on KRATER's contracts). Not reviewed, nothing posted. `KRATER.md` now says 3% fee.
 - 2026-12-11: Made `docs/LAUNCH_ROADBLOCKS.md` (founder asked): decisions, money, work, launch-day steps. Launch lists moved there from this file. Deploy script still uncommitted and unreviewed. Committed locally, not pushed.
 - 2026-12-11: Founder: the team buys its KRATER at launch (the first buy). Amount not set; the launch script needs `KRATER_FIRST_BUY_WEI` and a minimum out. Uncommitted.

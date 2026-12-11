@@ -45,7 +45,8 @@ Ways to cover it: your own money, or a personal loan repaid in money (draft post
 
 ## 3. Work to do (Claude unless marked F)
 ### Blocking
-- [ ] **Deploy script:** written (`contracts/script/`); 7 fork tests and a full practice run passed 2026-12-11. **Left:** commit it, a `security-auditor` review, find Montra's launch setting with a 3% fee and your anti-snipe window.
+- [ ] **Deploy script:** written and committed (`contracts/script/`). Reviewed once by `security-auditor` (internal, not an outside audit): three medium and five low findings. Fixed: it now checks the token's creator, name, fee and predicted address (stops a look-alike token), checks the admin is a real Safe with no module or guard, refuses a second launch, and runs every check before the last step. 10 fork tests and a full practice run with a real Safe passed 2026-12-11. **Left:** the fixes have not been re-reviewed; find Montra's launch setting with a 3% fee and your anti-snipe window and test it; the first buy's least amount out is only checked to be above zero (low risk: the pool is made in the same transaction).
+- [ ] **F:** the wallet that sends the launch becomes KRATER's creator and gets the first buy, so it must be the team wallet. It must be a plain wallet, and it must not have been used with smart-wallet code (EIP-7702).
 - [ ] **3% fee checks:** ADR 0008 and `KraterBurn`'s notes assume 2%. A higher fee should only make the burn's limit safer; confirm on a fork and update the notes.
 - [ ] **Second look** at the last fixes to `KraterPour` and the bot.
 - [ ] **Bot live mode:** a key held only by the server (never in the repo), a server that always runs, caps, an alarm outside GitHub, a check of the filler's and zap's code before each send. Then a full practice run on a fork.

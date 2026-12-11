@@ -30,13 +30,18 @@ abstract contract KraterEnv is KraterSteps {
         s.admin = vm.envAddress("KRATER_ADMIN");
         s.operator = vm.envAddress("KRATER_OPERATOR");
         s.team = vm.envAddress("KRATER_TEAM");
+        s.creator = vm.envAddress("KRATER_CREATOR");
         s.configId = vm.envUint("KRATER_CONFIG_ID");
         s.totalFeePips = vm.envUint("KRATER_TOTAL_FEE_PIPS");
         s.antiSnipeSeconds = vm.envUint("KRATER_ANTI_SNIPE_SECONDS");
+        s.launchFee = vm.envOr("KRATER_LAUNCH_FEE_WEI", uint256(0));
         s.firstBuy = vm.envUint("KRATER_FIRST_BUY_WEI");
         s.firstBuyMinOut = vm.envOr("KRATER_FIRST_BUY_MIN_OUT", uint256(0));
-        s.salt = vm.envOr("KRATER_SALT", keccak256("KRATER"));
+        // No default: a known salt lets anyone see the address coming. Montra ties it to the creator.
+        s.salt = vm.envBytes32("KRATER_SALT");
         s.allowOneSigner = vm.envOr("KRATER_ALLOW_ONE_SIGNER", false);
+        s.oneSignerSafe = vm.envOr("KRATER_ONE_SIGNER_SAFE", address(0));
+        if (s.allowOneSigner) console2.log("WARNING: a Safe with fewer than 2 of 3 signers is allowed for", s.oneSignerSafe);
         s.name = vm.envString("KRATER_NAME");
         s.symbol = vm.envString("KRATER_SYMBOL");
         s.metadataURI = vm.envOr("KRATER_METADATA_URI", string(""));
@@ -104,11 +109,12 @@ contract LaunchKrater is KraterEnv {
         _checkParts(s, p);
         // The basket is only connected later, but a bad one should stop the launch now.
         _checkBasket(vm.envAddress("KRATER_BASKET"), vm.envUint("KRATER_BASKET_PRICE_WEI"));
-        vm.startBroadcast();
+        if (vm.envOr("KRATER_TOKEN", address(0)) != address(0)) revert Bad("KRATER_TOKEN is set: KRATER was launched");
+        vm.startBroadcast(s.creator);
         token = _launchToken(s, p);
         vm.stopBroadcast();
         _checkToken(s, p, token);
-        console2.log("Launched in this run. Read the real token address from the sent transaction, then set:");
+        console2.log("Check the sent transaction succeeded and its TokenLaunched event names this token, then set:");
         console2.log("KRATER_TOKEN=%s", token);
     }
 }
@@ -147,10 +153,12 @@ contract SafeCallsKrater is KraterEnv {
 
 /// @notice Step 4, read only: is everything connected as planned?
 contract CheckKrater is KraterEnv {
-    function run() external view {
+    function run() external {
         _checkChain();
         Settings memory s = _settings();
         Parts memory p = _parts();
+        _checkRoles(s);
+        _checkParts(s, p);
         address token = vm.envAddress("KRATER_TOKEN");
         (address hook, bytes32 poolId) = _checkToken(s, p, token);
         if (p.pour.krater() != token || address(p.pour.hook()) != hook || p.pour.launchPoolId() != poolId) {
@@ -158,8 +166,8 @@ contract CheckKrater is KraterEnv {
         }
         if (p.pour.burner() != address(p.burn) || p.pour.gasTank() != address(p.gas)) revert Bad("wrong helpers");
         if (address(p.filler.pour()) != address(p.pour)) revert Bad("filler belongs to another contract");
-        if (p.pour.admin() != s.admin || p.pour.operator() != s.operator) revert Bad("wrong admin or operator");
         if (p.pour.basket() != vm.envAddress("KRATER_BASKET")) revert Bad("wrong basket");
+        if (p.pour.nextBasket() != address(0)) revert Bad("a basket change is waiting");
         if (p.pour.lastPrice() != vm.envUint("KRATER_BASKET_PRICE_WEI") && p.pour.sales() == 0) {
             revert Bad("wrong basket price");
         }
