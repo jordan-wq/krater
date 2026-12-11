@@ -25,6 +25,8 @@ export interface CacheOptions {
   firstWaitMs?: number;
   /** Count the age from the start of the read, so that a pace of 3 seconds does not become 3 seconds plus the read. */
   fromStart?: boolean;
+  /** How long after a failed read before it is tried again. For reads that cost a lot. */
+  retryAfterMs?: number;
   /** Share the answer with other copies of the server. Only for answers that are plain JSON. */
   share?: boolean;
 }
@@ -94,7 +96,7 @@ export function makeCache(now: () => number = Date.now, host?: Host) {
     }
     const outdated = () => o.version !== undefined && entry.good !== undefined && entry.good.version !== o.version;
     const due = old() || outdated();
-    const coolingDown = entry.failed !== undefined && now() - entry.failed.at < RETRY_AFTER_MS;
+    const coolingDown = entry.failed !== undefined && now() - entry.failed.at < (o.retryAfterMs ?? RETRY_AFTER_MS);
     if (due && !coolingDown && !entry.running) {
       const started = now();
       entry.running = (async () => {

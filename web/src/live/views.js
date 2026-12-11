@@ -348,7 +348,7 @@ function holdingsTable(rows, hypeUsd) {
   `;
 }
 
-export function basketView(vm, url, { id, canUseMix, history, historyUrl, range }) {
+export function basketView(vm, url, { id, canUseMix, history, historyUrl, range, depth = '' }) {
   const early = notReady(vm, url, 'this basket');
   if (early !== null) return early;
   const item = list(vm.data.items).find((i) => i.id === id);
@@ -391,6 +391,8 @@ export function basketView(vm, url, { id, canUseMix, history, historyUrl, range 
       ${isNum(vm.data.hypeUsd) ? `<p class="text-[11px] text-ash">${DOLLAR_NOTE}</p>` : ''}
 
       ${priceHistory(b, vm, history, historyUrl, range)}
+
+      ${depth}
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section class="lg:col-span-7 card-surface p-4 sm:p-6 space-y-4 min-w-0">

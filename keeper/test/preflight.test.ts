@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { judge, largestSale, printable, type Facts } from "../src/preflight.js";
+import { probe } from "../src/pricing/largest-sale.js";
 import { A } from "./helpers.js";
 
 const ONE = 10n ** 18n;
@@ -65,6 +66,22 @@ describe("how much a pool can take", () => {
   });
   it("is zero when even the first sale moves the price too far", async () => {
     expect(await largestSale(async () => ({ hype: 5n, impactBps: 900 }), 10n, 500)).toBe(0n);
+  });
+  it("takes only 'cannot fill' as the end of a pool, and throws on anything else", async () => {
+    const ok = { ok: true as const, amountHype: 5n, priceImpactBps: 10 };
+    const failed = (reason: string) => probe(async () => ({ ok: false, reason }));
+    expect(await probe(async () => ok)(1n)).toEqual({ hype: 5n, impactBps: 10 });
+    expect(await failed("no route fills this size (x)")(1n)).toBeNull();
+    for (const reason of ["transport error, price unknown: 429", "quote timed out after 30000 ms", "stale quote: old", "route discovery failed"])
+      await expect(failed(reason)(1n)).rejects.toThrow(reason);
+  });
+  it("does not believe a quote better than the pool's own price", async () => {
+    expect(await probe(async () => ({ ok: true, amountHype: 5n, priceImpactBps: -1 }))(1n)).toBeNull();
+    expect(await probe(async () => ({ ok: true, amountHype: 5n, priceImpactBps: null }))(1n)).toBeNull();
+  });
+  it("stops doubling where the caller says", async () => {
+    const quote = async (n: bigint) => ({ hype: n, impactBps: 0 });
+    expect(await largestSale(quote, 1n, 500, 3)).toBeLessThanOrEqual(16n);
   });
   it("is unknown when the pool cannot be quoted", async () => {
     expect(await largestSale(async () => null, 10n, 500)).toBeNull();

@@ -38,6 +38,25 @@ export interface PoolFigures {
   reason: string | null;
 }
 
+export interface DepthPart {
+  symbol: string;
+  /** HYPE itself: no pool is needed to get out of it. */
+  isHype: boolean;
+  /** HYPE from the largest sale that gets under 5% less than the pool's price, fees included. Null when not measured. */
+  takesHype: number | null;
+}
+
+export interface ExitDepth {
+  parts: DepthPart[];
+  /** The part that limits the basket. Null unless every part was measured. */
+  thinnest: string | null;
+  /** Two or more parts sell through one pool, so each was measured as if alone. */
+  sharedPool: boolean;
+  /** How many shares (and HYPE of shares) the thinnest part allows. Null when `thinnest` is, or with a shared pool. */
+  shares: number | null;
+  sharesHype: number | null;
+}
+
 export interface BasketEntry {
   id: string;
   /** Null when it could not be read, or is still being read for the first time (`pending`). */

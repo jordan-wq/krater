@@ -17,10 +17,11 @@ import { LISTED_HOOKS, withUsdcPools } from './usdc-pools';
 /**
  * Each kind of work has its own part of the hourly request ceiling and its own queue, so that visitors opening many old
  * launches cannot use up the reads that the Home page, the baskets or the list of launches need.
- * `launches` is the newest launches (the first page), `rest` is older launches and price readings.
+ * `launches` is the newest launches (the first page), `rest` is older launches and price readings, `depth` is the
+ * exit depth panel (very many quotes, so it must not be able to use up anyone else's).
  */
-export type Lane = 'baskets' | 'index' | 'launches' | 'rest';
-const SHARE: Record<Lane, number> = { baskets: 0.4, index: 0.1, launches: 0.35, rest: 0.15 };
+export type Lane = 'baskets' | 'index' | 'launches' | 'rest' | 'depth';
+const SHARE: Record<Lane, number> = { baskets: 0.35, index: 0.1, launches: 0.3, rest: 0.1, depth: 0.15 };
 /** The ceiling is handed out in pieces this long, so that using it up blocks reads for minutes, not for an hour. */
 const WINDOW_MS = 15 * 60_000;
 
@@ -132,14 +133,14 @@ export async function connect(config: Config = readConfig()): Promise<Record<Lan
       reader,
       { stateView: resolved.stateView, quoter: resolved.addresses.quoter, lens: resolved.addresses.lens },
       // Launches cannot hold the tokens that need this, so only the featured baskets get it.
-      name === 'baskets' ? withUsdcPools(source, reader, resolved) : source,
+      name === 'baskets' || name === 'depth' ? withUsdcPools(source, reader, resolved) : source,
       config.parallel,
       sitePools,
     );
-    const queue = limiter(name === 'rest' ? 1 : Math.max(1, Math.round(config.parallel / 2)));
+    const queue = limiter(name === 'rest' || name === 'depth' ? 1 : Math.max(1, Math.round(config.parallel / 2)));
     return { config, reader, logs, logsBackup, resolved, source, calc, sitePools, queue };
   };
-  return { baskets: lane('baskets'), index: lane('index'), launches: lane('launches'), rest: lane('rest') };
+  return { baskets: lane('baskets'), index: lane('index'), launches: lane('launches'), rest: lane('rest'), depth: lane('depth') };
 }
 
 const shared = globalThis as { __kraterChain?: ReturnType<typeof connect> };

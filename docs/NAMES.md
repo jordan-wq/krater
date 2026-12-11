@@ -23,5 +23,5 @@ Deleted 2026-12-11 (founder's yes), all fully inside `main`. To bring one back: 
 | Depth tool (`depth`, `mixes`) | Measures pools, suggests mixes | Being built |
 | Exit helper | Gets a holder out of a basket | Planned (C2) |
 | `CompositeValuer` | Values a share from what it holds (C1) | Built, no price source, not deployed, not audited |
-| Depth panel | Shows how much can be sold (C1) | Being built, not committed |
+| Depth panel | Shows how much can be sold (C1) | Built on `phase-1`, not live |
 | Lending market, `Liquidator` | Lending against baskets | Planned (C3), needs its own founder decision |

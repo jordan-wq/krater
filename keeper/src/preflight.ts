@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { encodeFunctionData, getAddress, parseAbi, stringToHex, zeroAddress, type Address } from "viem";
 import { compositeAbi, erc20Abi } from "./abis.js";
 import { REGISTRY } from "./pinned.js";
+import { largestSale, probe } from "./pricing/largest-sale.js";
 import { reasonOf } from "./pricing/errors.js";
 import { scrubUrls } from "./reader.js";
 import { boot, parseTarget } from "./runtime.js";
@@ -13,6 +14,8 @@ import { LISTED, withUsdcPools } from "./usdc-pools.js";
 import { hyperliquid, secondPrices } from "./second-price.js";
 import { fmtHype } from "./util.js";
 import { ValueCalculator, type CompositeInfo } from "./value.js";
+
+export { largestSale };
 
 export interface Facts {
   isComposite: boolean;
@@ -77,29 +80,6 @@ export function judge(f: Facts, maxGapBps: number): { firstPrice: bigint | null;
 
 /** Token names and error texts come from strangers: no line breaks or terminal codes in what is printed. */
 export const printable = (s: string) => s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, "?");
-
-type Quote = (amount: bigint) => Promise<{ hype: bigint; impactBps: number } | null>;
-
-/** HYPE from the largest sale that moves the price less than `maxBps` (fees counted). Doubles, then narrows. */
-export async function largestSale(quote: Quote, start: bigint, maxBps: number): Promise<bigint | null> {
-  const first = await quote(start);
-  if (!first) return null;
-  if (first.impactBps >= maxBps) return 0n;
-  let low = start, best = first.hype, high = start * 2n;
-  const fits = async (n: bigint) => {
-    const q = await quote(n);
-    if (!q || q.impactBps >= maxBps) return false;
-    best = q.hype;
-    return true;
-  };
-  for (let i = 0; i < 24 && (await fits(high)); i++) [low, high] = [high, high * 2n];
-  for (let i = 0; i < 6; i++) {
-    const mid = (low + high) / 2n;
-    if (await fits(mid)) low = mid;
-    else high = mid;
-  }
-  return best;
-}
 
 const ONE = 10n ** 18n;
 const MAX_IMPACT_BPS = 500;
@@ -166,17 +146,15 @@ async function run(argv: readonly string[], env: NodeJS.ProcessEnv): Promise<num
     const isWhype = a.address.toLowerCase() === rt.resolved.whype.toLowerCase();
     let depthHype: bigint | null = null;
     if (amount > 0n && !isWhype) {
-      depthHype = await largestSale(async (n) => {
-        const r = await source.quoteSell(a.address, n);
-        return r.ok && r.priceImpactBps !== null ? { hype: r.amountHype, impactBps: r.priceImpactBps } : null;
-      }, amount, MAX_IMPACT_BPS);
+      // A failed read is "not measured" (which stops the check), never a small pool.
+      depthHype = await largestSale(probe((n) => source.quoteSell(a.address, n)), amount, MAX_IMPACT_BPS).catch(() => null);
     }
     legs.push({ symbol: printable(a.symbol), isHype: isWhype, asset: a.address, poolMidHype, second: s.ok ? { ok: true, hype: (amount * s.hypePerToken) / 10n ** BigInt(a.decimals) } : s, depthHype, hooked: hooked.has(a.address.toLowerCase()) });
   }
 
   const v = judge({ isComposite, broken: health.broken, frozen: health.frozen.map((i) => printable(info.assets[i]!.symbol)), harvestOk, mintCostHype: mint.totalHype, legs }, maxGapBps);
   console.log(`preflight  read-only  target=${target} host=${rt.host}  basket ${printable(info.symbol)} ${basket}  block ${health.block}`);
-  console.log(`One reading, not a trend. HYPE per share; "takes" = HYPE from the largest sale that moves that pool under ${MAX_IMPACT_BPS / 100}%.\n`);
+  console.log(`One reading, not a trend. HYPE per share; "takes" = HYPE from the largest sale that gets under ${MAX_IMPACT_BPS / 100}% less than that pool's price, fees included.\n`);
   for (const l of legs) {
     const second = l.second.ok ? fmtHype(l.second.hype, 6) : "none";
     console.log(`  ${l.symbol.padEnd(10)} pool ${fmtHype(l.poolMidHype, 6)}  HyperCore ${second}  takes ${l.depthHype === null ? "not measured" : fmtHype(l.depthHype, 2)}`);
