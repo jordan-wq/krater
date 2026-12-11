@@ -2,8 +2,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { encodeFunctionData, getAddress, parseAbi, parseAbiItem, parseEther, parseGwei, stringToHex, zeroAddress, type Abi, type Address, type Hex, type PublicClient } from "viem";
+import { encodeFunctionData, getAddress, keccak256, parseAbi, parseAbiItem, parseEther, parseGwei, stringToHex, zeroAddress, type Abi, type Address, type Hex, type PublicClient } from "viem";
 import { forkUrl, rpcUrl } from "./chains.js";
+import { CODEHASH_PINS } from "./codehashes.js";
 import { POUR, TransferStore, addressOf, blockAt, flags, makeList, readLogs, wholeNumber, type HolderList } from "./holders-cli.js";
 import { CHAIN_ID, PINNED, REGISTRY } from "./pinned.js";
 import { TIERS } from "./pricing/onchain.js";
@@ -186,6 +187,13 @@ export function worthOpening(budget: bigint, holders: number, gasPrice: bigint, 
 
 const firstLine = (e: unknown) => scrubUrls(String((e as Error).message).split("\n").slice(0, 2).join(" ")).slice(0, 300);
 
+/** The sale sends HYPE through Montra's zap, so its code must still be the code we saved (Montra's build guide). */
+export async function assertZapCode(client: PublicClient, zap: Address, pin: Hex = CODEHASH_PINS.compositeZap!): Promise<void> {
+  const code = await client.getCode({ address: zap });
+  if (!code || code === "0x") throw new Error(`the zap ${zap} has no code`);
+  if (keccak256(code) !== pin) throw new Error(`the zap ${zap} runs other code than we saved (a new zap or the wrong chain): review it, then update codehashes.ts`);
+}
+
 export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
   const out: Plan = { steps: [], alerts: [], notes: [] };
   const read = <T>(address: Address, abi: Abi, functionName: string, args: readonly unknown[] = []) => client.readContract({ address, abi, functionName, args } as never) as Promise<T>;
@@ -318,6 +326,7 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
 
     const basket = await pour<Address>("basket");
     const zap = await registered("compositeZap");
+    await assertZapCode(client, zap);
     const assets = await montra<Address[]>(basket, "assets");
     const trial = { account: bot, value: PLAY_MONEY / 2n, stateOverride: [{ address: bot, balance: PLAY_MONEY }] };
     const quote = async (shares: bigint) => {
