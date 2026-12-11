@@ -4,7 +4,7 @@ Krater turns Montra Composites (basket tokens on Elysium) into living index fund
 
 ## Read first
 1. `docs/HANDOFF.md` (where we are now, what is left, what waits on the founder)
-2. `docs/MISSION.md`
+2. `docs/MISSION.md` and `docs/VISION.md` (the founder's direction: the operating layer for Montra Composites)
 3. `docs/PRODUCT.md` (what we build, in what order)
 4. `docs/EXECUTION_PLAN.md` (phases and gates)
 5. `docs/MONTRA_BRIEF.md` and `docs/ELYSIUM_BRIEF.md` (how the platforms really work)

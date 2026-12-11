@@ -12,6 +12,7 @@ Read every session (`CLAUDE.md` imports this file). Rule: `CLAUDE.md`, "Update l
 | v1 write-up, draft posts, AI brief, this log | `phase-1` | Pushed at `3350f32`; nothing posted |
 
 ## Log (newest first, one line each)
+- 2026-12-11: Founder gave the vision; reworded and checked against the repo as `docs/VISION.md`. The founder's test list was cut off. Not reviewed. Committed locally, not pushed.
 - 2026-12-11: Founder picked next plan item 1 (cheaper-way buying). It needs filler contract work, not only the bot. Nothing built. Committed locally, not pushed.
 - 2026-12-11: Founder gave the next plan (`docs/NEXT_PLAN.md`), part of it to be worked on 2026-12-12. Nothing built. Committed locally, not pushed.
 - 2026-12-11: Pushed `phase-1` with the exit depth panel (`0ae5b10`) after the web production build passed (founder approved). Not live.
