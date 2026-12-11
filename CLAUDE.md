@@ -49,3 +49,12 @@ Note (checked 2026-12-11): `ITokenPrices` is a sample interface on `/docs/lendin
 - Keep the docs current (founder's rule). After any major change, before reporting it done, update `docs/HANDOFF.md` and any ADR, plan, product doc or README the change makes wrong. Major means: a stage moves, the founder decides something, contract behaviour changes, a review finishes, code is added or removed, or work is committed or pushed. Say what is untested or unreviewed.
 - Anything that moves funds gets failure-path tests and a `security-auditor` review.
 - Close each phase with the `krater-phase-gate` skill.
+
+## Update log (founder's rule, 2026-12-11)
+Every update and every thing being worked on goes into `docs/NOW.md`, however small. This is on top of the `docs/HANDOFF.md` rule above.
+- When you start something, add or update its row under "Being worked on".
+- Before reporting any change, finding or founder decision, add one dated line at the top of the log, and say if it is untested, unreviewed, uncommitted or unmerged.
+- Commit the line with the work it describes. Subagents report to the session that started them, which writes the line.
+- Keep it short, since every session loads it: remove finished rows, and keep the last 30 log lines (older ones stay in git).
+
+@docs/NOW.md
