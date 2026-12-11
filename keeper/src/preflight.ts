@@ -61,7 +61,7 @@ export function judge(f: Facts, maxGapBps: number): { firstPrice: bigint | null;
 type Quote = (amount: bigint) => Promise<{ hype: bigint; impactBps: number } | null>;
 
 /** HYPE from the largest sale that moves the price less than `maxBps` (fees counted). Doubles, then narrows. */
-export async function largestSale(quote: Quote, start: bigint, maxBps: number): Promise<bigint | null> {
+export async function largestSale(quote: Quote, start: bigint, maxBps: number, doublings = 24): Promise<bigint | null> {
   const first = await quote(start);
   if (!first) return null;
   if (first.impactBps >= maxBps) return 0n;
@@ -72,7 +72,7 @@ export async function largestSale(quote: Quote, start: bigint, maxBps: number): 
     best = q.hype;
     return true;
   };
-  for (let i = 0; i < 24 && (await fits(high)); i++) [low, high] = [high, high * 2n];
+  for (let i = 0; i < doublings && (await fits(high)); i++) [low, high] = [high, high * 2n];
   for (let i = 0; i < 6; i++) {
     const mid = (low + high) / 2n;
     if (await fits(mid)) low = mid;

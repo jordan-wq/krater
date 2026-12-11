@@ -10,7 +10,7 @@ const hype = (n: number) => (BigInt(n) * E).toString();
 
 const reading = (n: number, depth: number, over: Partial<TokenReading> = {}): TokenReading => ({
   address: A(n), symbol: `T${n}`, decimals: 18, status: "ok", why: null, depthWei: hype(depth), midWei: hype(1),
-  firstPool: `p${n}`, frozen: "no", paysRewards: false, gapBps: null, ...over,
+  firstPool: `p${n}`, route: null, frozen: "no", paysRewards: false, gapBps: null, ...over,
 });
 const failed = (n: number) => reading(n, 0, { status: "unknown", why: "timed out", depthWei: null, midWei: null });
 const day = (daysAgo: number, tokens: TokenReading[], shared: DayReading["shared"] = []): DayReading =>
