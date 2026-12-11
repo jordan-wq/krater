@@ -28,6 +28,12 @@ describe("the season basket check", () => {
     refuses(withLeg({ second: { ok: true, hype: (ONE * 104n) / 100n } }), /STOCK.*disagree/);
     refuses(withLeg({ second: { ok: true, hype: (ONE * 96n) / 100n } }), /STOCK.*disagree/);
   });
+  it("says so when a part is priced through a Nest pool", () => {
+    const v = judge(withLeg({ hooked: true }), 300);
+    expect(v.firstPrice).toBe(2n * ONE);
+    expect(v.warnings.join()).toMatch(/STOCK.*Nest/);
+  });
+  it("refuses a Nest pool price with nothing to compare it with", () => refuses(withLeg({ hooked: true, second: { ok: false, why: "no HyperCore market" } }), /STOCK.*Nest/));
   it("warns, but still suggests, when a part has only one price", () => {
     const v = judge(withLeg({ second: { ok: false, why: "no HyperCore market" } }), 300);
     expect(v.firstPrice).toBe(2n * ONE);

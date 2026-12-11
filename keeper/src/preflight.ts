@@ -9,9 +9,10 @@ import { REGISTRY } from "./pinned.js";
 import { reasonOf } from "./pricing/errors.js";
 import { scrubUrls } from "./reader.js";
 import { boot, parseTarget } from "./runtime.js";
+import { LISTED, withUsdcPools } from "./usdc-pools.js";
 import { hyperliquid, secondPrices } from "./second-price.js";
 import { fmtHype } from "./util.js";
-import type { CompositeInfo } from "./value.js";
+import { ValueCalculator, type CompositeInfo } from "./value.js";
 
 export interface Facts {
   isComposite: boolean;
@@ -29,6 +30,8 @@ export interface Facts {
     second: { ok: true; hype: bigint } | { ok: false; why: string };
     /** HYPE the largest sale within the price limit brings; null when it could not be quoted. */
     depthHype: bigint | null;
+    /** Priced through a Nest USDC pool: code we have not reviewed, that one wallet can change. */
+    hooked?: boolean;
   }[];
 }
 
@@ -41,6 +44,10 @@ export function judge(f: Facts, maxGapBps: number): { firstPrice: bigint | null;
   if (!f.harvestOk) problems.push("collecting its rewards fails, so every mint would fail");
   if (f.mintCostHype === null) problems.push("a part has no price");
   for (const l of f.legs) {
+    if (l.hooked) {
+      if (l.second.ok) warnings.push(`${l.symbol}: priced through a Nest pool that one wallet can change`);
+      else problems.push(`${l.symbol}: priced only through a Nest pool that one wallet can change, with nothing to compare`);
+    }
     if (l.poolMidHype === null) problems.push(`${l.symbol}: no pool price, so nothing to compare`);
     else if (!l.second.ok) warnings.push(`${l.symbol}: one price only (${l.second.why})`);
     else if (l.second.hype > 0n) {
@@ -115,13 +122,17 @@ async function run(argv: readonly string[], env: NodeJS.ProcessEnv): Promise<num
   };
   rt.source.setNames(Object.fromEntries(info.assets.map((a) => [a.address, a.symbol])));
 
+  const { stateView, addresses } = rt.resolved;
+  const source = withUsdcPools(rt.source, rt.reader, rt.resolved, { buys: true });
+  const calc = new ValueCalculator(rt.reader, { stateView, quoter: addresses.quoter, lens: addresses.lens }, source, 3);
+  const hooked = new Set(LISTED.map((l) => l.token.toLowerCase()));
   // Finding pools is slow and a quote on a block over 50 old (about 6 seconds) counts as stale, so look the pools up
   // first and give each price pass its own fresh block.
   for (const a of assets) await rt.source.assetPricing(a);
-  const health = await rt.calc.inspect(info, (await rt.reader.head()).number);
+  const health = await calc.inspect(info, (await rt.reader.head()).number);
   const fresh = async () => ({ ...health, block: (await rt.reader.head()).number });
-  const mint = await rt.calc.mintSide(info, await fresh(), ONE);
-  const redeem = await rt.calc.redeemSide(info, await fresh(), ONE);
+  const mint = await calc.mintSide(info, await fresh(), ONE);
+  const redeem = await calc.redeemSide(info, await fresh(), ONE);
   const harvestOk = info.claimMask === 0n || (await rt.reader.callSucceeds({ to: basket, data: encodeFunctionData({ abi: extraAbi, functionName: "harvest", args: [info.claimMask] }) }));
   const seconds = await secondPrices(rt.reader, hyperliquid, { router, whype: rt.resolved.whype, assets });
 
@@ -136,11 +147,11 @@ async function run(argv: readonly string[], env: NodeJS.ProcessEnv): Promise<num
     let depthHype: bigint | null = null;
     if (amount > 0n && !isWhype) {
       depthHype = await largestSale(async (n) => {
-        const r = await rt.source.quoteSell(a.address, n);
+        const r = await source.quoteSell(a.address, n);
         return r.ok && r.priceImpactBps !== null ? { hype: r.amountHype, impactBps: r.priceImpactBps } : null;
       }, amount, MAX_IMPACT_BPS);
     }
-    legs.push({ symbol: a.symbol, asset: a.address, poolMidHype, second: s.ok ? { ok: true, hype: (amount * s.hypePerToken) / 10n ** BigInt(a.decimals) } : s, depthHype });
+    legs.push({ symbol: a.symbol, asset: a.address, poolMidHype, second: s.ok ? { ok: true, hype: (amount * s.hypePerToken) / 10n ** BigInt(a.decimals) } : s, depthHype, hooked: hooked.has(a.address.toLowerCase()) });
   }
 
   const v = judge({ isComposite, broken: health.broken, frozen: health.frozen.map((i) => info.assets[i]!.symbol), harvestOk, mintCostHype: mint.totalHype, legs }, maxGapBps);

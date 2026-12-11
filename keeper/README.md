@@ -57,7 +57,7 @@ The target has no default: pass `--target fork|rpc` or set `KEEPER_TARGET`.
 ```
 npm run preflight -- --target rpc --basket 0x...
 ```
-Read-only. For each part it shows the pool's price, HyperCore's public price (`api.hyperliquid.xyz`, the one call this package makes outside the RPC) and how much the pool takes before the price moves 5%. It suggests a first price for `proposeBasket`, or refuses when a part has no price, the two prices differ by more than 3% (`--max-gap-bps`, a placeholder), a token looks frozen or rewards cannot be collected. One reading only. The same issuer may move both prices, and a pass says nothing about safety.
+Read-only. For each part it shows the pool's price, HyperCore's public price (`api.hyperliquid.xyz`, the one call this package makes outside the RPC) and how much the pool takes before the price moves 5%. It suggests a first price for `proposeBasket`, or refuses when a part has no price, the two prices differ by more than 3% (`--max-gap-bps`, a placeholder), a token looks frozen or rewards cannot be collected. Tokens sold through Nest USDC pools are priced there, with a warning; one with no HyperCore price is refused. One reading only. The same issuer may move both prices, and a pass says nothing about safety.
 
 ## Running the forks
 `anvil --fork-url https://rpc.elysium.kinetiq.xyz --chain-id 99901 --port 8546`, then once
