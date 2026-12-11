@@ -11,7 +11,7 @@ One row per branch, tool or planned thing. Rule: `CLAUDE.md`, "Names". Last chec
 | `claude/three-percent-fee` | Open pull request 12 | keep until it closes |
 | `claude/laughing-lamport-b1b7ff` | v1 write-up, merged into `phase-1` | delete |
 
-Nine older `claude/…` branches are fully inside `main` and waiting to be deleted.
+Deleted 2026-12-11 (founder's yes), all fully inside `main`. To bring one back: `git branch <name> <commit>`. `claude/` + `archive-first-site` af49549, `compute-value-and-logos` 5157532, `home-live-0373c4` 19cb9cc, `krater-split-and-burn` afea0d3, `launch-words` 6acc04f, `min-holding-100k` 4a9d55a, `notes-after-pr-6` 1e51393, `notes-after-pr-9` 172a6a7, `notice-and-headers` 1d78a10.
 
 ## Tools and contracts
 | Name | What it does | State |
