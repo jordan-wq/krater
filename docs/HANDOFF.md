@@ -205,9 +205,6 @@ Founder's decision, built the same day: `contracts/src/KraterPour.sol` and the h
 Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-06 through https://github.com/jordan-wq/krater/pull/1 (pot, bot removal, docs). `phase-1` was kept. Since then `phase-1` has the website preview (`6d0988e`), the launcher and pot change (`428058a`), the live-data website (`8561fda`) and the Vercel changes (`62438b7` and later). All were pushed on 2026-12-07. Merged into `main` on 2026-12-07 through https://github.com/jordan-wq/krater/pull/2 (`20efa9e`). `phase-1` was kept. Since then `phase-1` has `0051860` (basket prices, charts and activity, the KRATER season docs and fork tests) and the `KraterPour` contract with its list tool and practice bot, pushed. The new Home page is on `claude/home-live-0373c4`, made from `phase-1` at `5c74d27`; merged into `main` with these commits on 2026-12-07 through https://github.com/jordan-wq/krater/pull/3 (`0cecc2c`). `phase-1` was kept and does not have the new Home page.
 `marketing/` is another session's work and was left uncommitted. Ask the founder before each commit and push.
 
-## Write-ups (2026-12-11)
-`docs/KRATER_V1_AND_POSTS.md` (v1 in plain words, with draft posts, **nothing posted**) and `docs/AI_BRIEF.md` (for another AI). On branch `claude/laughing-lamport-b1b7ff`, not pushed or merged. Not reviewed; no tests were run for them.
-
 ## What else is in the repo
 | Piece | State |
 |---|---|

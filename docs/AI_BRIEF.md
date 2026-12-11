@@ -17,8 +17,7 @@ Not deployed, KRATER not launched, site not public. Stage: website and getting r
 | Ref | State on 2026-12-11 |
 |---|---|
 | `origin/main` (`76ca348`) | Merged work; a merge here redeploys the private site |
-| `origin/phase-1` (`e998d8b`) | The base of the branch holding this brief |
-| local `phase-1` (`13f7e05`) | 9 commits not pushed: launch path, no-audit decision, Montra research, doc-adherence rule, zap code check, basket pre-flight. The main checkout also had uncommitted edits by another session |
+| `phase-1` (pushed at `70f25e6`, then this brief merged locally) | Has the launch path, no-audit decision, Montra research, doc-adherence rule, zap code check and basket pre-flight |
 | `claude/practical-heyrovsky-0c3e52` (`10c2ce9`) | In development, not pushed, not reviewed as a whole: lending building blocks plan, depth tool design, plan and mix maths. Its worktree had uncommitted work on the measuring step |
 | `claude/three-percent-fee` | Open PR 12 (3% fee plan), undecided, not read for this brief |
 
