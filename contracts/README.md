@@ -10,7 +10,7 @@
 - `FeeSlot`: the part those three share, which brings their fees in.
 - `PourFiller`: makes basket shares and sells them to a running `KraterPour` sale in one transaction, or does nothing. No owner, holds nothing.
 
-Unaudited, not deployed, no deploy script.
+Unaudited, not deployed. Deploy steps: `script/Krater.s.sol` (four steps, each refuses to send without `--broadcast` and `KRATER_CONFIRM=yes`; read-only checks between them). Practice-run on a fork 2026-12-11; fork tests in `test/fork/KraterDeploy.fork.t.sol`.
 
 ## KraterPot in short
 | Call | Who | What |
