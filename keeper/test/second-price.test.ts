@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { secondPrices, type Info } from "../src/second-price.js";
-import { A, fakeReader, revert } from "./helpers.js";
+import { A, fakeReader, rateLimited, revert } from "./helpers.js";
 
 const ROUTER = A(0xaa), WHYPE = A(0xbb), TOKEN = A(1), L1 = A(0x101);
 const ONE = 10n ** 18n;
@@ -50,5 +50,14 @@ describe("the second price from HyperCore", () => {
   it("gives none for a wide spread", () => none(one(reader(), api(book("90", "110"))), /spread/));
   it("gives none for a thin book", () => none(one(reader(), api(book("99.9", "100.1", "0.01"))), /little to buy|depth/));
   it("gives none for an old answer", () => none(one(reader(), api(book("99.9", "100.1", "1000", NOW - 3_600_000))), /old/));
+  it("marks a lookup that failed apart from a token with no market", async () => {
+    const down = await one(reader(), async () => { throw new Error("down"); });
+    expect(down).toMatchObject({ ok: false, failed: true });
+    const rpc = await one(fakeReader({ handlers: { [`${TOKEN}:l1Address`]: () => rateLimited() } }));
+    expect(rpc).toMatchObject({ ok: false, failed: true });
+    const hype = await one(reader(), api(book("99.9", "100.1"), book("40", "60")));
+    expect(hype).toMatchObject({ ok: false, failed: true });
+    expect(await one(reader(A(2)))).not.toHaveProperty("failed");
+  });
   it("gives none when the API is down, without failing the run", () => none(one(reader(), async () => { throw new Error("down"); }), /down/));
 });

@@ -27,7 +27,9 @@ export interface Facts {
     asset: Address;
     /** The pool's mid value of this part of one share; null when it has no price. */
     poolMidHype: bigint | null;
-    second: { ok: true; hype: bigint } | { ok: false; why: string };
+    second: { ok: true; hype: bigint } | { ok: false; why: string; failed?: boolean };
+    /** HYPE itself: there is no pool to measure. */
+    isHype?: boolean;
     /** HYPE the largest sale within the price limit brings; null when it could not be quoted. */
     depthHype: bigint | null;
     /** Priced through a Nest USDC pool: code we have not reviewed, that one wallet can change. */
@@ -48,15 +50,33 @@ export function judge(f: Facts, maxGapBps: number): { firstPrice: bigint | null;
       if (l.second.ok) warnings.push(`${l.symbol}: priced through a Nest pool that one wallet can change`);
       else problems.push(`${l.symbol}: priced only through a Nest pool that one wallet can change, with nothing to compare`);
     }
+    if (!l.isHype && !l.depthHype) problems.push(`${l.symbol}: its pool takes no sale near its price, or that could not be measured`);
+    if (!l.second.ok && l.second.failed) problems.push(`${l.symbol}: the second price could not be looked up (${l.second.why}): run again`);
+    if (l.second.ok && l.second.hype <= 0n) problems.push(`${l.symbol}: the second price is zero`);
     if (l.poolMidHype === null) problems.push(`${l.symbol}: no pool price, so nothing to compare`);
-    else if (!l.second.ok) warnings.push(`${l.symbol}: one price only (${l.second.why})`);
-    else if (l.second.hype > 0n) {
+    else if (!l.second.ok) {
+      if (!l.second.failed) warnings.push(`${l.symbol}: one price only (${l.second.why})`);
+    } else if (l.second.hype > 0n) {
       const gap = Number(((l.poolMidHype - l.second.hype) * 10_000n) / l.second.hype);
       if (Math.abs(gap) > maxGapBps) problems.push(`${l.symbol}: the two prices disagree by ${(gap / 100).toFixed(2)}%`);
     }
   }
+  // The first price comes from buying quotes, so it is compared too: with the pool prices and with the second ones.
+  if (f.mintCostHype !== null && f.legs.every((l) => l.poolMidHype !== null)) {
+    const sides = [
+      ["pool prices", f.legs.reduce((s, l) => s + l.poolMidHype!, 0n)],
+      ["second prices", f.legs.reduce((s, l) => s + (l.second.ok ? l.second.hype : l.poolMidHype!), 0n)],
+    ] as const;
+    for (const [name, value] of sides) {
+      const gap = value > 0n ? Number(((f.mintCostHype - value) * 10_000n) / value) : Infinity;
+      if (Math.abs(gap) > maxGapBps) problems.push(`buying one share costs ${(gap / 100).toFixed(2)}% more than the ${name} add up to`);
+    }
+  }
   return { firstPrice: problems.length ? null : f.mintCostHype, problems, warnings };
 }
+
+/** Token names and error texts come from strangers: no line breaks or terminal codes in what is printed. */
+export const printable = (s: string) => s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, "?");
 
 type Quote = (amount: bigint) => Promise<{ hype: bigint; impactBps: number } | null>;
 
@@ -151,20 +171,20 @@ async function run(argv: readonly string[], env: NodeJS.ProcessEnv): Promise<num
         return r.ok && r.priceImpactBps !== null ? { hype: r.amountHype, impactBps: r.priceImpactBps } : null;
       }, amount, MAX_IMPACT_BPS);
     }
-    legs.push({ symbol: a.symbol, asset: a.address, poolMidHype, second: s.ok ? { ok: true, hype: (amount * s.hypePerToken) / 10n ** BigInt(a.decimals) } : s, depthHype, hooked: hooked.has(a.address.toLowerCase()) });
+    legs.push({ symbol: printable(a.symbol), isHype: isWhype, asset: a.address, poolMidHype, second: s.ok ? { ok: true, hype: (amount * s.hypePerToken) / 10n ** BigInt(a.decimals) } : s, depthHype, hooked: hooked.has(a.address.toLowerCase()) });
   }
 
-  const v = judge({ isComposite, broken: health.broken, frozen: health.frozen.map((i) => info.assets[i]!.symbol), harvestOk, mintCostHype: mint.totalHype, legs }, maxGapBps);
-  console.log(`preflight  read-only  target=${target} host=${rt.host}  basket ${info.symbol} ${basket}  block ${health.block}`);
+  const v = judge({ isComposite, broken: health.broken, frozen: health.frozen.map((i) => printable(info.assets[i]!.symbol)), harvestOk, mintCostHype: mint.totalHype, legs }, maxGapBps);
+  console.log(`preflight  read-only  target=${target} host=${rt.host}  basket ${printable(info.symbol)} ${basket}  block ${health.block}`);
   console.log(`One reading, not a trend. HYPE per share; "takes" = HYPE from the largest sale that moves that pool under ${MAX_IMPACT_BPS / 100}%.\n`);
   for (const l of legs) {
     const second = l.second.ok ? fmtHype(l.second.hype, 6) : "none";
     console.log(`  ${l.symbol.padEnd(10)} pool ${fmtHype(l.poolMidHype, 6)}  HyperCore ${second}  takes ${l.depthHype === null ? "not measured" : fmtHype(l.depthHype, 2)}`);
   }
   console.log(`\nBuying the parts of one share: ${fmtHype(mint.totalHype, 6)} HYPE   cashing them out: ${fmtHype(redeem.totalHype, 6)} HYPE`);
-  for (const r of new Set([...mint.legs, ...redeem.legs].filter((l) => l.status === "unpriceable").map((l) => `${l.symbol}: ${l.reason}`))) console.log(`NO PRICE ${r.slice(0, 200)}`);
-  for (const w of v.warnings) console.log(`WARNING  ${w}`);
-  for (const p of v.problems) console.log(`STOP     ${p}`);
+  for (const r of new Set([...mint.legs, ...redeem.legs].filter((l) => l.status === "unpriceable").map((l) => `${l.symbol}: ${l.reason}`))) console.log(printable(`NO PRICE ${r.slice(0, 200)}`));
+  for (const w of v.warnings) console.log(printable(`WARNING  ${w}`));
+  for (const p of v.problems) console.log(printable(`STOP     ${p}`));
   console.log(v.firstPrice === null ? "\nNo first price suggested." : `\nFirst price for proposeBasket: ${v.firstPrice} (${fmtHype(v.firstPrice, 6)} HYPE per share)`);
   await rt.recheck();
   return v.firstPrice === null ? 1 : 0;
@@ -174,7 +194,7 @@ export async function main(argv: readonly string[], env: NodeJS.ProcessEnv = pro
   try {
     return await run(argv, env);
   } catch (e) {
-    console.error(`REFUSED/FAILED: ${scrubUrls(reasonOf(e)).split("\n")[0]}`);
+    console.error(printable(`REFUSED/FAILED: ${scrubUrls(reasonOf(e)).split("\n")[0]}`));
     return 1;
   }
 }

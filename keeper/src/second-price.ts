@@ -2,10 +2,11 @@
 // never fills a missing one. It is not a price you can sell at from Elysium, and the same issuer may move both.
 import { parseAbi, parseUnits, type Address } from "viem";
 import { reasonOf } from "./pricing/errors.js";
-import type { Reader } from "./reader.js";
+import { isTransportError, type Reader } from "./reader.js";
 
 export type Info = (body: { type: string; coin?: string }) => Promise<unknown>;
-export type Second = { ok: true; hypePerToken: bigint } | { ok: false; why: string };
+/** `failed`: the lookup itself did not work, so it is not known whether there is a second price. */
+export type Second = { ok: true; hypePerToken: bigint } | { ok: false; why: string; failed?: boolean };
 
 // PLACEHOLDERS, not calibrated: when a HyperCore book is too poor to compare with.
 const MAX_SPREAD_BPS = 100n;
@@ -67,7 +68,7 @@ export async function secondPrices(r: Reader, info: Info, o: { router: Address; 
     try {
       l1 = (await r.read({ address: asset, abi: tokenAbi, functionName: "l1Address" })) as Address;
     } catch (e) {
-      set({ ok: false, why: `no bridge address (${reasonOf(e)})` });
+      set(isTransportError(e) ? { ok: false, why: reasonOf(e), failed: true } : { ok: false, why: `no bridge address (${reasonOf(e)})` });
       continue;
     }
     try {
@@ -80,13 +81,13 @@ export async function secondPrices(r: Reader, info: Info, o: { router: Address; 
       const listed = meta.tokens.find((t) => t.evmContract?.address.toLowerCase() === l1.toLowerCase());
       const coin = listed && usdc(listed.index);
       if (!coin) set({ ok: false, why: "no HyperCore market" });
-      else if (typeof hype === "string") set({ ok: false, why: `HYPE: ${hype}` });
+      else if (typeof hype === "string") set({ ok: false, why: `HYPE: ${hype}`, failed: true });
       else {
         const mid = await midUsd(info, coin, now);
         set(typeof mid === "string" ? { ok: false, why: mid } : { ok: true, hypePerToken: (mid * ONE) / hype });
       }
     } catch (e) {
-      set({ ok: false, why: reasonOf(e) });
+      set({ ok: false, why: reasonOf(e), failed: true });
     }
   }
   return out;
