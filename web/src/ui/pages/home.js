@@ -15,6 +15,7 @@ export const homeLinks = ({ krater, roadmap, launches }) => [
   ...(krater ? krater.nav : []),
   ...(launches ? [launches.nav] : []),
   ...(roadmap ? [roadmap.nav] : []),
+  ['build', 'How it is built'],
   ['activity', 'Activity'],
   ['check', 'Check it'],
 ];
@@ -36,7 +37,7 @@ const hero = (krater, launches) => `
     ${scene('hero')}
     <h1 id="hero-title">${lines(krater ? krater.title : ['See what', 'is <em>inside</em>.'])}</h1>
     <div class="hero-copy">
-      ${launches ? launches.heroTag : ''}
+      ${krater ? krater.heroTag : launches ? launches.heroTag : ''}
       <p>${krater ? krater.heroText : 'A basket share holds several tokens at once. Krater shows what each Montra basket holds, its price and its history.'}</p>
       <div class="btn-row">
         <a class="btn" href="#baskets">Explore baskets</a>
@@ -58,6 +59,52 @@ const baskets = `
     <div data-live="home-baskets"></div>
     <p class="foot-note">Read from the chain. Changes and charts are in HYPE. Dollar figures are about right, not exact: they use the price of HYPE in one HYPE/USDC pool. The value inside is what selling the tokens would bring now, after fees, and the pool price can be above or below it. Past prices say nothing about future ones.</p>
     <p class="foot-note">Stock tokens are not the stocks, and their issuers can freeze them. Krater does not represent the companies whose names and logos are shown, and none of them endorses Montra or Krater.</p>
+  </section>
+`;
+
+// What runs today, what is built, what comes next, and what it all stands on. Sources: docs/KRATER.md and
+// docs/REFERENCE.md (Montra, Elysium, "Speed"). Every line must stay true; say "not live" until it is.
+const build = (krater) => `
+  <section id="build" class="wrap section build" aria-labelledby="build-title">
+    <div class="head"><h2 id="build-title">How it is&nbsp;built.</h2>
+      <p>Krater runs on Elysium and builds on Montra’s baskets and their Uniswap v4 pools. It does not copy them or open pools of its own. Here is what runs today, what comes next, and the parts underneath.</p></div>
+    <div class="build-grid">
+      <article class="panel build-card">
+        <p class="when"><span class="tag tag-live">Live on this site</span></p>
+        <h3>Basket figures</h3>
+        <ul>
+          <li>What one share of each basket holds, asked from the basket itself with Montra’s <code>previewRedeem</code>.</li>
+          <li>Each token is priced by what selling it would bring now, from a pool quote. Never from the basket’s own pool.</li>
+          <li>All prices are read together at one block, about every 3 seconds, so every figure is from the same moment.</li>
+          <li>Before showing anything, the site checks each Montra contract’s code against the known version.</li>
+          <li>If any token has no usable price, there is no total. Old readings are marked old.</li>
+          <li>Trades, mints and redeems come straight from the chain’s event logs.</li>
+        </ul>
+      </article>
+      ${krater ? krater.build.card : ''}
+      <article class="panel build-card">
+        <p class="when"><span class="tag tag-soon">Planned</span></p>
+        <h3>What comes next, in order</h3>
+        <ol>
+          <li><b>Cheaper buying.</b> Compare a basket’s pool with minting new shares through Montra’s <code>zapIn</code>, take whichever gives more shares per HYPE, and show the gap.</li>
+          <li><b>Value and exit depth.</b> Our CompositeValuer prices a share from what it redeems for, and gives no value if any token has no price. Built and tested, not deployed. A panel showing how much could really be sold is built, not live.</li>
+          <li><b>A smoother exit.</b> Collect waiting rewards, leave through <code>zapOut</code> or <code>redeem</code>, turn WHYPE back into HYPE, and skip a frozen token, saying first that its slice is lost.</li>
+          <li><b>Vaults and borrowing against baskets.</b> Later. Each needs its own go-ahead first.</li>
+        </ol>
+        <p class="build-note">No dates. Each step starts when the one before it works, and plans can change.</p>
+      </article>
+    </div>
+    <h3 class="build-sub">The parts underneath</h3>
+    <dl class="build-parts">
+      <div><dt>Elysium</dt><dd>The chain Krater runs on (chain 99901), connected to Hyperliquid. New blocks every 100 to 200 ms, fees paid in HYPE.</dd></div>
+      <div><dt>Montra baskets</dt><dd>One share holds a fixed set of tokens. Anyone can mint or redeem. Recipes never change, and there is no owner, fee or pause.</dd></div>
+      <div><dt>Montra’s zap</dt><dd>Buys or sells a whole basket for HYPE in one step (<code>zapIn</code>, <code>zapOut</code>).</dd></div>
+      <div><dt>Uniswap v4</dt><dd>The pools where baskets and Montra tokens trade.</dd></div>
+      <div><dt>WHYPE</dt><dd>Wrapped HYPE. Redeeming a basket pays WHYPE, which turns back into HYPE one for one.</dd></div>
+      <div><dt>Multicall3</dt><dd>Reads many figures in one call at one block. The site uses it only if its code matches the published version.</dd></div>
+      ${krater ? krater.build.parts : ''}
+      <div><dt>HyperCore</dt><dd>Hyperliquid’s order books. Not open to Elysium contracts yet. If it opens, prices from it would go in a separate part that stops when its data is old. On hold.</dd></div>
+    </dl>
   </section>
 `;
 
@@ -88,7 +135,7 @@ const closing = `
 
 export const renderHomeView = ({ krater, roadmap, launches }) => `
   <div class="home">
-    ${hero(krater, launches)}${numbers}${baskets}${krater ? krater.render() : ''}${launches ? launches.render() : ''}${roadmap ? roadmap.render(krater) : ''}${activity}${check(krater)}${closing}
+    ${hero(krater, launches)}${numbers}${baskets}${krater ? krater.render() : ''}${launches ? launches.render() : ''}${roadmap ? roadmap.render(krater) : ''}${build(krater)}${activity}${check(krater)}${closing}
   </div>
 `;
 

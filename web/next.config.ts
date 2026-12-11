@@ -33,6 +33,14 @@ export default {
     for (const [name, isOff] of Object.entries(off)) {
       if (isOff) config.resolve.alias[resolve(`src/ui/planned/${name}.js`)] = resolve('src/ui/planned/off.js');
     }
+    // `homeOnly`: every page but Home, the sample kraters and their table become the In development page,
+    // so their words never reach a visitor's browser either.
+    if (SITE.homeOnly) {
+      const pages = ['basket', 'design-system', 'docs', 'explore', 'how-it-works', 'krater', 'launch-detail', 'launch-form', 'portfolio', 'risks', 'status'];
+      for (const file of [...pages.map((p) => `src/ui/pages/${p}.js`), 'src/ui/sample-data.js', 'src/ui/shared/kraters-table.js']) {
+        config.resolve.alias[resolve(file)] = resolve('src/ui/pages/in-development.js');
+      }
+    }
     if (isServer) {
       // The keeper finds its data files with `new URL(path, import.meta.url)`. Leave that to Node, not the bundler.
       config.module.parser = { ...config.module.parser, javascript: { ...config.module.parser?.javascript, url: false } };

@@ -40,7 +40,9 @@ Settings in `src/site.js`: `showKrater`, `showRoadmap`, `showLaunches` (next sec
 
 ### Planned parts
 
-**These words are written for launch day. KRATER does not exist yet (founder's choice, 2026-12-08).** Before anyone outside the team sees the site, go through `docs/NOW.md`.
+**KRATER does not exist yet. Home says its launch is coming soon (founder, 2026-12-11).** Every line must stay true.
+
+**Home only (`homeOnly` in `src/site.js`, on since 2026-12-11).** Home is the only open page. `next.config.ts` swaps every other page, the sample kraters, their table and the made-up wallet history for `src/ui/pages/in-development.js`, so their words are not in the files visitors download. Set it to `false` on your own computer to work on those pages. Home's "How it is built" part (in `src/ui/pages/home.js`, KRATER's lines in `krater.js`) lists what is live, built and planned.
 
 The words and code are three files in `src/ui/planned/`: `krater.js` (headline, holding, fees, seasons, what people must trust, its FAQ in Docs), `launches.js` (open launches, coming soon) and `roadmap.js`. Two more switches in `src/site.js` stay `false` until the real thing is built: `showWallet` (wallet button and Portfolio) and `openLaunches` (sending the launch form).
 

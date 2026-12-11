@@ -12,9 +12,9 @@ export default {
     return `
       <section id="roadmap" class="wrap section roadmap" aria-labelledby="roadmap-title">
         <div class="head"><h2 id="roadmap-title">Where we are&nbsp;going.</h2><p>Open launches come next. No dates: each step starts when the one before it works, and plans can change.</p></div>
-        <ol style="--steps:${steps.length}">${steps.map((s, i) => `<li${i === 0 ? ' class="is-now"' : ''}><p class="when">${s[0]}${s === LAUNCH ? ` ${SOON}` : ''}</p><h3>${s[1]}</h3><p>${s[2]}</p></li>`).join('')}</ol>
+        <ol style="--steps:${steps.length}">${steps.map((s, i) => `<li${i === 0 ? ' class="is-now"' : ''}><p class="when">${s[0]}${s === LAUNCH || s === krater?.roadmap.now ? ` ${SOON}` : ''}</p><h3>${s[1]}</h3><p>${s[2]}</p></li>`).join('')}</ol>
         ${krater ? `<p class="risk roadmap-risk">${krater.risk}</p>` : ''}
-        <div class="wont"><h3>What we will not do</h3><p>No presale. No hidden team wallets. No promises about prices. Contracts are not audited yet, and an outside audit comes before any contract of ours holds people’s tokens.</p></div>
+        <div class="wont"><h3>What we will not do</h3><p>No presale. No hidden team wallets. No promises about prices.</p></div>
       </section>
     `;
   },

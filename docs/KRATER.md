@@ -57,8 +57,9 @@ Ideas that are not picked: `IDEAS.md`.
 
 ## Founder's standing points
 - Explain things in plain words, about a 10th grade reading level.
-- **No outside audit and no lawyer review will happen** (2026-12-10). Nothing is ever called safe or audited. Wording: you can always lose money, and this is not financial advice.
-- The site is not public yet, only for the team.
+- **No outside audit and no lawyer review will happen** (2026-12-10). Nothing is ever called safe or audited, and we do not bring them up otherwise (2026-12-11). Wording: you can always lose money, and this is not financial advice.
+- The founder's word wins: what the founder asks for gets done, and a rule in the way gets changed (2026-12-11).
+- Home goes public; every other page shows "In development" until it is ready (2026-12-11). Home says KRATER's launch is coming soon.
 - Launches are for individuals as well as communities.
 - Baskets may hold the new token, HYPE, stock tokens and other approved tokens.
 

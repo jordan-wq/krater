@@ -20,9 +20,9 @@ Platform facts were researched on 2026-12-06. Re-check anything time-sensitive (
 - Contract addresses come only from Montra's on-chain registry (`0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7`), Kinetiq's contract-addresses page or Uniswap's deployment registry. Never from third-party repos or the Montra API.
 - Do not copy code from BUSL-licensed or unlicensed repos (see `docs/REFERENCE.md`, "Prior art"). Re-implement patterns from scratch.
 - No token presale, airdrop promises or revenue-share promises.
-- **No outside audit and no lawyer review will happen** (founder, 2026-12-10). Say that you can lose money and that this is not financial advice.
+- **No outside audit and no lawyer review will happen** (founder, 2026-12-10). Do not bring either up, and do not suggest site, doc or post changes about them (founder, 2026-12-11). Say that you can lose money and that this is not financial advice.
 - Explain things to the founder in plain words, about a 10th grade reading level.
-- Never claim a property (safe, audited, guaranteed, risk-free) that a test or audit does not support.
+- Never claim a property (safe, audited, guaranteed, risk-free) that a test does not support.
 - Ask before installing global tools or running remote install scripts.
 
 ## Strict Montra & Elysium doc-adherence rule
@@ -54,6 +54,7 @@ Applies in every session that does git or GitHub work, or adds or plans somethin
 `contracts/` `keeper/` `web/` `docs/` `deployments/`
 
 ## Working method
+- **The founder's word wins** (founder, 2026-12-11). When the founder asks for something, do it. Do not make up rules of your own. If a written rule is in the way, say which one in a line and change it.
 - Delegate to `.claude/agents/`. `product-lead` owns scope; `montra-integrator` owns anything touching Montra contracts.
 - Record significant choices in `docs/adr/`.
 - Keep the docs current (founder's rule). **There are three main docs, a launch list (`docs/LAUNCH_ROADBLOCKS.md`: what stops the launch, its money and checklist) and an ideas list (`docs/IDEAS.md`: unapproved ideas only, never plan from it); do not add more without the founder's say:** `docs/NOW.md` (state and plans), `docs/KRATER.md` (direction and decisions about it), `docs/REFERENCE.md` (facts and risks). After any major change, before reporting it done, update whichever of them, ADR or README the change makes wrong. Each fact lives in one place. Major means: a stage moves, the founder decides something, contract behaviour changes, a review finishes, code is added or removed, or work is committed or pushed. Say what is untested or unreviewed.
