@@ -15,7 +15,7 @@
 - **Do not start until the pre-flight (`keeper/src/preflight.ts`, `second-price.ts`) is committed to `phase-1`.** Branch from there. If their signatures differ from the ones below, follow the committed code and note it in the commit.
 - Read-only: no wallet, key, signing or transaction code. `assertDryRun` applies (it runs inside `boot`).
 - No new Montra or Elysium interface; anything missing is flagged `UNVERIFIED` and asked about (`CLAUDE.md`, doc-adherence rule).
-- Settings (placeholders): price move `500` bps; window `14` days; readings needed `7`; most in one token `4000` bps; fewest tokens `3`; smallest depth `25` HYPE.
+- Settings (placeholders): price move `500` bps; window `14` days; readings needed `7`; most in one token `4000` bps; fewest tokens `3`; smallest weight for a part `100` bps; smallest depth `25` HYPE.
 - A failed read is `unknown`, never `0`. A reading file is never overwritten.
 - No output may call a token or mix safe, audited or recommended to buy. Every report ends: `One method, unaudited. Pools change. You can lose money. Not financial advice.`
 - Pushing, creating the `depth-data` branch and merging to `main` each need the founder's approval in chat.
@@ -109,7 +109,7 @@ export function amounts(parts: { token: Candidate; weightBps: number }[], shareW
   - `oneOf allows only one of the listed`: with HYPE and KNTQ listed, never both.
   - `amounts are ascending by address and at least 1e6`: an 8-decimal token with `midWei` 50 HYPE at 300 bps raises `shareWei` above `1e18` until its units reach `1_000_000n`.
 - [ ] **Step 2: Run** `npx vitest run test/depth-mix.test.ts`. Expected: FAIL, module not found.
-- [ ] **Step 3: Implement.** For a capacity `C`, a token may weigh `min(4000, depth × 10000 / C)` bps (4000 for no limit); tokens with the same `pool` in `shared` may weigh `min(their sum, sharedDepth × 10000 / C)` together. `C` fits when the total reaches 10000. Binary search the largest fitting `C` to within 0.1 HYPE, then fill weights from the largest allowance down; if fewer than 3 parts result, rerun with the cap at 3333. `oneOf`: run once per listed token with the others removed, keep the largest capacity. A shared pool whose depth was never read limits its members to the smallest of their depths. `units_i = shareWei × weight_i × 10^decimals_i / (10000 × midWei_i)`, rounded down.
+- [ ] **Step 3: Implement.** For a capacity `C`, a token may weigh `min(4000, depth × 10000 / C)` bps (4000 for no limit); tokens with the same `pool` in `shared` may weigh `min(their sum, sharedDepth × 10000 / C)` together. `C` fits when the total reaches 10000. Binary search the largest fitting `C` to within 0.1 HYPE, then fill weights from the largest allowance down. A mix has at most 16 parts (Montra's limit) and no part under 100 bps: skip a token that can take less, and if the remainder is under 100, give one more token 100 and take the difference from an earlier part. The 4000 cap already means at least 3 parts. `oneOf`: run once per listed token with the others removed, keep the largest capacity. A shared pool whose depth was never read limits its members to the smallest of their depths. `units_i = shareWei × weight_i × 10^decimals_i / (10000 × midWei_i)`, rounded down.
 - [ ] **Step 4: Run** the tests (PASS) and `npm run typecheck`.
 - [ ] **Step 5: Commit** `feat(keeper): suggest basket mixes from measured depth`.
 

@@ -49,6 +49,7 @@ One small file per day: `data/depth/YYYY-MM-DD.json`. No database. A second run 
 | Price move counted | 5% |
 | Window, and readings needed | 14 days, 7 |
 | Most of a basket in one token | 40% |
+| Smallest share for a part | 1% |
 | Fewest tokens in a basket | 3 |
 | Smallest depth for a token to be used | 25 HYPE |
 

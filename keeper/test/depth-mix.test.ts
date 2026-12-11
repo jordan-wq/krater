@@ -122,6 +122,18 @@ describe("bestMix", () => {
     expect(weights(m).reduce((a, b) => a + b, 0)).toBe(10_000);
   });
 
+  it("no part is under 1%", () => {
+    const c = [cand(1, 4000, { pool: "s" }), cand(2, 4000, { pool: "s" }), cand(3, 4000), cand(4, 1999)];
+    const m = bestMix(c, new Map([["s", 4001n * E]]))!;
+    expect(m.capacityWei).toBe(10_000n * E);
+    expect(Math.min(...weights(m))).toBeGreaterThanOrEqual(100);
+    expect(Math.max(...weights(m))).toBeLessThanOrEqual(4000);
+    expect(weights(m).reduce((a, b) => a + b, 0)).toBe(10_000);
+    for (const p of m.parts) expect((m.capacityWei * BigInt(p.weightBps)) / 10_000n).toBeLessThanOrEqual(p.token.depthWei!);
+    const behind = m.parts.filter((p) => p.token.pool === "s").reduce((a, p) => a + p.weightBps, 0);
+    expect((m.capacityWei * BigInt(behind)) / 10_000n).toBeLessThanOrEqual(4001n * E);
+  });
+
   it("never more than 16 tokens, Montra's most", () => {
     const m = bestMix(Array.from({ length: 30 }, (_, i) => cand(i + 1, 100)), none)!;
     expect(m.parts).toHaveLength(16);

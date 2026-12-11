@@ -4,7 +4,7 @@
 If it disagrees with the code or `git log`, trust those and fix this file.
 
 ## Depth tool (2026-12-11)
-Task 2 of 3 (`docs/superpowers/plans/2026-12-11-depth-tool.md`) is built: the mix maths in `keeper/src/depth/mix.ts`, unit tests only, **not reviewed**. `measure.ts` holds only the reading types. Measuring (task 1, waits for the pre-flight to be committed), the commands and the daily timer (task 3) are not built, so it suggests nothing yet. It adds Montra's 16-token limit, which the plan missed, and drops the plan's 3333 rerun, which could never run. With more than 16 tokens and shared pools, the capacity found may be below the true largest.
+Task 2 of 3 (`docs/superpowers/plans/2026-12-11-depth-tool.md`) is built: the mix maths in `keeper/src/depth/mix.ts`, unit tests only, **not reviewed**. `measure.ts` holds only the reading types. Measuring (task 1, waits for the pre-flight to be committed), the commands and the daily timer (task 3) are not built, so it suggests nothing yet. A mix has at most 16 tokens (Montra's limit) and no part under 1%.
 
 ## Where we stopped (2026-12-09 night)
 **Done today, all committed on `phase-1`, nothing pushed (40 commits ahead of `origin/phase-1`):** merged `main` into `phase-1`; sanity check (tests green, no secrets, site text matches contracts); website review items fixed (old figures, Risks claims, token addresses, fake samples, a script rule that still allows inline scripts); what the Nest USDC-pool hooks are (one wallet can change them, EQNVDA differs); research on Elysium and Montra features (`docs/FEATURE_OPPORTUNITIES.md`); own chain reader steps 1 to 3 (off by default, see "Own reader"); Elysium testnet facts. Fork tests need anvil pinned to block 18668106.

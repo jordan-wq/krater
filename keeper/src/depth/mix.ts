@@ -8,6 +8,8 @@ const MIN_READINGS = 7;
 // 4000 bps in one token also means at least 3 tokens: two reach only 8000.
 const MAX_BPS = 4000n;
 const MIN_DEPTH_WEI = 25n * 10n ** 18n;
+// A tinier part would force a very large share to reach MIN_UNITS.
+const MIN_BPS = 100n;
 // Montra's limits for one recipe (docs/MONTRA_BRIEF.md, "Composites").
 const MAX_TOKENS = 16;
 const MIN_UNITS = 1_000_000n;
@@ -81,25 +83,47 @@ const allowance = (c: Candidate, capacity: bigint): bigint =>
 /** Weights adding to 10000 for this capacity, largest first, or null if the tokens cannot take it. */
 function fill(c: Candidate[], shared: Map<string, bigint>, capacity: bigint): Part[] | null {
   const room = new Map([...shared].map(([pool, depth]) => [pool, (depth * BPS) / capacity]));
+  const usable = (t: Candidate, freed = 0n): bigint => {
+    const inPool = room.get(t.pool ?? "");
+    return min(allowance(t, capacity), inPool === undefined ? BPS : inPool + freed);
+  };
   const waiting = [...c];
   const parts: Part[] = [];
   let left = BPS;
-  while (left > 0n && parts.length < MAX_TOKENS) {
-    let best = -1;
-    let weight = 0n;
-    waiting.forEach((t, i) => {
-      const w = min(allowance(t, capacity), room.get(t.pool ?? "") ?? BPS);
-      if (w > weight) [best, weight] = [i, w];
-    });
-    if (best < 0) break;
-    const token = waiting.splice(best, 1)[0]!;
-    weight = min(weight, left);
+  const add = (token: Candidate, weight: bigint) => {
     left -= weight;
     const pool = token.pool ?? "";
     if (room.has(pool)) room.set(pool, room.get(pool)! - weight);
     parts.push({ token, weightBps: Number(weight) });
+  };
+  while (left >= MIN_BPS && parts.length < MAX_TOKENS) {
+    let best = -1;
+    let weight = MIN_BPS - 1n;
+    waiting.forEach((t, i) => {
+      const w = usable(t);
+      if (w > weight) [best, weight] = [i, w];
+    });
+    if (best < 0) return null;
+    add(waiting.splice(best, 1)[0]!, min(weight, left));
   }
-  return left === 0n ? parts : null;
+  if (left === 0n) return parts;
+  if (left >= MIN_BPS || parts.length >= MAX_TOKENS) return null;
+
+  // The remainder is under the floor: give one more token the floor and take the difference from an earlier part.
+  const short = MIN_BPS - left;
+  for (const donor of parts) {
+    if (BigInt(donor.weightBps) - short < MIN_BPS) continue;
+    // Taking from a part in the same shared pool also frees room there.
+    const next = waiting.find((t) => usable(t, t.pool === donor.token.pool ? short : 0n) >= MIN_BPS);
+    if (!next) continue;
+    donor.weightBps -= Number(short);
+    left += short;
+    const pool = donor.token.pool ?? "";
+    if (room.has(pool)) room.set(pool, room.get(pool)! + short);
+    add(next, MIN_BPS);
+    return parts;
+  }
+  return null;
 }
 
 /** Names of the depths that stop the capacity going higher. */
