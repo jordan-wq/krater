@@ -1,6 +1,6 @@
 # Depth tool: pick basket tokens by how much their pools can take
 
-Written 2026-12-11. **Approved by the founder in chat on 2026-12-11, with the daily run on GitHub. Nothing built.** Build plan: `docs/superpowers/plans/2026-12-11-depth-tool.md`. The approval does not cover pushing or merging. It is unaudited code that reads the chain and sends nothing. A deep pool today can be empty tomorrow. People can lose money. Not financial advice.
+Written 2026-12-11. **Approved by the founder in chat on 2026-12-11, with the daily run on GitHub. Only the mix maths is built (unreviewed; see `docs/HANDOFF.md`).** Build plan: `docs/superpowers/plans/2026-12-11-depth-tool.md`. The approval does not cover pushing or merging. It is unaudited code that reads the chain and sends nothing. A deep pool today can be empty tomorrow. People can lose money. Not financial advice.
 
 ## Why
 The founder wants baskets with the deepest pools, so bigger ideas can follow later. A basket can only be sold as well as the tokens inside it, so we choose tokens and amounts from measured depth. This also gives launch path phase 3 its "selection rules from data".
