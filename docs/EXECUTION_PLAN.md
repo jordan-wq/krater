@@ -2,6 +2,8 @@
 
 Estimates are guesses for one founder with Claude Code, not commitments.
 
+**Changed 2026-12-11 (founder):** v1 is just launching KRATER (S2 to S5). Everything else, including collateral and lending below, is v2 backlog: `docs/KRATER_V1_FOCUS.md`.
+
 **Changed 2026-12-06 (ADR 0006):** Krater Eruption comes first. Phases 1 and 1b are paused where they stood, and their gates are not closed.
 
 **Changed 2026-12-07 (founder):** KRATER and its first season basket come before open launches. E5 and the pot's part of E6 wait until after S5.

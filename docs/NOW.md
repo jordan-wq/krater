@@ -5,13 +5,12 @@ Read every session (`CLAUDE.md` imports this file). Rule: `CLAUDE.md`, "Update l
 ## Being worked on
 | What | Where | State (2026-12-11) |
 |---|---|---|
-| Next plan item 1: cheaper-way buying (start 2026-12-12) | `docs/NEXT_PLAN.md` | Picked, not started |
-| Launching KRATER | `docs/KRATER_LAUNCH_PATH.md` (on `phase-1`) | Not deployed, not launched, site private |
-| Basket check before naming a season basket | `phase-1` | Pushed at `70f25e6`; reviewed once and fixed, fixes not re-reviewed |
-| Depth tool and lending building blocks plan | `claude/practical-heyrovsky-0c3e52` | In development, not reviewed as a whole |
-| v1 write-up, draft posts, AI brief, this log | `phase-1` | Pushed at `3350f32`; nothing posted |
+| **v1: launching KRATER** | `docs/KRATER_V1_FOCUS.md` | Not ready: no deploy script, bot cannot send, decisions open |
+| Next plan item 1: cheaper-way buying | `docs/NEXT_PLAN.md` | Picked, not started; not needed to launch |
+| Depth tool and lending design (v2) | `claude/practical-heyrovsky-0c3e52` | Unreviewed, only on this computer, waits on the founder |
 
 ## Log (newest first, one line each)
+- 2026-12-11: Founder: v1 is just KRATER, everything else v2. Wrote `docs/KRATER_V1_FOCUS.md`, rewrote `README.md`, tidied the notes. All tests listed there run. Pushed to `phase-1`.
 - 2026-12-11: Founder gave the vision; reworded and checked against the repo as `docs/VISION.md`. The founder's test list was cut off. Not reviewed. Committed locally, not pushed.
 - 2026-12-11: Founder picked next plan item 1 (cheaper-way buying). It needs filler contract work, not only the bot. Nothing built. Committed locally, not pushed.
 - 2026-12-11: Founder gave the next plan (`docs/NEXT_PLAN.md`), part of it to be worked on 2026-12-12. Nothing built. Committed locally, not pushed.

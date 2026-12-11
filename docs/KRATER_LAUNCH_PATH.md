@@ -5,6 +5,9 @@ Written 2026-12-10. Ties together `docs/EXECUTION_PLAN.md` (S1 to S5), `docs/LAU
 **Who:** F = founder, C = Claude. **Gate** = what must be true before the next phase.
 
 ## 0. Decisions only the founder can make
+- [ ] F: KRATER's fee, 2% or 3% (PR 12 records 3% on 2026-12-08, never merged), and the anti-snipe window.
+- [ ] F: cash out and convert buttons in v1, or not (decides whether v1 needs a wallet).
+- [ ] F: the bot's working money and its per-buy and daily limits.
 - [ ] F: reader hosting and database (`docs/superpowers/specs/2026-12-09-own-reader-design.md`, step 4).
 - [ ] F: builder code or not (earns on others' launches only; clashes with "no fees first version").
 - [ ] F: Alchemy plan (credits need pay-as-you-go: check expiry, set a spending cap and alerts first).
@@ -27,6 +30,7 @@ Written 2026-12-10. Ties together `docs/EXECUTION_PLAN.md` (S1 to S5), `docs/LAU
 - [ ] C: re-check the token list and pool depth right before deploy (EQTSLA was too thin on 2026-12-09).
 
 ## 4. Contracts ready to deploy
+- [ ] C: write the deploy script. **There is none yet** (checked 2026-12-11).
 - [ ] C: deploy script and constructor settings checked against ADR 0007 and 0008 (80/10/9/1, 100,000 KRATER minimum, 12 hours, 6 hours of sale, buys every 25 minutes).
 - [ ] C: full rehearsal on a fork, all failure paths, then `security-auditor` re-review of any change.
 - [ ] C: fork tests run at the pinned block (18668106) and once more at a current block, with the difference explained.

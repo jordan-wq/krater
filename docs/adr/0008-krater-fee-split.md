@@ -1,5 +1,7 @@
 # ADR 0008: KRATER's fee split
 
+**Superseded the same day by `0008-split-and-fast-buying.md`**, which has what was built. Kept as the first decision note. Its "not built" and 10,000 minimum lines are out of date.
+
 **Status: decided by the founder, 2026-12-08. Not built in full, not tested in this shape, no lawyer's answer.** KRATER does not exist.
 
 ## Decision
