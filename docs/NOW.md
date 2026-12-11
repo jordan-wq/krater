@@ -11,5 +11,6 @@ Read every session (`CLAUDE.md` imports this file). Rule: `CLAUDE.md`, "Update l
 | v1 write-up, draft posts, AI brief, this log | `claude/laughing-lamport-b1b7ff` | Committed, not pushed or merged; nothing posted |
 
 ## Log (newest first, one line each)
+- 2026-12-11: Founder approved merging `claude/laughing-lamport-b1b7ff` into `phase-1`. Waiting for the uncommitted edits in the main checkout to be committed. Not a push.
 - 2026-12-11: Added this log and its rule (`claude/laughing-lamport-b1b7ff`). Takes effect on other branches only once merged.
 - 2026-12-11: Wrote `docs/KRATER_V1_AND_POSTS.md` and `docs/AI_BRIEF.md`. Not reviewed.
