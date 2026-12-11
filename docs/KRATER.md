@@ -30,7 +30,7 @@ One token on Montra and a "season" basket. Not built into anything live: nothing
 - Shares are bought every 20 to 30 minutes and sent about once a day. Anyone can check the holder list for 12 hours first.
 - HYPE that buys nothing is offered again. After 14 days without a good day, anyone can send it to holders through Montra's rewards.
 - The first basket is used at once. Later ones are public for 7 days first, about every two weeks. Holders can keep, cash out or convert old shares (tried on a fork; no Krater button).
-- Launch with Montra's standard 1 billion supply. The trading fee (2% or 3%) is **not settled** (`NOW.md`).
+- Launch with Montra's standard 1 billion supply and a 3% trading fee (founder, 2026-12-11).
 
 Full design and limits: `docs/adr/0007-krater-pour.md` and `docs/adr/0008-split-and-fast-buying.md`.
 

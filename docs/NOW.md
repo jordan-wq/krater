@@ -29,6 +29,7 @@ Everything that stops the launch, the money, the checklist and launch day: `LAUN
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Drafted 15 X posts and a standard disclosure reply (`marketing/x/2026-12-11-mechanics/posts.md`, untracked) from a pasted brief. Fixed the brief where the repo disagrees (site is private, seasons are about two weeks, no automatic HYPE fallback, no mutation tests on KRATER's contracts). Not reviewed, nothing posted. `KRATER.md` now says 3% fee.
 - 2026-12-11: Made `docs/LAUNCH_ROADBLOCKS.md` (founder asked): decisions, money, work, launch-day steps. Launch lists moved there from this file. Deploy script still uncommitted and unreviewed. Committed locally, not pushed.
 - 2026-12-11: Founder: the team buys its KRATER at launch (the first buy). Amount not set; the launch script needs `KRATER_FIRST_BUY_WEI` and a minimum out. Uncommitted.
 - 2026-12-11: Founder: the team will hold KRATER. Added to the paper; amount, how it is bought and wallets still blank. Declare them before launch (mission rule 3). Uncommitted.
