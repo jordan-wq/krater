@@ -29,3 +29,5 @@ Deleted 2026-12-11 (founder's yes), all fully inside `main`. To bring one back: 
 | Season vault | Holds several baskets for depositors (next plan 4) | Planned, needs its own founder decision |
 | `QuoteGuard` | HyperCore check on pool prices (next plan 5) | On hold |
 | Lending market, `Liquidator` | Lending against baskets | Planned (C3), needs its own founder decision |
+| `homeOnly`, In development page | Opens only Home; every other page shows In development and is left out of the public files | Built on `phase-1`, not live |
+| How it is built | Home part: what is live, built and planned, and the Montra and Elysium parts | Built on `phase-1`, not live |
