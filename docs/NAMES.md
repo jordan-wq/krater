@@ -22,5 +22,6 @@ Deleted 2026-12-11 (founder's yes), all fully inside `main`. To bring one back: 
 | `preflight` | Checks a basket before it is named | Built |
 | Depth tool (`depth`, `mixes`) | Measures pools, suggests mixes | Being built |
 | Exit helper | Gets a holder out of a basket | Planned (C2) |
-| `CompositeValuer` and depth panel | Values a share, shows how much can be sold | Planned (C1) |
+| `CompositeValuer` | Values a share from what it holds (C1) | Built, no price source, not deployed, not audited |
+| Depth panel | Shows how much can be sold (C1) | Being built, not committed |
 | Lending market, `Liquidator` | Lending against baskets | Planned (C3), needs its own founder decision |

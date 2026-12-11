@@ -8,9 +8,10 @@ Read every session (`CLAUDE.md` imports this file). Rule: `CLAUDE.md`, "Update l
 | Launching KRATER | `docs/KRATER_LAUNCH_PATH.md` (on `phase-1`) | Not deployed, not launched, site private |
 | Basket check before naming a season basket | `phase-1` | Pushed at `70f25e6`; reviewed once and fixed, fixes not re-reviewed |
 | Depth tool and lending building blocks plan | `claude/practical-heyrovsky-0c3e52` | In development, not reviewed as a whole |
-| v1 write-up, draft posts, AI brief, this log | `phase-1` | Merged locally, not pushed; nothing posted |
+| v1 write-up, draft posts, AI brief, this log | `phase-1` | Pushed at `3350f32`; nothing posted |
 
 ## Log (newest first, one line each)
+- 2026-12-11: Added the naming rule and `docs/NAMES.md`; pushed `phase-1` at `3350f32` and deleted nine merged branches (founder approved both). The rule is on `phase-1`, not pushed yet.
 - 2026-12-11: C1 started: `CompositeValuer` written, unit and fork tested, reviewed twice (internal). No price source, no panel, not deployed. HyperCore adapter stopped at the founder's word. Committed locally.
 - 2026-12-11: Founder put collateral and lending into the official plan (C1 valuer and panel, C2 exit helper, C3 lending), over the research advice. Plan only, nothing built. Committed locally.
 - 2026-12-11: The Alchemy credits note is now committed (`4c6eb4a`) on top of the merge. Local only, not pushed.
