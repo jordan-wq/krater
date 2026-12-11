@@ -7,6 +7,10 @@ import {KraterBurn} from "../../src/KraterBurn.sol";
 import {KraterPour} from "../../src/KraterPour.sol";
 import {IMontraHook} from "./MontraLaunch.sol";
 
+interface IERC20Like {
+    function balanceOf(address) external view returns (uint256);
+}
+
 interface ISafeFactory {
     function createProxyWithNonce(address singleton, bytes memory initializer, uint256 saltNonce)
         external
@@ -148,6 +152,36 @@ contract KraterDeployForkTest is Test {
         s.salt = keccak256("second");
         vm.expectRevert(_bad("KRATER is already connected"));
         steps.launch(s, p);
+    }
+
+    /// @dev Montra's HYPE-paired 3% configs (read from the live chain 2026-12-11): 2 has no anti-snipe window, 22 one
+    ///      of 60 seconds, 37 one of 1800. The whole deploy and launch, and the fee read back from Montra's lens.
+    function _launchAt3(uint256 config, uint256 window) internal {
+        KraterSteps.Settings memory s = _settings();
+        (s.configId, s.totalFeePips, s.antiSnipeSeconds) = (config, 30_000, window);
+        s.salt = keccak256(abi.encode("three", config));
+        steps.roles(s);
+        steps.launchable(s);
+        KraterSteps.Parts memory p = steps.deploy(s);
+        steps.checkParts(s, p);
+        address token = steps.launch(s, p);
+        (address hook, bytes32 id) = steps.checkToken(s, p, token);
+        assertGt(IERC20Like(token).balanceOf(creator), 0, "first buy reached the creator");
+        vm.prank(s.admin);
+        p.pour.wire(hook, id, token, address(p.burn), address(p.gas));
+        assertEq(p.pour.krater(), token);
+    }
+
+    function test_fork_launch_at_3pct_no_window() public onFork {
+        _launchAt3(2, 0);
+    }
+
+    function test_fork_launch_at_3pct_60s_window() public onFork {
+        _launchAt3(22, 60);
+    }
+
+    function test_fork_launch_at_3pct_1800s_window() public onFork {
+        _launchAt3(37, 1800);
     }
 
     function test_fork_creator_cannot_redirect_fees() public onFork {

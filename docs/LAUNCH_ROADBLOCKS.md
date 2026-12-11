@@ -9,13 +9,13 @@ Written 2026-12-11. **F** = founder, **C** = Claude. Prices assume about $60 per
 1. **Your decisions** (section 1), mostly wallets and the first basket.
 2. **The bot cannot send transactions yet** and has no always-on server. This is the biggest job.
 3. **About $500 of HYPE**, plus about $30 a month.
-4. **The website still says untrue things** (audits, lawyer).
+4. **The website:** Home is ready to go public; the other pages show "In development" until each is fixed.
 
 ## 1. Decisions only the founder can make
 | # | Decision | Why it blocks | State |
 |---|---|---|---|
 | 1 | Trading fee | Set once at launch | **3%** (2026-12-11) |
-| 2 | Anti-snipe window | The launch setting must match it | Open |
+| 2 | Anti-snipe window: 0, 5, 10, 30, 60, 300, 900 or 1800 seconds | Picks the Montra config (2, 7, 12, 17, 22, 27, 32 or 37); see `REFERENCE.md` | Open |
 | 3 | Team first buy: how much HYPE | Sets the team's holding; must be declared | Buy at launch, amount open |
 | 4 | Presale person: amount and how tokens reach them | An insider holding; must be declared | Open |
 | 5 | First season basket, and its limits (price gap, least pool depth) | Contracts need a basket and first price | Open |
@@ -23,7 +23,7 @@ Written 2026-12-11. **F** = founder, **C** = Claude. Prices assume about $60 per
 | 7 | Where the bot runs | It must buy every 25 minutes; GitHub's hourly timer cannot | Open |
 | 8 | Bot money and caps | Today 5 HYPE a buy, 10 a day: only enough for about 730 HYPE of daily trading | Open |
 | 9 | Cash out and convert buttons in v1? | "Yes" means building a wallet into the site first | Open |
-| 10 | Site wording: remove audit and lawyer promises | The site promises both | Needs your yes |
+| 10 | Site wording | Home fixed; other pages hidden | **Done for Home** (2026-12-11) |
 | 11 | Vercel paid plan, explorer address, GitHub and X links | Needed before the site is public | Open |
 | 12 | Montra's answers | Said to be done, written nowhere | Paste them in or send the questions |
 
@@ -52,7 +52,7 @@ Ways to cover it: your own money, or a personal loan repaid in money (draft post
 - [ ] **Bot live mode:** a key held only by the server (never in the repo), a server that always runs, caps, an alarm outside GitHub, a check of the filler's and zap's code before each send. Then a full practice run on a fork.
 - [ ] **First basket:** run `npm run preflight` on your pick, rehearse it on a fork, add it to the site's list.
 - [ ] **F:** create the Safe (2 of 3 before it controls anything; the deploy script refuses fewer), the bot wallet and the team wallet. Give Claude the **public addresses only**.
-- [ ] **Website truth pass** (needs decision 10): `web/src/ui/planned/roadmap.js`, `web/src/ui/pages/docs.js` (also "ownerless" in Terms), "no owner" in `web/src/ui/pages/krater.js`, "Draft for lawyer" on Terms and Privacy.
+- [ ] **Website truth pass:** Home done 2026-12-11. The other pages are left out of the public site (`homeOnly` in `web/src/site.js`). Before turning one back on, read and fix it: `web/src/ui/pages/docs.js` (also "ownerless" in Terms), "no owner" in `web/src/ui/pages/krater.js`, Terms and Privacy.
 - [ ] **Paper** (`marketing/KRATER_PLAIN_PAPER.md`): fill in the first buy, presale holding and wallet addresses.
 
 ### Before the site is public
@@ -78,4 +78,4 @@ Full commands: `contracts/script/Krater.s.sol`.
 - [ ] Update `NOW.md`, ADRs and the site to what is true.
 
 ## Not blockers (founder's choices)
-No outside audit and no lawyer review will happen. So nothing may be called safe or audited, and the risks stay in the paper and on the site. You can lose money; this is not financial advice.
+No outside audit and no lawyer review will happen, and we do not bring them up. Nothing may be called safe or audited. You can lose money; this is not financial advice.

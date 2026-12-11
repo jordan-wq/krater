@@ -29,6 +29,7 @@ Everything that stops the launch, the money, the checklist and launch day: `LAUN
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Found Montra's HYPE-paired 3% launch configs (2, 7, 12, 17, 22, 27, 32, 37; one per anti-snipe window). Configs 2, 22 and 37 launch and connect through the deploy steps on the fork. Of the 3%, 2.1% reaches KRATER's split. Committed locally, not pushed.
 - 2026-12-11: Deploy script committed and reviewed once (`security-auditor`, internal): 3 medium, 5 low. Fixed: creator, fee, name and address checks on the token, real-Safe check, no second launch, full final check. 10 fork tests and a practice run passed. Fixes not re-reviewed; 3% launch setting not found or tested. Committed locally, not pushed.
 - 2026-12-11: Drafted 15 X posts and a standard disclosure reply (`marketing/x/2026-12-11-mechanics/posts.md`, untracked) from a pasted brief. Fixed the brief where the repo disagrees (site is private, seasons are about two weeks, no automatic HYPE fallback, no mutation tests on KRATER's contracts). Not reviewed, nothing posted. `KRATER.md` now says 3% fee.
 - 2026-12-11: Made `docs/LAUNCH_ROADBLOCKS.md` (founder asked): decisions, money, work, launch-day steps. Launch lists moved there from this file. Deploy script still uncommitted and unreviewed. Committed locally, not pushed.

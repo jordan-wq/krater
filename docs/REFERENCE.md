@@ -20,6 +20,7 @@ Sources: montramarkets.xyz/docs (launching, reference, build, quotes, anti-snipe
 - Value: `launchFee()` + first buy on native-HYPE configs; ERC-20 configs pull the first buy. Read fee on chain.
 - Views: configCount, getConfig, getModuleSet(id).hook, predictTokenAddress, launchEnabled, LaunchLens.seedPreview.
 - Supply: whole tokens, 1e9 to 1e15.
+- **HYPE-paired 3% configs (read on the live chain, block 22766993, 2026-12-11):** 40 of 646 configs are enabled and paired with HYPE, 8 per fee tier. At 3%: config 2 (no anti-snipe window), 7 (5 s), 12 (10 s), 17 (30 s), 22 (60 s), 27 (300 s), 32 (900 s), 37 (1800 s). Each: supply 1 billion, protocol 0.4%, LP 0.5%, so the creator part is 2.1%; fee can be lowered to 1.3% at most; anti-snipe starts at 99%. Configs 2, 22 and 37 launched through our deploy steps on the fork (block 18668106).
 - Fee tiers 1/2/3/5/10%; protocol 0.4% in all; LP share and floors vary. Quote assets: HYPE, KNTQ, MONTRA, several stock tokens. Quote fixed for life.
 - Whole supply seeded as one locked token-only position. Token has no owner, mint, tax, pause, blacklist.
 - Anti-snipe: buys start up to 99% fee, falling linearly over 1-1800 s; sales and the creator's first buy exempt; premium goes to creator side. `LaunchLens.buyFeeSchedule`.
