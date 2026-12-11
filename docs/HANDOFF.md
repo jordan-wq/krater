@@ -218,6 +218,9 @@ Branch `phase-1` on `jordan-wq/krater` (private). Merged into `main` on 2026-12-
 - Montra announced a $10,000 competition for Composite builders. Rules and deadline were not published.
 - Montra's site showed a pool for only 4 baskets: COMPUTE, ELON, MEGACAP, BEDROCK.
 
+## Lending building blocks plan (2026-12-11)
+A pasted proposal (share valuer, lending settings, liquidator, swappable price source) was checked and planned in `docs/superpowers/specs/2026-12-11-collateral-building-blocks-design.md`. **Not approved, nothing built.** Recommended: no lending contracts; build a holder exit helper (no new contract) and, after the pre-flight is merged, a "How much can be sold" panel. New fact from a fork: `zapOut` does not collect waiting rewards first. Founder decisions are listed at the end of the file.
+
 ## Running things
 - Foundry is in `~/.foundry/bin` (`/c/Users/mcnut/.foundry/bin` in Git Bash); add it to PATH.
 - Fork: `anvil --fork-url https://rpc.elysium.kinetiq.xyz --fork-block-number 18668106 --chain-id 99901 --port 8546` (pin the block, see E3), then `cast rpc anvil_mine --rpc-url http://127.0.0.1:8546` once, or every call fails with "Excess blob gas not set".
