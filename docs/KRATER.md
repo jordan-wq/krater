@@ -42,14 +42,7 @@ Full design and limits: `docs/adr/0007-krater-pour.md` and `docs/adr/0008-split-
 
 **Borrowing against baskets** (founder put it in the plan, over the research advice): C1 valuer and panel (in progress), C2 exit helper (module 3), C3 an isolated lending market with `Liquidator` and per-basket limits, or giving the valuer to an existing lender. **C3 needs its own founder yes.** Before C3: never liquidate on the steady value alone (a fall counts at once), a part with no price would block liquidations, and frozen parts are still counted.
 
-### Further v2 ideas (founder's, kept; none approved to build)
-- **Changing-mix vault:** hold several baskets (or their contents) and rotate between them, since one basket never rebalances. Part of module 4, so it needs the vault's yes.
-- **Pause vault deposits** (or buy from the pool) when a frozen token or broken claim part closes minting.
-- **Minting desk:** a separate contract quoting shares for HYPE at HyperCore book value plus expected slippage, minting and redeeming in kind underneath. Waits for the precompile; the research advised against it (it is a market maker using capital).
-- **HyperCore hedge:** a vault with a stock-mix basket placing hedge orders through Elysium's planned trade-only agent. Waits for the precompile and agent; the research advised against it.
-- **Lending at live book prices:** the lending market reads `CompositeValuer` fed from HyperCore books in the same transaction. Needs the precompile and C3's yes.
-
-Research on these: `docs/research/2026-12-11-montra-ideas-plan.md`.
+Ideas that are not picked: `IDEAS.md`.
 
 ### Fork tests before any module is deployed
 - A part with no price means no value.

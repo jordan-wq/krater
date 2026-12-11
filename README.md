@@ -34,6 +34,7 @@ and later to borrow against. Today only a private basket explorer and unreleased
 - [docs/NOW.md](docs/NOW.md): what is left before launch, open decisions and the backlog.
 - [docs/KRATER.md](docs/KRATER.md): mission, vision and design.
 - [docs/REFERENCE.md](docs/REFERENCE.md): platform facts, known limits and risks.
+- [docs/IDEAS.md](docs/IDEAS.md): ideas that are not approved or built.
 
 ## What is in this repo
 | Path | What it is |
