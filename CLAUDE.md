@@ -23,6 +23,18 @@ Briefs were researched on 2026-12-06. Re-check anything time-sensitive (HyperCor
 - Never claim a property (safe, audited, guaranteed, risk-free) that a test or audit does not support.
 - Ask before installing global tools or running remote install scripts.
 
+## Strict Montra & Elysium doc-adherence rule
+1. **Docs as the single source of truth:** every Solidity interface, function signature, struct, bitmask, pool/hook integration, RPC endpoint and build/deploy command must come directly from official Montra Composites (`composites.montramarkets.xyz/docs`), Montra or Elysium (`99901`) documentation.
+2. **Never invent interfaces or commands:** never guess contract addresses, `PoolKey` fields, ABI signatures, CLI flags or precompile addresses. If a detail is missing from the docs or marked as not live, stop, flag it as `UNVERIFIED / NOT LIVE` and ask before writing code.
+3. **Montra doc invariants:**
+   - **Valuation:** never price a composite share from its own pool. Use `IComposite.previewRedeem(1e18)` with per-part `ITokenPrices` (`require(price != 0)`, all-or-nothing) and verify `ICompositeFactory.isComposite` / `indexOf`.
+   - **Zap and unlock boundaries:** `ICompositeZap.zapIn` / `zapOut` runs its own Uniswap v4 `unlock`; never call it inside another `unlock`. Use `mint` / `redeem` directly inside an `unlock`.
+   - **Masks and payouts:** handle reverting launch-token legs via `claimMask` and frozen tokens via `skipMask` (say plainly that the slice is forfeited), and expect `WHYPE`, never native `HYPE`, from `redeem`.
+   - **Precompiles:** keep any planned Elysium/HyperCore read precompile or trade-only agent logic in a replaceable edge contract that fails closed while not live.
+4. **Cite the source:** every new contract, script or command change states the exact doc section or verified file it follows, and is tested against a local Elysium fork, failure cases included, before approval.
+
+Note (checked 2026-12-11): `ITokenPrices` is a sample interface on `/docs/lending`. The integrator writes and runs it; Montra's pages do not say Montra deploys one. The keeper prices parts with executable sell quotes instead.
+
 ## Stack
 - Contracts: Solidity 0.8.26, Foundry. Unit tests plus fork tests (`*.fork.t.sol`, gated by `ELYSIUM_FORK=true`).
 - Keepers and SDK: TypeScript, viem. Define chains 99901 and 99801 with `defineChain`: viem's built-in `elysiumTestnet` is a different chain.

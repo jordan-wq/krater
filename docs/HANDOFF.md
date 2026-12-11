@@ -70,6 +70,7 @@ Gates: `docs/EXECUTION_PLAN.md`. No contract is deployed and nothing is audited.
 - Search engines are asked not to list the site (`allowSearchEngines` in `web/src/site.js`).
 
 ## Founder decisions
+- **Docs first (founder, 2026-12-11):** a strict Montra and Elysium doc-adherence rule is now in `CLAUDE.md`. Its Montra invariants were checked against `composites.montramarkets.xyz/docs` that day. Existing code has not been reviewed against the rule. Open: `ITokenPrices` is only a sample interface, and the keeper prices parts with executable sell quotes.
 - Launches are for individuals as well as communities. Write and design for both.
 - **KRATER's own fees (founder, 2026-12-08): 80% basket shares, 10% buy back and burn, 9% team, 1% gas. The season's basket is bought every 20 to 30 minutes, always; shares are sent about once a day.** Built, see "KRATER's contracts" below and ADR 0008. It replaces the splits named in older lines here.
 - Fee split of launches by others: **60% token holders, 20% feed, 20% deepen.** This is what the code does. On 2026-12-07 the founder proposed 50% holders, 10% KRATER buyback and burn, 20% feed, 20% deepen: not built, needs a lawyer and Montra's answer first (`docs/TOKEN_PLAN.md`).
