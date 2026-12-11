@@ -1,0 +1,26 @@
+# Names
+
+One row per branch, tool or planned thing. Rule: `CLAUDE.md`, "Names". Last checked 2026-12-11.
+
+## Branches
+| Name now | What it is | Better name, once free |
+|---|---|---|
+| `main` | The live website (private) | keep |
+| `phase-1` | Newest work, not live | `develop` |
+| `claude/practical-heyrovsky-0c3e52` | Depth tool, lending plans | `feature/depth-tool` |
+| `claude/three-percent-fee` | Open pull request 12 | keep until it closes |
+| `claude/laughing-lamport-b1b7ff` | v1 write-up, merged into `phase-1` | delete |
+
+Nine older `claude/…` branches are fully inside `main` and waiting to be deleted.
+
+## Tools and contracts
+| Name | What it does | State |
+|---|---|---|
+| `KraterPour`, `KraterBurn`, `KraterGas`, `PourFiller` | KRATER's contracts | Built, not deployed, not audited |
+| `KraterPot`, `KraterLauncher` | Open launches | Built, not deployed, not audited |
+| `pour-bot` | Runs KRATER's rounds | Practice mode only |
+| `preflight` | Checks a basket before it is named | Built |
+| Depth tool (`depth`, `mixes`) | Measures pools, suggests mixes | Being built |
+| Exit helper | Gets a holder out of a basket | Planned (C2) |
+| `CompositeValuer` and depth panel | Values a share, shows how much can be sold | Planned (C1) |
+| Lending market, `Liquidator` | Lending against baskets | Planned (C3), needs its own founder decision |

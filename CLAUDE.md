@@ -40,6 +40,13 @@ Note (checked 2026-12-11): `ITokenPrices` is a sample interface on `/docs/lendin
 - Keepers and SDK: TypeScript, viem. Define chains 99901 and 99801 with `defineChain`: viem's built-in `elysiumTestnet` is a different chain.
 - Web: Next.js. Indexing: poll `eth_getLogs` or use an indexer listed in the Elysium brief.
 
+## Names (founder's rule, 2026-12-11)
+Applies in every session that does git or GitHub work, or adds or plans something. The list is `docs/NAMES.md`.
+- **Before** making a branch, tool, command, contract or planned feature, check the list, then add one row. Use that same name in code, docs and GitHub.
+- Branches are `feature/…`, `fix/…`, `plan/…` or `docs/…` with a short plain name, for example `feature/depth-tool`. Rename an automatic name such as `claude/two-words-1a2b3c` before its first push.
+- Never rename or delete a branch that another session is using or that has an open pull request. Deleting a branch needs the founder's yes.
+- Update the row's state when it changes, and remove branch rows once the branch is deleted.
+
 ## Layout
 `contracts/` `keeper/` `sdk/` `web/` `docs/adr/` `deployments/`
 
