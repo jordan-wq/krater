@@ -1,6 +1,8 @@
 # Next plan (from the founder, 2026-12-11)
 
-Work on part of it starts 2026-12-12. Nothing here is built by saving it. The founder has not yet picked the part.
+Work on part of it starts 2026-12-12. Nothing here is built by saving it. **The founder picked item 1** (2026-12-11).
+
+Start here: `PourFiller` only mints (`zapIn`), then sells to `KraterPour` in one transaction. Buying from the basket's pool in one transaction needs a new filler contract or a change to `PourFiller` (not deployed). `KraterPour` itself does not change: anyone can sell shares to it. Check first how often the pool is actually cheaper than minting; the share pools are small.
 
 ## Where we already stand (checked against the code on 2026-12-11)
 
