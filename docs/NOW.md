@@ -11,6 +11,7 @@ Read every session (`CLAUDE.md` imports this file). Rule: `CLAUDE.md`, "Update l
 | v1 write-up, draft posts, AI brief, this log | `phase-1` | Pushed at `3350f32`; nothing posted |
 
 ## Log (newest first, one line each)
+- 2026-12-11: Pushed `phase-1` with the exit depth panel (`0ae5b10`) after the web production build passed (founder approved). Not live.
 - 2026-12-11: Built the exit depth panel on basket pages (C1). Reviewed once (internal), three High and three Medium findings fixed, fixes not re-reviewed. Production build not run. Committed locally, not pushed, not live.
 - 2026-12-11: Added the naming rule and `docs/NAMES.md`; pushed `phase-1` at `3350f32` and deleted nine merged branches (founder approved both). The rule is on `phase-1`, not pushed yet.
 - 2026-12-11: C1 started: `CompositeValuer` written, unit and fork tested, reviewed twice (internal). No price source, no panel, not deployed. HyperCore adapter stopped at the founder's word. Committed locally.
