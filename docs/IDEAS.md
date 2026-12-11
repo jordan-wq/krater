@@ -26,6 +26,39 @@ For open launches: send a community's fees through a Montra fee splitter into a 
 - **Needs the vault's own founder yes** (it holds other people's money). Open launches are parked.
 - To check: what a locked splitter allows (Montra splitters take 2 to 4 recipients).
 
+## From the founder, 2026-12-11 (second list of 20)
+*Note:* lines in italics say what already exists or what stands in the way.
+
+### Buying and routing
+6. **Multi-hop route optimiser:** compare `PoolKey[][]` paths with `zapIn` cost, counting hook fees and gas. *Part of module 1.*
+7. **Round slicer:** split a large buy across blocks when price impact is too high. *`KraterPour` already sells in rounds at a rising price, so this would be in the bot.*
+8. **Closed-minting auto-router:** when `zapIn` reverts, use the basket's pool or let the HYPE wait. *Part of module 1.*
+9. **Dust ledger:** carry leftover `WHYPE` and token rounding amounts into the next round.
+10. **Fresh slippage limits:** `maxSpend`, `minOut` and short deadlines from current quotes.
+
+### Value and risk
+11. **Single-pool guard:** flag and discount a token priced from one pool or a narrow range. *The site and `preflight` already warn about some of this.*
+12. **Gift-inflation rate limiter:** cap how fast a value can rise. *`CompositeValuer` uses the middle of three readings instead; a rise cap was replaced after review.*
+13. **Exit-depth borrow cap:** largest loan from the shallowest token pool. *The depth panel measures this; the lending market needs its own yes.*
+14. **Upgrade and freeze watch:** watch tokens for upgrades, pauses and blocklists and warn before an exit needs `skipMask`.
+15. **Factory-index allowlist:** accept baskets by `indexOf`. *We list reviewed baskets by address, because "up to a number" accepts baskets nobody checked.*
+
+### Payouts and records
+16. **Holder snapshots anyone can verify:** Merkle roots checkable from chain logs. *Already in KRATER's design (ADR 0007).*
+17. **Resumable payouts:** no double pay or skipped wallet after an interruption. *`KraterPour` already pays only holders not yet paid.*
+18. **Small-payout rollover:** hold tiny payouts until gas is worth it. *Would change `KraterPour`; the 100,000 minimum already limits tiny payouts.*
+19. **Cost-basis event export:** clean events and CSV or JSON records. *There is no instant HYPE fallback to log.*
+20. **HyperCore shadow mode:** once the precompile is live, compare it with pool quotes silently before relying on it.
+
+### Post-quantum readiness
+*Never call any of this "quantum-proof". Wallet transactions on Elysium are still signed with ECDSA, so an extra check in one contract does not protect the rest. Home-made signature checking is high risk, with no outside audit.*
+
+21. **Hash-based one-time signer** (Lamport or Winternitz) as an optional check for treasury actions. *A one-time key must never sign twice.*
+22. **Dual gate:** critical actions need normal signatures and a post-quantum proof. *The Safe is not created yet, and KRATER's contracts cannot be upgraded.*
+23. **Hash commitments for round records:** keep old rounds checkable after key changes. *Round lists already have Merkle roots.*
+24. **Pre-committed key rotation:** publish a recovery commitment in advance.
+25. **Cross-layer hash proofs** between HyperEVM and Elysium. *Elysium's sequencer and bridge are outside our control.*
+
 ## Earlier ideas, kept (founder, 2026-12-11)
 - **Changing-mix vault:** hold several baskets and rotate between them, since one basket never rebalances. Needs the vault's yes.
 - **Pause vault deposits** (or buy from the pool) when a frozen token or broken claim part closes minting.

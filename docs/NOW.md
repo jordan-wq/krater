@@ -58,6 +58,7 @@ The site speaks as if KRATER had launched. Keep the login on and share no previe
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Added the founder's 20 further ideas to `docs/IDEAS.md` (numbers 6 to 25). Nothing approved. Notes on what exists are from the docs, not re-checked in code. Committed locally, not pushed.
 - 2026-12-11: Made `docs/IDEAS.md` (founder's five new ideas, plus the five moved out of `KRATER.md`). Nothing approved. Idea 2 would reverse the "do not rebuild the arbitrage bot" decision. Committed locally, not pushed.
 - 2026-12-11: Added five of the founder's v2 ideas to `KRATER.md` (changing-mix vault, deposit pause, minting desk, hedge, lending at book prices). None approved to build. Committed locally, not pushed.
 - 2026-12-11: Backed up the lending branch to GitHub as `feature/depth-tool` (founder approved). Not merged, not reviewed. This note is committed locally, not pushed.
