@@ -156,8 +156,8 @@ Single sequencer; permissioned validation (BoLD planned); DA committee size disp
 
 ### Website hosting (set up 2026-12-07)
 
-- Founder decision: the site is **not public yet**, only for the team.
-- Vercel project `krater` (account `mcnuttjordan561-2288`, Hobby plan). Vercel Authentication covers **all** deployments, custom domain included. Do not turn it off without the founder's say.
+- Founder decision (2026-12-11): Home is **public** at `usekrater.xyz`; every other page shows "In development".
+- Vercel project `krater` (account `mcnuttjordan561-2288`, Hobby plan). Vercel Authentication is on with **Standard Protection** (2026-12-11, founder's yes): the production custom domains are open; previews and every `*.vercel.app` address need the login (checked signed out: the domain gave 200, two `vercel.app` addresses redirected to the login).
 - `usekrater.xyz` and `www.usekrater.xyz`. Registrar and DNS: GoDaddy. Records: `@` A `216.198.79.1` and `64.29.17.1`; `www` CNAME `5c28bbce67262960.vercel-dns-017.com`.
 - Live version: `0cecc2c` or later (the new Home page, merged 2026-12-07). Vercel reports it ready, and signed-out visitors get the login on every address of the project. The first site (`20efa9e`) is archived as the git tag `archive/first-site`. Connected to GitHub `jordan-wq/krater` at the founder's request (production branch `main`). The project's root directory is `web`, so a manual `vercel deploy --prod` must run from the repo root, not from `web/`. A push or merge to `main` that builds replaces the live site; pushes to other branches get previews behind the same login.
 - Checked 2026-12-07: signed in, `/`, `/explore`, `/launch` and `/risks` load; signed out, the three addresses redirect to the Vercel login.

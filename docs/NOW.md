@@ -4,14 +4,13 @@ Read every session (`CLAUDE.md` imports this file). Direction: `KRATER.md`. Fact
 If this disagrees with the code or `git log`, trust those and fix this file.
 
 ## Where we are (2026-12-11)
-**v1 is launching KRATER. It is not ready:** the bot cannot send, wallets and decisions are open (`LAUNCH_ROADBLOCKS.md`). A deploy script exists, reviewed once and fixed, fixes not re-reviewed. Nothing is deployed. The site is private (`main` is live behind a login and is far behind `phase-1`).
+**v1 is launching KRATER. It is not ready:** the bot cannot send, wallets and decisions are open (`LAUNCH_ROADBLOCKS.md`). A deploy script exists, reviewed once and fixed, fixes not re-reviewed. Nothing is deployed on chain. The site's Home is public at `usekrater.xyz`; other pages show "In development"; previews stay behind a login.
 
 ## Being worked on
 | What | Where | State |
 |---|---|---|
 | v1: launching KRATER | `LAUNCH_ROADBLOCKS.md` | Not ready |
 | v2 module 1, cheaper-way buying | `KRATER.md` | Picked, not started; not needed to launch |
-| Public Home page, other pages "In development" | `phase-1` | Built and tested locally; not pushed; going live needs the founder |
 | Depth tool and lending design (v2) | `claude/practical-heyrovsky-0c3e52` | Unreviewed, backed up on GitHub as `feature/depth-tool`, waits on the founder |
 
 ## Launch
@@ -30,6 +29,7 @@ Everything that stops the launch, the money, the checklist and launch day: `LAUN
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Merged `phase-1` into `main` (pull request 13, `956bb86`, founder's yes); Vercel built it. Vercel protection set to Standard (founder's yes): `usekrater.xyz` is public, previews need the login. Checked signed out: the live files have the new Home and none of the hidden pages' words. This note is committed locally, not pushed.
 - 2026-12-11: Founder approved merging `phase-1` into `main` (pull request), so the public Home replaces the live site; Vercel's setting changes after that. All of `phase-1` goes with it, the deploy script work too. Nothing on chain changes.
 - 2026-12-11: Added `homeOnly` and "How it is built" to `docs/NAMES.md` (missed when they were built). No new branch: the work rides on `phase-1`, since `main` is far behind. Not pushed.
 - 2026-12-11: Founder: Home goes public; every other page shows "In development" (`homeOnly`), with its words left out of the public files (checked in a build). Home says KRATER's launch is coming soon, drops two audit lines, and gains "How it is built" (live, built, planned, the Montra and Elysium parts). Two founder rules added to `CLAUDE.md`: the founder's word wins, and audits and lawyer review are not brought up. Website tests pass (131); seen in a local browser. Not reviewed, not pushed, not live.

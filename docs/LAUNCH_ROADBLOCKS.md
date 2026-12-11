@@ -59,7 +59,7 @@ Ways to cover it: your own money, or a personal loan repaid in money (draft post
 - [ ] Nonce-based script rule before any wallet (`web/next.config.ts` allows inline scripts).
 - [ ] Every page read once more; footer links filled or removed; old deployments stay behind the login.
 - [ ] The site's rules match the contracts (100,000 minimum, 12 hours, 7 public days, new basket about every two weeks, 3 public days for a new bot, team wallets left out).
-- [ ] Merge `phase-1` into `main`: this replaces the live site, so only when the rest is done.
+- [x] Merge `phase-1` into `main`: done 2026-12-11 (pull request 13). Home is public; later merges replace the live site again.
 - `showWallet` and `openLaunches` stay off.
 
 ## 4. Launch day, in order (each step approved in chat)
