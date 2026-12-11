@@ -1,6 +1,6 @@
 # Krater website
 
-The founder's design in Next.js, with real figures read from Elysium on top. **Read-only: there is no wallet, no signing and no transaction code.** Parts marked **Sample** are made up. It had one review round inside the project, and not every finding is fixed yet (`docs/HANDOFF.md`, "Website review"). Not audited.
+The founder's design in Next.js, with real figures read from Elysium on top. **Read-only: there is no wallet, no signing and no transaction code.** Parts marked **Sample** are made up. It had one review round inside the project, and not every finding is fixed yet (`docs/REFERENCE.md`, "Website review"). Not audited.
 
 ## Run it
 
@@ -40,7 +40,7 @@ Settings in `src/site.js`: `showKrater`, `showRoadmap`, `showLaunches` (next sec
 
 ### Planned parts
 
-**These words are written for launch day. KRATER does not exist yet (founder's choice, 2026-12-08).** Before anyone outside the team sees the site, go through `docs/LAUNCH_CHECKLIST.md`.
+**These words are written for launch day. KRATER does not exist yet (founder's choice, 2026-12-08).** Before anyone outside the team sees the site, go through `docs/NOW.md`.
 
 The words and code are three files in `src/ui/planned/`: `krater.js` (headline, holding, fees, seasons, what people must trust, its FAQ in Docs), `launches.js` (open launches, coming soon) and `roadmap.js`. Two more switches in `src/site.js` stay `false` until the real thing is built: `showWallet` (wallet button and Portfolio) and `openLaunches` (sending the launch form).
 

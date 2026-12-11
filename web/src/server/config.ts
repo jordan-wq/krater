@@ -44,7 +44,7 @@ export interface Config {
   eventsDb: string | null;
 }
 
-/** USDC on Elysium, 6 decimals. From Kinetiq's contract-addresses page (docs/ELYSIUM_BRIEF.md). */
+/** USDC on Elysium, 6 decimals. From Kinetiq's contract-addresses page (docs/REFERENCE.md). */
 export const USDC: Address = '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65';
 
 /** PLACEHOLDER: below this many HYPE for a 2% price move, a pool is called thin. */

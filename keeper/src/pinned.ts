@@ -1,7 +1,7 @@
 import type { Address } from "viem";
 
 // Addresses that are NOT in Montra's registry. Per CLAUDE.md they may come only from
-// Kinetiq's contract-addresses page or Uniswap's deployment registry (copied via docs/ELYSIUM_BRIEF.md,
+// Kinetiq's contract-addresses page or Uniswap's deployment registry (copied via docs/REFERENCE.md,
 // researched 2026-12-06). Each is cross-checked on chain at startup (see registry.ts); a mismatch refuses to run.
 export const CHAIN_ID = 99901;
 export const REGISTRY: Address = "0xF1E2FA75422F889e565F3142bdbf60B28dce2aa7"; // Montra docs, the one pinned address

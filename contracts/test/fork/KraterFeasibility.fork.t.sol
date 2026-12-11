@@ -112,7 +112,7 @@ interface IApprove {
     function approve(address, uint256) external returns (bool);
 }
 
-/// @notice Step 1 of Krater Eruption (docs/HANDOFF.md): each test fails if its assumption about Montra or Uniswap v4 is
+/// @notice Step 1 of Krater Eruption (docs/REFERENCE.md): each test fails if its assumption about Montra or Uniswap v4 is
 ///         false at the fork block. Behaviour of the live contracts, not of Krater code.
 contract KraterFeasibilityForkTest is ForkBase {
     uint256 constant CONFIG = 1; // HYPE-paired, checked in _launch

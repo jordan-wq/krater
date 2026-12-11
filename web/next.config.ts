@@ -21,7 +21,7 @@ const HEADERS = [
 
 // The KRATER part is written as if it had launched. Do not let the world find it before it has.
 if (SITE.allowSearchEngines && SITE.showKrater && !/^0x[0-9a-fA-F]{40}$/.test(SITE.kraterAddress))
-  throw new Error('src/site.js: set kraterAddress, or showKrater to false, before allowSearchEngines (docs/LAUNCH_CHECKLIST.md)');
+  throw new Error('src/site.js: set kraterAddress, or showKrater to false, before allowSearchEngines (docs/NOW.md)');
 
 export default {
   poweredByHeader: false,

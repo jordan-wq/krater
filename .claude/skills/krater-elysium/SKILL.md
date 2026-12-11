@@ -2,7 +2,7 @@
 name: krater-elysium
 description: Use for Elysium deployment, chain config, RPC, indexing, time or ordering logic, bridging, or any HyperCore work.
 ---
-1. Read `docs/ELYSIUM_BRIEF.md`.
+1. Read `docs/REFERENCE.md`.
 2. Define chains 99901 and 99801 with viem `defineChain`; never use viem's `elysiumTestnet`.
 3. Use `ArbSys(100).arbBlockNumber()` for Elysium block numbers; never assume unique timestamps; keep log ranges within RPC limits.
 4. No oracle exists: derive prices from pool quotes or time-weighted pool prices, never a single small pool.

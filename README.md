@@ -26,8 +26,14 @@ own basket, come later.
   cost holders their share.
 - It depends on Montra, Uniswap v4, wrapped HYPE, the basket's tokens and the Elysium chain.
 
+## Where it is heading
+Montra makes basket tokens (Composites). Krater aims to be the layer that makes them easy to hold, buy, value and exit,
+and later to borrow against. Today only a private basket explorer and unreleased contracts exist.
+
 ## Where things stand
-[docs/KRATER_V1_FOCUS.md](docs/KRATER_V1_FOCUS.md): what is done, what is left before launch, and the backlog.
+- [docs/NOW.md](docs/NOW.md): what is left before launch, open decisions and the backlog.
+- [docs/KRATER.md](docs/KRATER.md): mission, vision and design.
+- [docs/REFERENCE.md](docs/REFERENCE.md): platform facts, known limits and risks.
 
 ## What is in this repo
 | Path | What it is |
@@ -36,7 +42,7 @@ own basket, come later.
 | [`keeper/`](keeper/README.md) | Pricing, basket checks, the holder list tool and a practice-mode bot (TypeScript, viem) |
 | [`web/`](web/README.md) | The website (Next.js) |
 | `deployments/` | Snapshots of Montra's baskets and pools. Not Krater deployments |
-| `docs/` | [Mission](docs/MISSION.md), [handoff](docs/HANDOFF.md), [plan](docs/EXECUTION_PLAN.md), decisions (`docs/adr/`) and research |
+| `docs/` | The three docs above, decisions (`docs/adr/`), research and old notes (`docs/archive/`) |
 | `.claude/`, `CLAUDE.md` | Instructions, agents and skills for Claude Code |
 
 ## Run the tests
@@ -57,11 +63,11 @@ cd web
 npm ci
 npm test
 ```
-Tests that need a local copy of Elysium mainnet are skipped by default. [contracts/README.md](contracts/README.md) and
+Tests that need a local copy of Elysium mainnet are skipped by default and pass at block 18668106. [contracts/README.md](contracts/README.md) and
 [keeper/README.md](keeper/README.md) explain how to run them.
 
 ## Working on Krater
-Read [CLAUDE.md](CLAUDE.md) and [docs/HANDOFF.md](docs/HANDOFF.md) first. Nothing goes to mainnet without the founder's
+Read [CLAUDE.md](CLAUDE.md) and [docs/NOW.md](docs/NOW.md) first. Nothing goes to mainnet without the founder's
 approval for that specific action. Never commit private keys or seed phrases.
 
 All rights reserved, see [LICENSE](LICENSE). Third-party material is listed in [THIRD_PARTY.md](THIRD_PARTY.md).

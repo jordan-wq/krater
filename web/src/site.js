@@ -1,5 +1,5 @@
 // The words and settings of the website that change most often. Edit here; no other file needs touching.
-// Claims about safety, audits or returns must be true (see docs/MISSION.md).
+// Claims about safety, audits or returns must be true (see docs/KRATER.md).
 export const SITE = {
   name: 'Krater',
 
@@ -38,7 +38,7 @@ export const SITE = {
   links: { GitHub: '', X: '' },
 
   // Parts of the Home page. One that is false is not in the files sent to visitors at all (web/README.md, "Planned parts").
-  // They are written as if KRATER had launched. Before the site is public, every line must be true (docs/LAUNCH_CHECKLIST.md),
+  // They are written as if KRATER had launched. Before the site is public, every line must be true (docs/NOW.md),
   // or showKrater and showRoadmap must be false.
   showKrater: true,
   showRoadmap: true,

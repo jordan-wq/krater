@@ -1,6 +1,6 @@
 // Home and Docs: everything about the KRATER token. On or off: `showKrater` in src/site.js.
 // WRITTEN FOR LAUNCH DAY (founder, 2026-12-08). KRATER does not exist yet, and some of this is not built. Nobody outside
-// the team may see it before every line is true: docs/LAUNCH_CHECKLIST.md. Keep every word about KRATER in this file.
+// the team may see it before every line is true: docs/NOW.md. Keep every word about KRATER in this file.
 // No buy button, no date, no address except `kraterAddress` in src/site.js. How it works: docs/adr/0008-split-and-fast-buying.md.
 import { SITE } from '../../site';
 import { SAMPLE } from '../shared/tags';
