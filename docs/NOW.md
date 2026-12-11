@@ -30,6 +30,7 @@ Everything that stops the launch, the money, the checklist and launch day: `LAUN
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-11: Founder approved merging `phase-1` into `main` (pull request), so the public Home replaces the live site; Vercel's setting changes after that. All of `phase-1` goes with it, the deploy script work too. Nothing on chain changes.
 - 2026-12-11: Added `homeOnly` and "How it is built" to `docs/NAMES.md` (missed when they were built). No new branch: the work rides on `phase-1`, since `main` is far behind. Not pushed.
 - 2026-12-11: Founder: Home goes public; every other page shows "In development" (`homeOnly`), with its words left out of the public files (checked in a build). Home says KRATER's launch is coming soon, drops two audit lines, and gains "How it is built" (live, built, planned, the Montra and Elysium parts). Two founder rules added to `CLAUDE.md`: the founder's word wins, and audits and lawyer review are not brought up. Website tests pass (131); seen in a local browser. Not reviewed, not pushed, not live.
 - 2026-12-11: Found Montra's HYPE-paired 3% launch configs (2, 7, 12, 17, 22, 27, 32, 37; one per anti-snipe window). Configs 2, 22 and 37 launch and connect through the deploy steps on the fork. Of the 3%, 2.1% reaches KRATER's split. Committed locally, not pushed.
