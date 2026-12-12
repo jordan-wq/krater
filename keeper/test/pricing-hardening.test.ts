@@ -156,6 +156,21 @@ describe("F7: wall-clock staleness", () => {
   });
 });
 
+describe("a reading pinned to one block (buy-gap)", () => {
+  it("the head moving on does not age it, while the normal source refuses it", async () => {
+    const far = { block: 2_000n }; // 1,500 blocks on: under 3 minutes on Elysium
+    expect((await failQ(sell(market([hookless(T)], {}, {}, {}, far), T))).reason).toMatch(/stale quote: head is more than 50 blocks/);
+    const q = await okQ(sell(market([hookless(T)], {}, { pinnedReading: true }, {}, far), T));
+    expect(q.notes.join()).not.toMatch(/blocks old/);
+    expect(q.confidence).toBe("low"); // one pool only: still low for other reasons
+  });
+  it("still checks the head's age by the clock", async () => {
+    const old = BigInt(Math.floor(Date.now() / 1000) - 600);
+    const m = market([hookless(T)], {}, { pinnedReading: true, maxHeadAgeSec: 60 }, {}, { timestamp: old });
+    expect((await failQ(sell(m, T))).reason).toMatch(/old by the local clock/);
+  });
+});
+
 describe("routing edges", () => {
   it("multi-hop sell walks asset -> quote asset -> HYPE", async () => {
     const m = market([hookless(U)], { [T]: launchPool(T, U) });

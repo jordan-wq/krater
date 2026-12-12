@@ -21,7 +21,7 @@ import type { CompositeInfo, Health, SizeReport } from "./value.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SNAPSHOT = resolve(here, "../../deployments/composites.elysium-99901.snapshot.json");
 const USAGE =
-  "usage: buy-gap.ts --target fork|rpc [--sizes 0.1,1] [--composite N] [--out readings.jsonl] [--every minutes --rounds N] [--file snapshot.json]\n" +
+  "usage: buy-gap.ts --target fork|rpc [--sizes 0.1,1] [--composite N, the snapshot's index, from 1] [--out readings.jsonl] [--every minutes --rounds N] [--file snapshot.json]\n" +
   "       buy-gap.ts --summary readings.jsonl";
 
 /** Which way is cheaper for these shares at this block. */
@@ -191,7 +191,8 @@ export function printSummary(rows: readonly GapSummary[], log: (s: string) => vo
 
 async function measure(a: GapArgs, env: NodeJS.ProcessEnv): Promise<void> {
   const snap = loadSnapshot(a.file);
-  const rt = await boot(a.target, env);
+  // One block per round: the head moving on during the round does not age the reading (OnchainOptions.pinnedReading).
+  const rt = await boot(a.target, env, { pinnedReading: true });
   const names: Record<string, string> = {};
   for (const c of snap.composites) for (const x of c.assets) names[x.address] = x.symbol;
   rt.source.setNames(names);
