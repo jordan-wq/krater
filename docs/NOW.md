@@ -10,7 +10,7 @@ If this disagrees with the code or `git log`, trust those and fix this file.
 | What | Where | State |
 |---|---|---|
 | v1: launching KRATER | `LAUNCH_ROADBLOCKS.md` | Not ready |
-| v2 module 1, cheaper-way buying | `KRATER.md` | Picked, not started; not needed to launch |
+| v2 module 1, cheaper-way buying | `feature/cheaper-buying` | Step 1 (measure) built, unit-tested, unreviewed, pull request open; live readings in another chat; filler pool path not started; not needed to launch |
 | Public Home page, other pages "In development" | `phase-1` | Built and tested locally; not pushed; going live needs the founder |
 | Depth tool and lending design (v2) | `claude/practical-heyrovsky-0c3e52` | Unreviewed, backed up on GitHub as `feature/depth-tool`, waits on the founder |
 
@@ -30,6 +30,10 @@ Everything that stops the launch, the money, the checklist and launch day: `LAUN
 - Not in git on purpose: `marketing/`, `docs/mockups/`, `.claude/launch.json`.
 
 ## Log (newest first, one line each)
+- 2026-12-12: Full live `buy-gap` run (other chat): 6 rounds over an hour, 324 readings, blocks 22897658 to 22932243. None passed every check (one-route parts). Weaker evidence: the pool was cheaper before gas in 36 of 36 priced readings, ELON about 62 bps, MEGACAP 21 to 27, BEDROCK 9 to 14; COMPUTE could only be bought from its pool; about 18 baskets have no listed pool. One hour only. Readings in `/mnt/project-files/buy-gap/` (not in git).
+- 2026-12-12: Live `buy-gap`, 3 of 6 rounds (other chat): both ways now price, and before gas the pool was cheaper every time (ELON about 61 bps, MEGACAP 21 to 28, BEDROCK 7 to 14), but no reading passed every check: parts with only one route (EQTSLA, EQSPCX, wNVDAx, wSPYx, wQQQx) are `low`. The rule is unchanged; `buy-gap` now names those parts in its reasons and also shows all priced readings, as weaker evidence. Unit tests pass (267). Not reviewed, not merged.
+- 2026-12-12: First live `buy-gap` round (other chat, all 27 baskets): no usable comparison. Elysium makes about 10 blocks a second, so the 50-block quote limit is about 5 seconds and most baskets went stale mid-reading. Fixed for `buy-gap` only: a reading is pinned to one block and the head moving on no longer ages it (`pinnedReading`); the clock check stays; the bot and snapshot keep the block limits. Also seen: 17 baskets have no pool on Montra's site list, 13 hold only the locked share. Unit tests pass (266). Not reviewed, not merged.
+- 2026-12-12: v2 module 1, step 1 on `feature/cheaper-buying`: `buy-gap` (read-only) prices the same shares by minting and from the basket's own pool and saves readings; the bot now says which way is cheaper, gas included, but still only mints (the filler cannot buy from the pool yet). Unit tests pass (264); no fork run or live reading yet (this chat cannot reach the RPC); pool swap gas is an estimate. Not reviewed, not merged.
 - 2026-12-11: Founder approved merging `phase-1` into `main` (pull request), so the public Home replaces the live site; Vercel's setting changes after that. All of `phase-1` goes with it, the deploy script work too. Nothing on chain changes.
 - 2026-12-11: Added `homeOnly` and "How it is built" to `docs/NAMES.md` (missed when they were built). No new branch: the work rides on `phase-1`, since `main` is far behind. Not pushed.
 - 2026-12-11: Founder: Home goes public; every other page shows "In development" (`homeOnly`), with its words left out of the public files (checked in a build). Home says KRATER's launch is coming soon, drops two audit lines, and gains "How it is built" (live, built, planned, the Montra and Elysium parts). Two founder rules added to `CLAUDE.md`: the founder's word wins, and audits and lawyer review are not brought up. Website tests pass (131); seen in a local browser. Not reviewed, not pushed, not live.

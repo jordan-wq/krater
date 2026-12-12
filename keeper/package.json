@@ -9,7 +9,8 @@
     "test": "vitest run",
     "test:fork": "ELYSIUM_FORK=true vitest run",
     "snapshot": "tsx src/cli.ts snapshot",
-    "preflight": "tsx src/preflight.ts"
+    "preflight": "tsx src/preflight.ts",
+    "buy-gap": "tsx src/buy-gap.ts"
   },
   "dependencies": {
     "viem": "^2.58.10"

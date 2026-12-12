@@ -1,6 +1,6 @@
 import { getAddress, keccak256, parseEther, type Address, type PublicClient } from "viem";
 import { describe, expect, it } from "vitest";
-import { assertZapCode, main, parseBotArgs, plan, priceTime, readNote, worthOpening, writeNote } from "../src/pour-bot.js";
+import { assertZapCode, cheaperWay, main, unitCost, parseBotArgs, plan, priceTime, readNote, worthOpening, writeNote } from "../src/pour-bot.js";
 
 const A = getAddress("0x00000000000000000000000000000000000000a1");
 const B = getAddress("0x00000000000000000000000000000000000000b2");
@@ -63,5 +63,30 @@ describe("the zap's code is checked before the bot uses it", () => {
   });
   it("refuses an address with no code", async () => {
     await expect(assertZapCode(chain(undefined), zap)).rejects.toThrow(/no code/i);
+  });
+});
+
+describe("cheaper-way buying: mint or the basket's own pool", () => {
+  const gp = gwei;
+  const way = (worst: bigint, gas = 400_000n, shares = 10n ** 18n) => ({ shares, worst, gas });
+  it("a share's cost includes the gas and rounds up", () => {
+    expect(unitCost(way(parseEther("1"), 0n), gp)).toBe(parseEther("1") + 1n);
+    expect(unitCost(way(parseEther("1"), 1_000_000n), gp)).toBe(parseEther("1.001") + 1n);
+    expect(unitCost(way(parseEther("1"), 0n, 2n * 10n ** 18n), gp)).toBe(parseEther("0.5") + 1n);
+  });
+  it("picks whichever costs less a share, gas included", () => {
+    expect(cheaperWay(gp, way(parseEther("1")), way(parseEther("0.97")))).toMatchObject({ way: "pool" });
+    expect(cheaperWay(gp, way(parseEther("1")), way(parseEther("1.02")))).toMatchObject({ way: "mint" });
+    expect(cheaperWay(gp, way(parseEther("1")), way(parseEther("1")))).toMatchObject({ way: "mint", gapBps: 0 }); // a tie stays with minting
+    // Cheaper HYPE but far more gas: minting wins.
+    expect(cheaperWay(gp, way(parseEther("1"), 0n), way(parseEther("0.999"), 10_000_000n)).way).toBe("mint");
+    // Compared per share, so a smaller pool purchase is not mistaken for a cheaper one.
+    expect(cheaperWay(gp, way(parseEther("1"), 0n), way(parseEther("0.6"), 0n, 5n * 10n ** 17n)).way).toBe("mint");
+    expect(cheaperWay(gp, way(parseEther("1"), 0n), way(parseEther("0.97"), 0n)).gapBps).toBe(299); // 300 bps, rounded down by the +1 wei
+  });
+  it("uses the pool when minting is closed, and waits with neither", () => {
+    expect(cheaperWay(gp, undefined, way(1n))).toEqual({ way: "pool" });
+    expect(cheaperWay(gp, way(1n), undefined)).toEqual({ way: "mint" });
+    expect(cheaperWay(gp)).toEqual({ way: "none" });
   });
 });

@@ -8,9 +8,10 @@ import { CODEHASH_PINS } from "./codehashes.js";
 import { POUR, TransferStore, addressOf, blockAt, flags, makeList, readLogs, wholeNumber, type HolderList } from "./holders-cli.js";
 import { CHAIN_ID, PINNED, REGISTRY } from "./pinned.js";
 import { TIERS } from "./pricing/onchain.js";
-import { eqAddr, isNative, sortedKey, type PoolKey } from "./pricing/poolmath.js";
+import { eqAddr, isNative, poolId, sortedKey, type PoolKey } from "./pricing/poolmath.js";
 import { classifyError, readOnlyClient, scrubUrls } from "./reader.js";
 import { RPC_MAX_HEAD_AGE_SEC, assertDryRun, parseTarget } from "./runtime.js";
+import { loadSitePools, type SitePools } from "./sitepools.js";
 import { fmtHype, isLocalUrl } from "./util.js";
 
 // The KRATER bot, practice mode only: it reads the chain, works out what should be sent next, tries it with eth_call and
@@ -96,6 +97,10 @@ const BATCH = 50;
 const LOOK_BACK = 10n;
 /** Seconds after the end of a sale in which a new one is started. */
 const NEXT_SALE_DELAY = 2n;
+/** Gas for one swap in the basket's own pool. An estimate, not measured on a fork yet: a plain v4 swap uses far less. */
+const POOL_SWAP_GAS = 250_000n;
+/** Gas for selling to the sale, as in the mint quote. */
+const SALE_GAS = 400_000n;
 /** Only trials see this balance, so no wallet is needed to practise. */
 const PLAY_MONEY = 10n ** 24n;
 
@@ -119,6 +124,8 @@ export interface BotConfig {
   trust?: { id: bigint; root: Hex }[];
   /** Refuse a node whose last block is older than this (seconds). */
   maxHeadAge?: number;
+  /** Montra's site pool list: a basket's own pool is only priced when its id is on it. Default: the file in deployments/. */
+  sitePools?: SitePools;
   /** Where transfers are kept between runs. */
   cache?: { read(): string | undefined; write(s: string): void };
 }
@@ -177,6 +184,24 @@ export function priceTime(s: Omit<Sale, "left">, price: bigint): bigint | undefi
   const [rise, time] = [s.endPrice - s.startPrice, s.end - s.start];
   const t = s.start + ((price - s.startPrice) * time + rise - 1n) / rise;
   return t < s.end ? t : undefined;
+}
+
+/** One way to get shares for the sale: HYPE at most (`worst`) and gas, both before the sale pays. */
+export interface Way {
+  shares: bigint;
+  worst: bigint;
+  gas: bigint;
+}
+/** HYPE one share costs this way, gas included, rounded up. */
+export const unitCost = (w: Way, gasPrice: bigint): bigint => ((w.worst + w.gas * gasPrice) * ONE) / w.shares + 1n;
+/** Cheaper-way buying (docs/KRATER.md, v2 module 1): mint, or buy from the basket's own pool, whichever costs less a share.
+ *  If minting is closed, for example by a broken or frozen part, the pool; with neither, the HYPE waits. `gapBps`: how much
+ *  less a pool share costs than a minted one, positive when the pool is cheaper. */
+export function cheaperWay(gasPrice: bigint, mint?: Way, pool?: Way): { way: "mint" | "pool" | "none"; gapBps?: number } {
+  if (!mint) return { way: pool ? "pool" : "none" };
+  if (!pool) return { way: "mint" };
+  const [m, p] = [unitCost(mint, gasPrice), unitCost(pool, gasPrice)];
+  return { way: p < m ? "pool" : "mint", gapBps: Number(((m - p) * 10_000n) / m) };
 }
 
 /** Is sending shares that cost `budget` to `holders` wallets cheap enough to post their list now? `sinceLast`: how long they waited. */
@@ -340,7 +365,7 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
       const worst = maxSpend.reduce((s, x) => s + x, 0n);
       const gas = (await client.estimateGas({ to: zap, data: encode(MONTRA, "zapIn", [buy(maxSpend)]), ...trial })) + 400_000n; // and the sale
       const minGain = gas * gasPrice;
-      return { shares, worst, data: encode(FILLER, "fill", [id, shares, routes, maxSpend, minGain, deadline]), unit: ((worst + minGain) * ONE) / shares + 1n };
+      return { shares, worst, gas, data: encode(FILLER, "fill", [id, shares, routes, maxSpend, minGain, deadline]), unit: ((worst + minGain) * ONE) / shares + 1n };
     };
     // Too much for the limit or the pools: try less. The rest is for the next run or for other sellers.
     let q: Awaited<ReturnType<typeof quote>> | undefined;
@@ -354,7 +379,15 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
         why = `: ${firstLine(e)}`;
       }
     }
-    if (!q) throw new Error(`no way to make shares of ${basket} within the limit${why}`);
+    // The same shares from the basket's own pool. The filler cannot buy there yet, so for now this is only measured and said.
+    const poolWay = await poolQuote(basket, q?.shares ?? want, cap);
+    const pick = cheaperWay(gasPrice, q && { shares: q.shares, worst: q.worst, gas: q.gas }, poolWay);
+    const poolSays = poolWay && `the basket's own pool sells ${fmtHype(poolWay.shares)} shares for at most ${fmtHype(poolWay.worst)} HYPE`;
+    if (!q) {
+      throw new Error(`no way to make shares of ${basket} within the limit${why}` + (poolSays ? `. ${poolSays}, but the filler cannot buy from the pool yet, so the HYPE waits` : ""));
+    }
+    if (pick.way === "pool") out.notes.push(`${poolSays}: ${pick.gapBps} bps less a share than minting, gas included. The filler cannot buy from the pool yet, so the bot mints`);
+    else if (pick.gapBps !== undefined) out.notes.push(`minting costs ${-pick.gapBps} bps less a share than the basket's own pool, gas included`);
     if (price < q.unit) {
       const t = priceTime(current, q.unit);
       if (t === undefined) return void out.notes.push(`shares cost ${fmtHype(q.unit)} HYPE each, more than this sale will pay (${fmtHype(current.endPrice)}). What is left is offered again`);
@@ -387,6 +420,29 @@ export async function plan(client: PublicClient, c: BotConfig): Promise<Plan> {
       to: c.pour,
       data: encode(BOT, "open", [BigInt(l.round), BigInt(l.periodStart), BigInt(l.periodEnd), l.root, BigInt(l.totalWeight), BigInt(l.minHolding), writeNote(c.fromBlock, c.exclude)]),
     });
+  }
+
+  /** `shares` (or fewer, down to what fits `cap`) from the basket's own hookless HYPE pool, by the Quoter's exact-output buy.
+   *  Only a pool on Montra's site list counts. Undefined, with a note, when there is none or it sells too little. */
+  async function poolQuote(basket: Address, shares: bigint, cap: bigint): Promise<Way | undefined> {
+    const poolKey = sortedKey(zeroAddress, basket, 3000, 60);
+    const listed = (c.sitePools ?? loadSitePools()).get(basket.toLowerCase());
+    if (listed !== poolId(poolKey).toLowerCase()) return void out.notes.push(`no pool of ${basket} on Montra's site list with HYPE at 0.30%: only minting is priced`);
+    const quoter = await registered("quoter");
+    let why = "";
+    for (let n = shares, i = 0; i < 8 && n > 0n; n /= 2n, i++) {
+      try {
+        const { result } = await client.simulateContract({ address: quoter, abi: MONTRA, functionName: "quoteExactOutputSingle", args: [{ poolKey, zeroForOne: true, exactAmount: n, hookData: "0x" }] });
+        if (result[0] <= 0n) return void out.notes.push("the basket's own pool quoted zero: ignored");
+        const worst = (result[0] * (10_000n + SLIPPAGE_BPS)) / 10_000n + 1n;
+        if (worst <= cap) return { shares: n, worst, gas: POOL_SWAP_GAS + SALE_GAS };
+      } catch (e) {
+        if (classifyError(e) !== "revert") throw e;
+        why = `: ${firstLine(e)}`;
+      }
+    }
+    out.notes.push(`the basket's own pool sells no shares within the limit${why}`);
+    return undefined;
   }
 
   /** The way from HYPE to one asset: a Montra launch's own pool, or the cheapest plain HYPE pool. */

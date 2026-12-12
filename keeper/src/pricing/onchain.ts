@@ -52,6 +52,12 @@ export interface OnchainOptions {
   minDepthHype?: bigint;
   /** Wall clock in milliseconds (tests). */
   now?: () => number;
+  /**
+   * Measuring only (`buy-gap`): every quote of a reading is taken at one fixed block, so how many blocks the head has moved
+   * on since is not held against it. Elysium makes about 10 blocks a second, so a reading of a many-part basket over a
+   * public RPC is always past the block limits. The wall-clock check on the head still runs. Never for anything that acts.
+   */
+  pinnedReading?: boolean;
 }
 
 type HopKind = "hookless" | "montra-hook";
@@ -109,6 +115,7 @@ export class OnchainPriceSource implements PriceSource {
   private readonly minDepth: bigint;
   private readonly now: () => number;
   private readonly maxAge: bigint;
+  private readonly pinned: boolean;
   private readonly maxHypeIn: bigint;
   private readonly maxHops: number;
   private readonly budgetMs: number;
@@ -126,6 +133,7 @@ export class OnchainPriceSource implements PriceSource {
     this.ttlMs = o.discoveryTtlMs ?? 60_000;
     this.minDepth = o.minDepthHype ?? MIN_DEPTH_HYPE;
     this.now = o.now ?? Date.now;
+    this.pinned = o.pinnedReading ?? false;
   }
 
   private names = new Map<string, string>();
@@ -512,7 +520,7 @@ export class OnchainPriceSource implements PriceSource {
     const now = this.now();
     if (!this.headCache || now - this.headCache.at > 500) this.headCache = { head: await r.head(), at: now };
     const { head } = this.headCache;
-    const behind = head.number - block;
+    const behind = this.pinned ? 0n : head.number - block;
     if (behind > this.maxAge) return { fail: `stale quote: head is more than ${this.maxAge} blocks past block ${block}` };
     const age = Math.floor(now / 1000) - Number(head.timestamp);
     if (this.maxHeadAgeSec !== undefined && age > this.maxHeadAgeSec)

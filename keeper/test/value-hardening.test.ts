@@ -196,6 +196,16 @@ describe("pool report and display (F13)", () => {
     const p = await r.calc.poolReport(r.info, r.h, E18 / 10n, { ...r.redeem, totalHype: 0n }, r.mint);
     expect(p.reasons.join()).toMatch(/redeem value is 0/);
   });
+  it("says how much cheaper the pool is than minting, and the other way round", async () => {
+    const r = await run({ over: stateReads(240n) }); // minting 0.1 share costs 100 + 200 wei here
+    expect(r.mint.totalHype).toBe(300n);
+    expect((await r.calc.poolReport(r.info, r.h, E18 / 10n, r.redeem, r.mint)).buyMintBps).toBe(2000);
+    const dear = await run({ over: stateReads(360n) });
+    expect((await dear.calc.poolReport(dear.info, dear.h, E18 / 10n, dear.redeem, dear.mint)).buyMintBps).toBe(-2000);
+    const closed = await dear.calc.poolReport(dear.info, dear.h, E18 / 10n, dear.redeem, { ...dear.mint, totalHype: null });
+    expect(closed.buyMintBps).toBeNull();
+    expect(closed.buyCostHype).toBe(360n);
+  });
   it("never prints a negative zero", () => {
     expect(fmtHype(-1n, 6)).toBe("0.000000");
     expect(fmtHype(-(10n ** 18n), 2)).toBe("-1.00");

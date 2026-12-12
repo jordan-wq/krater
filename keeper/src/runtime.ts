@@ -44,6 +44,8 @@ export interface Runtime {
 export interface BootOverrides extends ResolveOptions {
   reader?: Reader;
   crossReader?: Reader;
+  /** Measuring tools only: see `OnchainOptions.pinnedReading`. */
+  pinnedReading?: boolean;
 }
 
 export function readerFor(url: string, timeout: number): Reader {
@@ -85,7 +87,7 @@ export async function boot(target: Target, env: NodeJS.ProcessEnv = process.env,
       whype: resolved.whype,
       hooks: resolved.hooks,
     },
-    maxHeadAgeSec === undefined ? {} : { maxHeadAgeSec },
+    { ...(maxHeadAgeSec === undefined ? {} : { maxHeadAgeSec }), ...(o.pinnedReading ? { pinnedReading: true } : {}) },
   );
   const calc = new ValueCalculator(
     reader,

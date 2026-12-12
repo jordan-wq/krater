@@ -108,6 +108,8 @@ export interface PoolReport {
   buyRedeemBps: number | null;
   /** Before gas: (pool sell proceeds - mint cost) / mint cost. Buy assets, mint, sell shares. */
   mintSellBps: number | null;
+  /** Before gas: (mint cost - pool buy cost) / mint cost. Positive: buying `shares` from the pool costs less than minting them. */
+  buyMintBps: number | null;
   reasons: string[];
   /** The weakest of both value sides and of the pool itself (graded like a leg: quotes, impact, executable depth). */
   confidence: Confidence;
@@ -393,7 +395,7 @@ export class ValueCalculator {
     const opts = { blockNumber: h.block };
     const rep: PoolReport = {
       key, poolId: id, exists: false, liquidity: null, midHype: null, buyCostHype: null, sellProceedsHype: null,
-      midGapBps: null, buyRedeemBps: null, mintSellBps: null, reasons: [], confidence: "none", decisionGrade: false,
+      midGapBps: null, buyRedeemBps: null, mintSellBps: null, buyMintBps: null, reasons: [], confidence: "none", decisionGrade: false,
     };
     if (this.sitePools) {
       const listed = this.sitePools.get(info.address.toLowerCase());
@@ -463,7 +465,10 @@ export class ValueCalculator {
     }
     if (mc === null) rep.reasons.push("mint cost incomplete: mint-and-sell gap not computed");
     else if (mc <= 0n) rep.reasons.push("mint cost is 0: mint-and-sell gap not computed");
-    else if (rep.sellProceedsHype !== null) rep.mintSellBps = Number(((rep.sellProceedsHype - mc) * 10_000n) / mc);
+    else {
+      if (rep.sellProceedsHype !== null) rep.mintSellBps = Number(((rep.sellProceedsHype - mc) * 10_000n) / mc);
+      if (rep.buyCostHype !== null) rep.buyMintBps = Number(((mc - rep.buyCostHype) * 10_000n) / mc);
+    }
     if (rep.buyCostHype === null || rep.sellProceedsHype === null) {
       rep.reasons.push("not decision-grade: an executable pool quote is missing");
       return rep;
