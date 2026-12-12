@@ -57,7 +57,9 @@ export function cheaperOf(mint: bigint | null, pool: bigint | null): Cheaper {
 export function readingOf(c: Pick<CompositeInfo, "address" | "symbol">, h: Pick<Health, "block" | "frozen" | "broken">, r: SizeReport, at: number): GapReading {
   const mint = h.broken ? null : r.mint.totalHype;
   const pool = r.pool.buyCostHype;
-  const reasons = [...new Set([...r.mint.reasons.map((x) => "mint: " + x), ...r.pool.reasons.map((x) => "pool: " + x)])].map((x) => x.slice(0, 200));
+  // A side can fail every check without a reason of its own: a part's quote is only `low`. Its notes say why.
+  const weak = r.mint.legs.filter((l) => l.quote && l.quote.confidence !== "medium" && l.quote.confidence !== "high").map((l) => `mint: ${l.symbol} quote is ${l.quote!.confidence}: ${l.quote!.notes.join("; ") || "no note"}`);
+  const reasons = [...new Set([...r.mint.reasons.map((x) => "mint: " + x), ...weak, ...r.pool.reasons.map((x) => "pool: " + x)])].map((x) => x.slice(0, 200));
   if (h.broken) reasons.unshift("basket looks broken: nothing can be minted or valued");
   return {
     at,
@@ -71,7 +73,7 @@ export function readingOf(c: Pick<CompositeInfo, "address" | "symbol">, h: Pick<
     cheaper: cheaperOf(mint, pool),
     decisionGrade: !h.broken && r.pool.decisionGrade && r.mint.decisionGrade && mint !== null && pool !== null,
     frozen: h.frozen.length,
-    reasons: reasons.slice(0, 8),
+    reasons: reasons.slice(0, 12),
   };
 }
 
@@ -84,6 +86,10 @@ export interface GapSummary {
   compared: number;
   poolCheaper: number;
   mintCheaper: number;
+  /** Readings with both prices, whatever the checks said (for example a part with only one route). Weaker evidence. */
+  priced: number;
+  pricedPoolCheaper: number;
+  pricedMedianGapBps: number | null;
   /** Minting could not be priced while the pool could: the case where the pool is the only way to buy. */
   poolOnly: number;
   /** Middle and best gap of the compared readings, bps. */
@@ -101,8 +107,9 @@ export function summarize(readings: readonly GapReading[]): GapSummary[] {
   }
   return [...groups.values()].map((g) => {
     const ok = g.filter((r) => r.decisionGrade && r.gapBps !== null);
+    const any = g.filter((r) => r.gapBps !== null);
     const gaps = ok.map((r) => r.gapBps!).sort((a, b) => a - b);
-    const mid = gaps.length === 0 ? null : gaps.length % 2 ? gaps[(gaps.length - 1) / 2]! : Math.round((gaps[gaps.length / 2 - 1]! + gaps[gaps.length / 2]!) / 2);
+    const mid = median(gaps);
     return {
       composite: g[0]!.composite,
       symbol: g[0]!.symbol,
@@ -112,6 +119,9 @@ export function summarize(readings: readonly GapReading[]): GapSummary[] {
       poolCheaper: ok.filter((r) => r.cheaper === "pool").length,
       mintCheaper: ok.filter((r) => r.cheaper === "mint").length,
       poolOnly: g.filter((r) => r.cheaper === "pool-only").length,
+      priced: any.length,
+      pricedPoolCheaper: any.filter((r) => r.cheaper === "pool").length,
+      pricedMedianGapBps: median(any.map((r) => r.gapBps!).sort((a, b) => a - b)),
       medianGapBps: mid,
       bestGapBps: gaps.length ? gaps[gaps.length - 1]! : null,
       first: Math.min(...g.map((r) => r.at)),
@@ -119,6 +129,9 @@ export function summarize(readings: readonly GapReading[]): GapSummary[] {
     };
   });
 }
+
+const median = (sorted: readonly number[]): number | null =>
+  sorted.length === 0 ? null : sorted.length % 2 ? sorted[(sorted.length - 1) / 2]! : Math.round((sorted[sorted.length / 2 - 1]! + sorted[sorted.length / 2]!) / 2);
 
 /** Strict, like the readings file: a line that is not one of ours stops the summary instead of being skipped. */
 export function parseReadings(text: string): GapReading[] {
@@ -186,6 +199,7 @@ export function printSummary(rows: readonly GapSummary[], log: (s: string) => vo
       `  ${s.symbol.padEnd(9)} ${fmtHype(BigInt(s.shares), 2).padStart(8)} sh: ${s.readings} readings, ${s.compared} compared, pool cheaper ${s.poolCheaper}` +
         `${share === null ? "" : ` (${share}%)`}, mint cheaper ${s.mintCheaper}, only the pool could ${s.poolOnly}; middle gap ${fmtBps(s.medianGapBps)} bps, best ${fmtBps(s.bestGapBps)} bps`,
     );
+    if (s.priced > s.compared) log(`  ${"".padEnd(18)}weaker evidence, all ${s.priced} priced readings: pool cheaper ${s.pricedPoolCheaper}, middle gap ${fmtBps(s.pricedMedianGapBps)} bps`);
   }
 }
 

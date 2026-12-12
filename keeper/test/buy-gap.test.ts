@@ -14,7 +14,7 @@ const report = (mint: bigint | null, pool: bigint | null, dg = true): SizeReport
   ({
     shares: E18,
     redeem: { decisionGrade: dg, reasons: [] },
-    mint: { totalHype: mint, decisionGrade: dg && mint !== null, reasons: mint === null ? ["a part has no route"] : [] },
+    mint: { legs: [], totalHype: mint, decisionGrade: dg && mint !== null, reasons: mint === null ? ["a part has no route"] : [] },
     pool: { buyCostHype: pool, decisionGrade: dg && mint !== null && pool !== null, reasons: pool === null ? ["no pool: not in Montra's site pool list"] : [] },
   }) as unknown as SizeReport;
 const health = (broken = false) => ({ block: 7n, frozen: [], broken });
@@ -35,6 +35,16 @@ describe("which way is cheaper", () => {
     const r = readingOf({ address: C, symbol: "ELON" }, health(), report(parseEther("1"), parseEther("0.97")), 5);
     expect(r).toMatchObject({ gapBps: 300, cheaper: "pool", decisionGrade: true, mintHype: E18.toString(), block: "7", at: 5 });
     expect(readingOf({ address: C, symbol: "ELON" }, health(), report(parseEther("1"), parseEther("1.02")), 5).gapBps).toBe(-200);
+  });
+  it("says why a side failed the checks when only a part's quote was weak", () => {
+    const rep = report(E18, E18 / 2n, false);
+    (rep.mint as unknown as { legs: unknown[] }).legs = [
+      { symbol: "wNVDAx", quote: { confidence: "low", notes: ["no independent price: no other deep route agrees"] } },
+      { symbol: "OK", quote: { confidence: "medium", notes: [] } },
+    ];
+    const r = readingOf({ address: C, symbol: "MEGA" }, health(), rep, 5);
+    expect(r.reasons.join()).toMatch(/wNVDAx quote is low: no independent price/);
+    expect(r.reasons.join()).not.toMatch(/OK quote/);
   });
   it("no gap without both prices, and a broken basket never counts as minting", () => {
     const noPool = readingOf({ address: C, symbol: "X" }, health(), report(E18, null), 5);
@@ -59,6 +69,7 @@ describe("how often the pool was cheaper", () => {
     ]);
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ symbol: "ELON", readings: 5, compared: 3, poolCheaper: 2, mintCheaper: 1, poolOnly: 1, medianGapBps: 100, bestGapBps: 300, first: 1, last: 5 });
+    expect(rows[0]).toMatchObject({ priced: 4, pricedPoolCheaper: 3, pricedMedianGapBps: 200 }); // the thin-pool reading counts here only
     expect(rows[1]).toMatchObject({ symbol: "MEGA", compared: 1, medianGapBps: 20 });
     expect(summarize([reading({ gapBps: 10 }), reading({ gapBps: 31 })])[0]!.medianGapBps).toBe(21);
     expect(summarize([reading({ decisionGrade: false })])[0]).toMatchObject({ compared: 0, medianGapBps: null, bestGapBps: null });
