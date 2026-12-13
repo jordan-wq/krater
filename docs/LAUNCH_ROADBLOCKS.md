@@ -15,7 +15,7 @@ Written 2026-12-11. **F** = founder, **C** = Claude. Prices assume about $60 per
 | # | Decision | Why it blocks | State |
 |---|---|---|---|
 | 1 | Trading fee | Set once at launch | **3%** (2026-12-11) |
-| 2 | Anti-snipe window: 0, 5, 10, 30, 60, 300, 900 or 1800 seconds | Picks the Montra config (2, 7, 12, 17, 22, 27, 32 or 37); see `REFERENCE.md` | Open |
+| 2 | Anti-snipe window: 0, 5, 10, 30, 60, 300, 900 or 1800 seconds | Picks the window id (0 to 7) in Montra's terms book; see `REFERENCE.md` | Open |
 | 3 | Team first buy: how much HYPE | Sets the team's holding; must be declared | Buy at launch, amount open |
 | 4 | Presale person: amount and how tokens reach them | An insider holding; must be declared | Open |
 | 5 | First season basket, and its limits (price gap, least pool depth) | Contracts need a basket and first price | Open |
@@ -45,7 +45,7 @@ Ways to cover it: your own money, or a personal loan repaid in money (draft post
 
 ## 3. Work to do (Claude unless marked F)
 ### Blocking
-- [ ] **Deploy script:** written and committed (`contracts/script/`). Reviewed once by `security-auditor` (internal, not an outside audit): three medium and five low findings. Fixed: it now checks the token's creator, name, fee and predicted address (stops a look-alike token), checks the admin is a real Safe with no module or guard, refuses a second launch, and runs every check before the last step. 10 fork tests and a full practice run with a real Safe passed 2026-12-11. **Left:** the fixes have not been re-reviewed; find Montra's launch setting with a 3% fee and your anti-snipe window and test it; the first buy's least amount out is only checked to be above zero (low risk: the pool is made in the same transaction).
+- [ ] **Deploy script:** written and committed (`contracts/script/`). Reviewed once by `security-auditor` (internal, not an outside audit): three medium and five low findings. Fixed: it now checks the token's creator, name, fee and predicted address (stops a look-alike token), checks the admin is a real Safe with no module or guard, refuses a second launch, and runs every check before the last step. 10 fork tests and a full practice run with a real Safe passed 2026-12-11. **Broken since 2026-12-12:** Montra switched off launching by config id, so the script's `launch(configId)` now reverts. It must move to `launchWith` (3% is tier id 2) and its fork tests must move to a block after the change. **Left:** the fixes have not been re-reviewed; find Montra's launch setting with a 3% fee and your anti-snipe window and test it; the first buy's least amount out is only checked to be above zero (low risk: the pool is made in the same transaction).
 - [ ] **F:** the wallet that sends the launch becomes KRATER's creator and gets the first buy, so it must be the team wallet. It must be a plain wallet, and it must not have been used with smart-wallet code (EIP-7702).
 - [ ] **3% fee checks:** ADR 0008 and `KraterBurn`'s notes assume 2%. A higher fee should only make the burn's limit safer; confirm on a fork and update the notes.
 - [ ] **Second look** at the last fixes to `KraterPour` and the bot.
